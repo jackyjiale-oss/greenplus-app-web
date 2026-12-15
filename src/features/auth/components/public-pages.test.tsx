@@ -88,7 +88,7 @@ describe('reset password page', () => {
   it('reset without token shows the error state', () => {
     renderReset('/reset-password');
 
-    expect(screen.getByText('This link is missing its token or has expired.')).toBeInTheDocument();
+    expect(screen.getByText('This link has already been used or has expired.')).toBeInTheDocument();
     expect(screen.queryByLabelText('New password')).not.toBeInTheDocument();
   });
 
@@ -182,6 +182,6 @@ describe('confirm email page', () => {
   it('shows the error state, without posting, when the token is missing', () => {
     render(<ConfirmEmailPage />, { route: '/confirm-email', path: '/confirm-email' });
 
-    expect(screen.getByText('This link is missing its token or has expired.')).toBeInTheDocument();
+    expect(screen.getByText('This link has already been used or has expired.')).toBeInTheDocument();
   });
 });

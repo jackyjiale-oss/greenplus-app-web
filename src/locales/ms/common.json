@@ -91,7 +91,7 @@
   },
   "auth": {
     "signOut": "Log keluar",
-    "signOutIncomplete": "Anda telah log keluar di sini, tetapi kami tidak dapat menghubungi pelayan. Tutup pelayar untuk menamatkan sesi pada komputer ini."
+    "signOutIncomplete": "Anda telah log keluar pada peranti ini. Kami tidak dapat menghubungi pelayan, jadi sesi di sana tamat apabila ia luput atau apabila anda log masuk semula."
   },
   "stepUp": {
     "title": "Sahkan ini anda",

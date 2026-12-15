@@ -229,10 +229,10 @@ describe('AuthProvider', () => {
       'Sign-out request failed; the local session was cleared anyway',
       { error: expect.objectContaining({ name: 'AppError', status: 500 }) as unknown },
     );
-    // The session cookie is still valid on the server, so the user has to be told, and the notice
-    // stays until they close it (an auto-dismissing toast could be gone before it is read).
+    // The tokens are gone from this tab, but the server may still count the session as active: the user is
+    // told when it ends, and the notice stays until they close it (a toast could go before it is read).
     expect(notice).toHaveBeenCalledExactlyOnceWith(
-      "You're signed out here, but we couldn't reach the server. Close the browser to end the session on this computer.",
+      "You're signed out on this device. We couldn't reach the server, so the session there ends when it expires or the next time you sign in.",
       expect.objectContaining({
         duration: Infinity,
         action: expect.objectContaining({ label: 'Close' }) as unknown,
@@ -255,7 +255,7 @@ describe('AuthProvider', () => {
 
     expect(await screen.findByText('Signed out')).toBeInTheDocument();
     expect(notice).toHaveBeenCalledExactlyOnceWith(
-      'Anda telah log keluar di sini, tetapi kami tidak dapat menghubungi pelayan. Tutup pelayar untuk menamatkan sesi pada komputer ini.',
+      'Anda telah log keluar pada peranti ini. Kami tidak dapat menghubungi pelayan, jadi sesi di sana tamat apabila ia luput atau apabila anda log masuk semula.',
       expect.objectContaining({
         duration: Infinity,
         action: expect.objectContaining({ label: 'Tutup' }) as unknown,

@@ -91,7 +91,7 @@
   },
   "auth": {
     "signOut": "Sign out",
-    "signOutIncomplete": "You're signed out here, but we couldn't reach the server. Close the browser to end the session on this computer."
+    "signOutIncomplete": "You're signed out on this device. We couldn't reach the server, so the session there ends when it expires or the next time you sign in."
   },
   "stepUp": {
     "title": "Confirm it's you",
