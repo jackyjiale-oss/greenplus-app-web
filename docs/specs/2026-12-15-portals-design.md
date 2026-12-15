@@ -13,16 +13,16 @@ The two portals have separate login pages and never share a screen. They share w
 
 ## Decisions
 
-| Topic | Decision |
-|---|---|
-| Who uses the "Admin" portal | Company admins (a `CompanyAdmin` membership in `cloud-verify/me/companies`) |
-| Who uses the console | Any user whose `GET auth/me` returns at least one permission |
-| Packaging | One SPA and one deploy, with two route trees: `/console/*` and the site root |
-| Session model | One auth layer and one session per tab. Each portal is a config object with its own access rule (approach A) |
-| Token storage | The access token is kept in memory and the refresh token in `sessionStorage` (through `sessionStore`). A reload keeps the user signed in; closing the tab signs them out |
-| Languages | en, ms and zh-Hans, the same as the API. The template's `es` locale is removed |
-| First-release console scope | Companies, catalogue and service clients, users and roles, audit, deliveries and files |
-| PWA / offline | None. The offline banner is removed |
+| Topic                       | Decision                                                                                                                                                                 |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Who uses the "Admin" portal | Company admins (a `CompanyAdmin` membership in `cloud-verify/me/companies`)                                                                                              |
+| Who uses the console        | Any user whose `GET auth/me` returns at least one permission                                                                                                             |
+| Packaging                   | One SPA and one deploy, with two route trees: `/console/*` and the site root                                                                                             |
+| Session model               | One auth layer and one session per tab. Each portal is a config object with its own access rule (approach A)                                                             |
+| Token storage               | The access token is kept in memory and the refresh token in `sessionStorage` (through `sessionStore`). A reload keeps the user signed in; closing the tab signs them out |
+| Languages                   | en, ms and zh-Hans, the same as the API. The template's `es` locale is removed                                                                                           |
+| First-release console scope | Companies, catalogue and service clients, users and roles, audit, deliveries and files                                                                                   |
+| PWA / offline               | None. The offline banner is removed                                                                                                                                      |
 
 ## API facts this design relies on
 
@@ -50,8 +50,8 @@ A portal is a config object, defined in `src/app/portals.ts`:
 ```ts
 interface Portal {
   id: 'console' | 'company';
-  loginPath: string;          // '/console/login' | '/login'
-  homePath: () => string;     // '/console' | '/select-company' (it redirects when the user has one company)
+  loginPath: string; // '/console/login' | '/login'
+  homePath: () => string; // '/console' | '/select-company' (it redirects when the user has one company)
   navigation(params: { companyId?: string }): NavItem[];
   canUse(access: PortalAccess): boolean;
 }
@@ -113,33 +113,33 @@ The `core` layer knows nothing about portals. It still exposes only the session 
 
 ## Routes
 
-| Path | Portal | Guard | Screen |
-|---|---|---|---|
-| `/login` | company | guest | company admin sign-in (with the MFA step) |
-| `/select-company` | company | auth + portal | company picker; with one company it redirects to that company |
-| `/c/:companyId` | company | auth + portal + membership | overview: member count, pending devices, subscribed apps |
-| `/c/:companyId/members` | company | same | members list, add member |
-| `/c/:companyId/members/:memberId` | company | same | member detail; tabs: Apps (grant/revoke modules and expiry), Devices (approve/reject/disable/enable); disable/enable member |
-| `/c/:companyId/devices` | company | same | devices across members, filter `status` (default `pending`) |
-| `/c/:companyId/apps` | company | same | the company's subscribed apps |
-| `/account` | company | auth + portal | account area (shared feature) |
-| `/console/login` | console | guest | staff sign-in (with the MFA step) |
-| `/console` | console | auth + portal | home: shortcut cards for the areas the user's permissions allow |
-| `/console/companies` | console | `cloudverify.company.view` | companies list, create |
-| `/console/companies/:id` | console | same | tabs: Overview (edit, disable/enable), Server (`server.manage`), Databases, Apps (subscriptions) |
-| `/console/catalogue/apps` | console | `cloudverify.company.view` | apps list, create (`catalog.manage`) |
-| `/console/catalogue/apps/:id` | console | same | tabs: Overview, Modules, Routes |
-| `/console/service-clients` | console | `cloudverify.service_client.manage` | list, create (secret shown once), rotate, disable/enable |
-| `/console/users` | console | `auth.user.view` | users list, create |
-| `/console/users/:id` | console | same | detail; lock/unlock, force reset, revoke sessions, reset MFA, roles |
-| `/console/roles` | console | `auth.role.view` | roles list, create |
-| `/console/roles/:id` | console | same | detail, edit, delete, permissions (`auth.role.manage`) |
-| `/console/audit/trails` | console | `audit.trails.view` | audit trail search |
-| `/console/audit/sign-ins` | console | `auth.audit.view` | auth audit log |
-| `/console/deliveries` | console | `notifications.delivery.view` | delivery log, retry (`notifications.delivery.retry`) |
-| `/console/files` | console | `files.files.view` | files list |
-| `/console/account` | console | auth + portal | account area (shared feature) |
-| `/forgot-password`, `/reset-password?token=`, `/confirm-email?token=` | public | none | email-link pages. They end with "Sign in" (company portal) and "Staff sign-in" (console) links |
+| Path                                                                  | Portal  | Guard                               | Screen                                                                                                                      |
+| --------------------------------------------------------------------- | ------- | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `/login`                                                              | company | guest                               | company admin sign-in (with the MFA step)                                                                                   |
+| `/select-company`                                                     | company | auth + portal                       | company picker; with one company it redirects to that company                                                               |
+| `/c/:companyId`                                                       | company | auth + portal + membership          | overview: member count, pending devices, subscribed apps                                                                    |
+| `/c/:companyId/members`                                               | company | same                                | members list, add member                                                                                                    |
+| `/c/:companyId/members/:memberId`                                     | company | same                                | member detail; tabs: Apps (grant/revoke modules and expiry), Devices (approve/reject/disable/enable); disable/enable member |
+| `/c/:companyId/devices`                                               | company | same                                | devices across members, filter `status` (default `pending`)                                                                 |
+| `/c/:companyId/apps`                                                  | company | same                                | the company's subscribed apps                                                                                               |
+| `/account`                                                            | company | auth + portal                       | account area (shared feature)                                                                                               |
+| `/console/login`                                                      | console | guest                               | staff sign-in (with the MFA step)                                                                                           |
+| `/console`                                                            | console | auth + portal                       | home: shortcut cards for the areas the user's permissions allow                                                             |
+| `/console/companies`                                                  | console | `cloudverify.company.view`          | companies list, create                                                                                                      |
+| `/console/companies/:id`                                              | console | same                                | tabs: Overview (edit, disable/enable), Server (`server.manage`), Databases, Apps (subscriptions)                            |
+| `/console/catalogue/apps`                                             | console | `cloudverify.company.view`          | apps list, create (`catalog.manage`)                                                                                        |
+| `/console/catalogue/apps/:id`                                         | console | same                                | tabs: Overview, Modules, Routes                                                                                             |
+| `/console/service-clients`                                            | console | `cloudverify.service_client.manage` | list, create (secret shown once), rotate, disable/enable                                                                    |
+| `/console/users`                                                      | console | `auth.user.view`                    | users list, create                                                                                                          |
+| `/console/users/:id`                                                  | console | same                                | detail; lock/unlock, force reset, revoke sessions, reset MFA, roles                                                         |
+| `/console/roles`                                                      | console | `auth.role.view`                    | roles list, create                                                                                                          |
+| `/console/roles/:id`                                                  | console | same                                | detail, edit, delete, permissions (`auth.role.manage`)                                                                      |
+| `/console/audit/trails`                                               | console | `audit.trails.view`                 | audit trail search                                                                                                          |
+| `/console/audit/sign-ins`                                             | console | `auth.audit.view`                   | auth audit log                                                                                                              |
+| `/console/deliveries`                                                 | console | `notifications.delivery.view`       | delivery log, retry (`notifications.delivery.retry`)                                                                        |
+| `/console/files`                                                      | console | `files.files.view`                  | files list                                                                                                                  |
+| `/console/account`                                                    | console | auth + portal                       | account area (shared feature)                                                                                               |
+| `/forgot-password`, `/reset-password?token=`, `/confirm-email?token=` | public  | none                                | email-link pages. They end with "Sign in" (company portal) and "Staff sign-in" (console) links                              |
 
 The membership guard on `/c/:companyId/*` checks that `companyId` is one of the user's active `CompanyAdmin` companies. If it is not, the guard shows the forbidden state. The company switcher in the header changes the `:companyId` segment.
 
@@ -170,20 +170,20 @@ The account area inside each portal covers:
 
 ### Features (`src/features/<name>`)
 
-| Feature | Owns |
-|---|---|
-| `auth` | login form (portal-agnostic; takes the portal's copy and its `canUse` check), MFA step, forgot / reset / confirm-email pages |
-| `account` | profile, password, MFA, sessions, trusted devices |
-| `companies` | company list, detail, create, edit, disable/enable, server, databases, subscriptions |
-| `catalogue` | apps, modules, gateway routes |
-| `service-clients` | service clients |
-| `users` | user admin |
-| `roles` | roles and role permissions (the permission picker is grouped by module) |
-| `audit` | audit trails, sign-in audit log |
-| `deliveries` | notification delivery log, retry |
-| `files-admin` | files list |
-| `company-members` | members, app grants, member devices |
-| `company-devices` | company device queue, overview counts, subscribed apps |
+| Feature           | Owns                                                                                                                         |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `auth`            | login form (portal-agnostic; takes the portal's copy and its `canUse` check), MFA step, forgot / reset / confirm-email pages |
+| `account`         | profile, password, MFA, sessions, trusted devices                                                                            |
+| `companies`       | company list, detail, create, edit, disable/enable, server, databases, subscriptions                                         |
+| `catalogue`       | apps, modules, gateway routes                                                                                                |
+| `service-clients` | service clients                                                                                                              |
+| `users`           | user admin                                                                                                                   |
+| `roles`           | roles and role permissions (the permission picker is grouped by module)                                                      |
+| `audit`           | audit trails, sign-in audit log                                                                                              |
+| `deliveries`      | notification delivery log, retry                                                                                             |
+| `files-admin`     | files list                                                                                                                   |
+| `company-members` | members, app grants, member devices                                                                                          |
+| `company-devices` | company device queue, overview counts, subscribed apps                                                                       |
 
 Each feature follows the template's layout: `api/`, `hooks/`, `schemas/`, `types/`, `components/`, `index.ts` and an i18n namespace. Routes stay thin in `src/app/routes/console/**` and `src/app/routes/company/**`. `paths.ts` gains `paths.console.*`, `paths.company.*` and `paths.public.*`. `navigation.ts` exports `consoleNavigation` and `companyNavigation(companyId)`. The company portal's links carry the selected company, so its navigation is a function of the `:companyId` route parameter. The generator anchors stay where they are.
 
@@ -203,12 +203,12 @@ The app is renamed to GreenPlus (`VITE_APP_NAME`, `package.json` name, README). 
 
 The MSW handlers cover every endpoint used above, with the real shapes, cursor paging, ETags and the error codes. The demo accounts all use the password `demo1234`:
 
-| Account | Qualifies for |
-|---|---|
-| `superadmin@example.com` | console, all permissions. MFA is on, code `123456` |
-| `staff@example.com` | console, Admin-role permissions only |
-| `companyadmin@example.com` | company portal, two companies |
-| `user@example.com` | neither portal |
+| Account                    | Qualifies for                                      |
+| -------------------------- | -------------------------------------------------- |
+| `superadmin@example.com`   | console, all permissions. MFA is on, code `123456` |
+| `staff@example.com`        | console, Admin-role permissions only               |
+| `companyadmin@example.com` | company portal, two companies                      |
+| `user@example.com`         | neither portal                                     |
 
 Dev runs on mocks by default. To use the real API, set `VITE_ENABLE_MOCKS=false` and `API_PROXY_TARGET=http://localhost:5000`.
 

@@ -74,6 +74,7 @@
 ### Task 1: Rename the app and switch languages to en, ms and zh-Hans
 
 **Files:**
+
 - Modify: `package.json` (`name: "greenplus-web"`)
 - Modify: `src/config/env.ts` (`VITE_APP_NAME` default `"GreenPlus"`)
 - Modify: `.env.example`, `docker-compose.yml`, `README.md` (title and intro)
@@ -85,6 +86,7 @@
 - Modify: every test listed by `git grep -n "'es'" -- src e2e` (switch it to `'ms'`), plus `e2e/i18n.spec.ts`
 
 **Interfaces:**
+
 - Produces: `matchLocale(tag: unknown): Locale | undefined`. Exact match is case-insensitive (`'zh-hans'` gives `'zh-Hans'`). Otherwise it goes by base language: `zh*` gives `'zh-Hans'`, `ms*` gives `'ms'`, `en*` gives `'en'`.
 - `setFormatLocale` uses `matchLocale`.
 - `DATE_FNS_LOCALES` maps `ms` to `date-fns/locale/ms` and `zh-Hans` to `date-fns/locale/zh-CN`.
@@ -95,8 +97,15 @@
 
   ```ts
   it.each([
-    ['ms', 'ms'], ['ms-MY', 'ms'], ['zh-Hans', 'zh-Hans'], ['zh-hans', 'zh-Hans'],
-    ['zh-CN', 'zh-Hans'], ['zh', 'zh-Hans'], ['en-GB', 'en'], ['fr', undefined], [42, undefined],
+    ['ms', 'ms'],
+    ['ms-MY', 'ms'],
+    ['zh-Hans', 'zh-Hans'],
+    ['zh-hans', 'zh-Hans'],
+    ['zh-CN', 'zh-Hans'],
+    ['zh', 'zh-Hans'],
+    ['en-GB', 'en'],
+    ['fr', undefined],
+    [42, undefined],
   ])('matchLocale(%j) is %j', (tag, expected) => {
     expect(matchLocale(tag)).toBe(expected);
   });
@@ -124,6 +133,7 @@
 ### Task 2: Remove the template example and adopt the API's permissions
 
 **Files:**
+
 - Follow `docs/starting-a-new-project.md`, "remove the example", steps 1–4. Skip the `openapi.yaml` edit: Task 3 replaces that file.
 - Delete: `src/components/feedback/offline-banner.tsx` and its test, and its export and use in `app-shell.tsx`
 - Delete: `docs/superpowers/`
@@ -136,6 +146,7 @@
 - Modify: `src/app/routes/dashboard.tsx`. Keep it as the only signed-in page until Task 12 removes it.
 
 **Interfaces:**
+
 - Produces: `PERMISSIONS` and `Permission` (the real codes).
 - Produces: `MOCK_USER_IDS`, `MockUserKey = 'superadmin' | 'staff' | 'companyadmin' | 'user'`, `DEMO_PASSWORD`, `DEMO_EMAILS`.
 
@@ -165,6 +176,7 @@
 ### Task 3: API contract and codegen
 
 **Files:**
+
 - Delete: `openapi/openapi.yaml`
 - Create: `openapi/openapi.json` (a copy of the API snapshot)
 - Create: `scripts/api-sync.mjs`, with a `package.json` script `"api:sync": "node scripts/api-sync.mjs"`
@@ -180,6 +192,7 @@
 - Test: a Vitest test that imports the transformer (`openapi/strip-base-path.test.ts`, included by the Vitest config, or under `src/test/`)
 
 **Interfaces:**
+
 - Produces generated functions and hooks. The names come from the operationIds, for example `listMyCompanies`, `useListMyCompanies`, `getCurrentUser`, `updateProfile`, `listSessions`, `revokeSession`, `setUpTotp`, `confirmTotp`, `getMfaMethods`, `removeMfaMethod`, `regenerateRecoveryCodes`, `listTrustedDevices`, `revokeTrustedDevice`, `changePassword`, `forgotPassword`, `resetPassword`, `confirmEmail`, `logoutAll`.
 - Produces the models: `MeResponse`, `MyCompanyResponse`, `MemberType`, `LoginResult`, `SessionResponse`, `TrustedDeviceResponse`, `MfaMethodResponse`, `TotpSetupResponse`, `RecoveryCodesResponse`, and `CursorPageOf*`.
 
@@ -202,6 +215,7 @@
 ### Task 4: ProblemDetails errors and request helpers
 
 **Files:**
+
 - Modify: `src/core/api/errors.ts`, `src/core/api/form-errors.ts`
 - Create: `src/core/api/request-helpers.ts`, `src/core/api/cursor-page.ts`
 - Modify: `src/core/api/index.ts`
@@ -209,6 +223,7 @@
 - Test: `src/core/api/errors.test.ts`, `form-errors.test.ts`, `request-helpers.test.ts`, `cursor-page.test.ts`
 
 **Interfaces:**
+
 - `AppError` gains:
   - `traceId?: string`
   - `params?: Record<string, unknown>`
@@ -275,6 +290,7 @@
 ### Task 5: Mock API for auth, sessions and companies
 
 **Files:**
+
 - Rewrite: `src/mocks/handlers/auth.ts`
 - Create: `src/mocks/problem.ts`, `src/mocks/session.ts`, `src/mocks/cursor.ts`, `src/mocks/handlers/my-companies.ts`, `src/mocks/fixtures/companies.ts`
 - Modify: `src/mocks/db.ts`, `src/mocks/handlers.ts` (register them before `// plop:handlers`)
@@ -283,6 +299,7 @@
 - Test: `src/mocks/handlers/auth.test.ts`, `src/mocks/handlers/my-companies.test.ts`
 
 **Interfaces:**
+
 - `problem(status: number, code: string, detail?: string, extra?: { errors?: Record<string, string[]>; headers?: Record<string, string> }): HttpResponse`. It returns `application/problem+json` with `{ status, code, detail, traceId: 'mock-trace' }`.
 - `mockDb` gains:
   - `sessions: MockSession[]`, where `MockSession = { id; userId; accessToken; refreshToken; status: 'active' | 'replaced' | 'revoked'; stepUpUntil: number }`
@@ -334,12 +351,14 @@
 ### Task 6: Token strategy and session bootstrap
 
 **Files:**
+
 - Create: `src/core/auth/token-strategy.ts`, `src/core/auth/token-store.ts`
 - Modify: `types.ts`, `strategy.ts`, `auth-provider.tsx`, `auth-context.ts`, `index.ts` (in `src/core/auth`), and `src/stores/session-store.ts`
 - Delete: `src/core/auth/cookie-strategy.ts`, with its export and tests
 - Test: `src/core/auth/token-strategy.test.ts`, `auth-provider.test.tsx`, `src/stores/session-store.test.ts`
 
 **Interfaces:**
+
 - `SessionUser = { id; name; email; roles: readonly string[]; locale: string; permissions: readonly Permission[] }`. `name` holds the API's `displayName`.
 - The session store gains `endReason: SessionEndReason | null`, where `SessionEndReason = 'signed-out' | 'expired' | 'replaced'`.
   - `clear(reason?: SessionEndReason)` sets it.
@@ -415,12 +434,14 @@
 ### Task 7: Dead sessions and step-up in the HTTP layer
 
 **Files:**
+
 - Modify: `src/core/api/auth-bridge.ts`, `src/core/api/interceptors.ts`
 - Create: `src/core/auth/step-up-controller.ts`
 - Modify: `src/core/auth/auth-provider.tsx` (registers the new adapter fields)
 - Test: `src/core/api/interceptors.test.ts`, `src/core/auth/step-up-controller.test.ts`
 
 **Interfaces:**
+
 - `HttpAuthAdapter`:
   - `onSessionExpired(cause: AppError): void`
   - `stepUp?: () => Promise<void>`. It resolves after a successful step-up and rejects when cancelled.
@@ -468,11 +489,13 @@
 ### Task 8: Step-up dialog
 
 **Files:**
+
 - Create: `src/core/auth/step-up-dialog.tsx`, rendered once inside `AuthProvider`
 - Modify: `src/locales/*/common.json` (`stepUp.*` keys)
 - Test: `src/core/auth/step-up-dialog.test.tsx`
 
 **Interfaces:**
+
 - Consumes `stepUpController` and `strategy.stepUp` (Tasks 6 and 7).
 - Produces a modal dialog, open while `stepUpController.isOpen()`.
   - The client cannot tell whether the user has MFA, so the dialog offers all three methods: "Password", "Authenticator code" or "Recovery code", chosen with a radio group, then submitted.
@@ -504,6 +527,7 @@
 ### Task 9: Paths, portals and portal guards
 
 **Files:**
+
 - Modify: `src/config/paths.ts`
 - Modify: `src/core/auth/guards.tsx` (`RequireAuth` takes `loginPath`) and `src/core/auth/return-to.ts`
 - Create: `src/app/portals.ts`, `src/app/portal-guards.tsx`
@@ -511,6 +535,7 @@
 - Test: `src/config/paths.test.ts`, `src/core/auth/return-to.test.ts`, `src/app/portal-guards.test.tsx`, `src/features/auth/hooks/use-administered-companies.test.tsx`
 
 **Interfaces:**
+
 - `paths`:
   - `paths.home` is `/`.
   - `paths.public.forgotPassword` is `/forgot-password`.
@@ -577,6 +602,7 @@
 ### Task 10: Login pages with the MFA step
 
 **Files:**
+
 - Create in `src/features/auth/`:
   - `components/login-form.tsx`
   - `components/mfa-step.tsx`
@@ -590,6 +616,7 @@
 - Test: `src/features/auth/components/login-page.test.tsx`
 
 **Interfaces:**
+
 - `LoginPage({ portal: 'console' | 'company'; checkAccess: (user: SessionUser) => Promise<boolean>; demoHint?: ReactNode })`.
   - Copy by portal:
     - console: title "Staff sign-in", description "Sign in to the GreenPlus console."
@@ -634,12 +661,14 @@
 ### Task 11: Public email-link pages
 
 **Files:**
+
 - Create in `src/features/auth/components/`: `forgot-password-page.tsx`, `reset-password-page.tsx`, `confirm-email-page.tsx`
 - Create: `src/app/routes/public/{layout,forgot-password,reset-password,confirm-email}.tsx`
 - Modify: `src/app/router.tsx`, `src/locales/*/auth.json`
 - Test: `src/features/auth/components/public-pages.test.tsx`
 
 **Interfaces:**
+
 - Forgot password: email form posting `forgotPassword`. It always shows "If an account exists for that email, we've sent a link to reset the password." (202 or 400 alike, so it never reveals whether an account exists).
 - Reset password: reads `?token=`. A missing token shows an error state. The form has a new password and a confirmation; Zod requires them to match and the password to be at least 8 characters. It posts `resetPassword`. A success shows "Your password is set." plus links to both login pages. A 400 shows `getErrorMessage`.
 - Confirm email: on mount it posts `confirmEmail` once (guarded against StrictMode double-run with a ref), then shows success or the error, plus links to both login pages.
@@ -669,6 +698,7 @@
 ### Task 12: Portal shells, company picker and switcher, home pages
 
 **Files:**
+
 - Modify in `src/components/layout/`: `app-shell.tsx`, `header.tsx`, `user-menu.tsx`, `sidebar.tsx`, their tests and stories
 - Modify: `src/app/navigation.ts`. It exports `consoleNavigation: NavItem[]` and `companyNavigation(companyId: string): NavItem[]`, and keeps the `// plop:nav` anchors inside `consoleNavigation`.
 - Create: `src/app/routes/console/{layout,home,not-found}.tsx`, `src/app/routes/company/{layout,select-company,overview,not-found}.tsx`
@@ -678,6 +708,7 @@
 - Test: `src/components/layout/app-shell.test.tsx`, `user-menu.test.tsx`, `src/app/router.test.tsx`, `src/features/auth/components/company-switcher.test.tsx`
 
 **Interfaces:**
+
 - `AppShell({ navItems, homePath: string, headerExtras?: ReactNode, userMenu: { signOutTo: string; accountPath: string }, children })`
 - `UserMenu({ signOutTo, accountPath })` adds an "Account" item.
 - The `Sidebar` logo links to `homePath`.
@@ -719,10 +750,12 @@
 ### Task 13: Cursor paging and `CursorTable`
 
 **Files:**
+
 - Create: `src/hooks/use-cursor-pagination.ts`, `src/components/ui/cursor-table.tsx`, with its story
 - Test: `src/hooks/use-cursor-pagination.test.tsx`, `src/components/ui/cursor-table.test.tsx`
 
 **Interfaces:**
+
 - `useCursorPagination({ defaultSort?: string } = {})` returns:
   - `params: { pageSize: number; cursor?: string; sort?: string; includeTotalCount: true }`, ready to spread into a generated list call
   - `goTo(cursor: string | null): void`, which pushes history
@@ -764,9 +797,11 @@
 ### Task 14: Display widgets
 
 **Files:**
+
 - Create in `src/components/ui/`: `detail-list.tsx`, `status-badge.tsx`, `stat-card.tsx`, `entity-tabs.tsx`, `reason-dialog.tsx`, `secret-reveal-once.tsx`, each with a story and a test
 
 **Interfaces:**
+
 - `DetailList({ items: { label: string; value: ReactNode }[] })` renders a `<dl>`. An empty value renders "—" (`common:empty`).
 - `StatusBadge({ status: string; tone: Record<string, 'success' | 'warning' | 'danger' | 'neutral'>; label: string })` maps the tone to the existing badge variants.
 - `StatCard({ label: string; value: number | string; to?: string })` uses `formatNumber` for numbers and is a link when `to` is set.
@@ -801,6 +836,7 @@
 ### Task 15: Account: profile and password
 
 **Files:**
+
 - Create: `src/features/account/`, with:
   - `api/` (query options over the generated `getCurrentUser` with ETag and `updateProfile`, and `changePassword`)
   - `components/account-page.tsx`, `profile-form.tsx`, `password-form.tsx`
@@ -811,6 +847,7 @@
 - Test: `src/features/account/components/profile-form.test.tsx`, `password-form.test.tsx`
 
 **Interfaces:**
+
 - `AccountPage({ signOutTo: string })` renders `PageHeader` "Account" and `EntityTabs`: Profile, Password, Security (Task 16), Sessions (Task 17), Devices (Task 17). Tasks 16 and 17 add their tabs. The route modules pass `paths.console.login()` or `paths.company.login()`.
 - `ProfileForm` has display name (required, at most 100 characters), language (`SUPPORTED_LOCALES`) and time zone (`Intl.supportedValuesOf('timeZone')`). It sends `updateProfile` with `withIfMatch(etag)`. On success it calls `useAuth().refreshUser()` and `changeLocale(locale)`, then shows `notify.success`. A 412 shows the stale message with a "Reload" action that refetches.
 - `PasswordForm` has current password, new password (at least 8 characters) and confirmation. Server field errors go on the fields through `applyServerErrors`. A success resets the form and shows `notify.success`.
@@ -837,6 +874,7 @@
 ### Task 16: Account: MFA
 
 **Files:**
+
 - Add dependency: `qrcode.react` (`pnpm add qrcode.react`). It must be ISC-licensed with no usage fees; record it in the PR description.
 - Create: `src/components/ui/qr-code.tsx`, a `QrCode({ value: string; label: string })` wrapper around `QRCodeSVG` with `fgColor="currentColor"`, `bgColor="transparent"` and `role="img"` with `aria-label`
 - Create in `src/features/account/components/`: `security-tab.tsx`, `totp-setup-dialog.tsx`, `recovery-codes-dialog.tsx`
@@ -844,6 +882,7 @@
 - Test: `src/features/account/components/security-tab.test.tsx`, `src/components/ui/qr-code.test.tsx`
 
 **Interfaces:**
+
 - `SecurityTab` lists the MFA methods (label, type, confirmed, last used).
 - "Set up authenticator app" opens `TotpSetupDialog`. It calls `setUpTotp`, shows `QrCode(otpAuthUri)` and the secret as text, takes a 6-digit code, then calls `confirmTotp`. The returned `recoveryCodes` show in `RecoveryCodesDialog`, built on `SecretRevealOnce` with a list.
 - "Remove" goes through `useConfirm`, then `removeMfaMethod`.
@@ -872,11 +911,13 @@
 ### Task 17: Account: sessions and trusted devices
 
 **Files:**
+
 - Create in `src/features/account/components/`: `sessions-tab.tsx`, `devices-tab.tsx`
 - Modify: `src/mocks/handlers/auth.ts` (`GET /auth/sessions`, `DELETE /auth/sessions/:id`, `GET /auth/trusted-devices`, `DELETE /auth/trusted-devices/:id`, all through `cursorPage`)
 - Test: `src/features/account/components/sessions-tab.test.tsx`, `devices-tab.test.tsx`
 
 **Interfaces:**
+
 - `SessionsTab({ signOutTo })` is a `CursorTable` with device, IP, last seen (`formatRelative`) and expires, plus a "This session" badge when `isCurrent`.
   - "Revoke" on the other sessions goes through `useConfirm`, then `revokeSession`.
   - "Sign out everywhere" goes through `useConfirm`, then `logoutAll`, then `useAuth().logout()`, then navigates to `signOutTo`.
@@ -904,6 +945,7 @@
 ### Task 18: E2E, docs and the API's dev links
 
 **Files:**
+
 - Modify: `e2e/fixtures.ts`, `e2e/auth.spec.ts`, `e2e/navigation.spec.ts`, `e2e/a11y.spec.ts`, `e2e/i18n.spec.ts`, `e2e/theme.spec.ts`
 - Create: `e2e/portals.spec.ts`
 - Create: `docs/portals.md`
