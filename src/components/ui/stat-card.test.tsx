@@ -9,7 +9,8 @@ describe('StatCard', () => {
     render(<StatCard label="Companies" value={1234} to="/companies" />);
     const link = screen.getByRole('link', { name: /Companies/ });
     expect(link).toHaveAttribute('href', '/companies');
-    expect(link).toHaveTextContent('1,234');
+    expect(link).toHaveAccessibleName(/Companies/);
+    expect(link).toHaveAccessibleName(/1,234/);
   });
 
   it('is not a link without to, and shows a string as is', () => {

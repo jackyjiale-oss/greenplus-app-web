@@ -14,13 +14,15 @@ describe('DetailList', () => {
           { label: 'Fax', value: undefined },
           { label: 'Note', value: '' },
           { label: 'Seats', value: 0 },
+          { label: 'Active', value: false },
+          { label: 'Name', value: 'Dup' },
         ]}
       />,
     );
-    expect(screen.getAllByRole('term')).toHaveLength(5);
-    expect(screen.getByText('Name').tagName).toBe('DT');
+    expect(screen.getAllByRole('term')).toHaveLength(7);
+    expect(screen.getAllByText('Name')[0]?.tagName).toBe('DT');
     expect(screen.getByText('Acme').tagName).toBe('DD');
-    expect(screen.getAllByText('—')).toHaveLength(3);
+    expect(screen.getAllByText('—')).toHaveLength(4);
     expect(screen.getByText('0')).toBeInTheDocument();
   });
 });

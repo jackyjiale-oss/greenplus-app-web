@@ -147,6 +147,7 @@
     "reason": {
       "label": "Reason",
       "count": "{{count}} / {{max}} characters"
-    }
+    },
+    "copyFailed": "Couldn't copy. Select the text and copy it yourself."
   }
 }

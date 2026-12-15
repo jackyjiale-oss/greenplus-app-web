@@ -383,4 +383,8 @@ Small composites for detail pages and dashboards, built on the primitives above.
 | `ReasonDialog`     | `open`, `onOpenChange`, `title`, `description?`, `confirmLabel`, `onConfirm(reason)`       | A required reason, trimmed, at most 500 characters, with a counter. `onConfirm` is awaited; a rejection shows `getErrorMessage(error)` in a `role="alert"` and the dialog stays open; success closes and resets it. Cancel and Escape never call `onConfirm`. |
 | `SecretRevealOnce` | `label`, `secret: string \| string[]`                                                      | A monospaced read-only group (one line per item), a Copy button that announces "Copied" politely, and the warning that the value is not shown again. Copying an array joins the items with newlines. It never logs the secret.                                |
 
+- `EntityTabs` unmounts inactive tabs, so anything typed into a tab is lost when the user switches away. Keep such state in the URL or a parent if it must survive.
+- `ReasonDialog` cannot be closed (Cancel, Escape, the close button or a click outside) while `onConfirm` is pending, and a second submit is ignored.
+- `SecretRevealOnce` shows the value in a read-only, focusable textarea, so it can be selected by keyboard. If the clipboard is unavailable or refuses, it shows an error telling the user to copy the text themselves.
+
 Each widget has a story under `UI/` and a test next to it.

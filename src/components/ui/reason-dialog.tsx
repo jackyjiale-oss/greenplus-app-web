@@ -49,7 +49,7 @@ export function ReasonDialog({
     defaultValues: { reason: '' },
   });
   const { isSubmitting } = form.formState;
-  const length = form.watch('reason').length;
+  const length = form.watch('reason').trim().length;
 
   useEffect(() => {
     if (!open) {

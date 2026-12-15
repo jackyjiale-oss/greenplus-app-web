@@ -147,6 +147,7 @@
     "reason": {
       "label": "Sebab",
       "count": "{{count}} / {{max}} aksara"
-    }
+    },
+    "copyFailed": "Tidak dapat menyalin. Pilih teks dan salin sendiri."
   }
 }

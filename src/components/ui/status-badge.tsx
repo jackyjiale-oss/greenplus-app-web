@@ -20,10 +20,14 @@ export interface StatusBadgeProps extends Omit<
   label: string;
 }
 
+function toneOf(tone: Record<string, StatusTone>, status: string): StatusTone {
+  return (Object.keys(tone).includes(status) ? tone[status] : undefined) ?? 'neutral';
+}
+
 /** A Badge whose colour comes from the status, through a tone map. */
 export function StatusBadge({ status, tone, label, ...props }: StatusBadgeProps) {
   return (
-    <Badge data-status={status} {...props} variant={VARIANT[tone[status] ?? 'neutral']}>
+    <Badge data-status={status} {...props} variant={VARIANT[toneOf(tone, status)]}>
       {label}
     </Badge>
   );

@@ -147,6 +147,7 @@
     "reason": {
       "label": "原因",
       "count": "{{count}} / {{max}} 个字符"
-    }
+    },
+    "copyFailed": "无法复制。请选中文本并自行复制。"
   }
 }

@@ -26,4 +26,9 @@ describe('StatusBadge', () => {
     render(<StatusBadge status="mystery" tone={tone} label="Unknown" />);
     expect(screen.getByText('Unknown')).toHaveAttribute('data-variant', 'secondary');
   });
+
+  it('ignores inherited object keys', () => {
+    render(<StatusBadge status="constructor" tone={tone} label="Odd" />);
+    expect(screen.getByText('Odd')).toHaveAttribute('data-variant', 'secondary');
+  });
 });

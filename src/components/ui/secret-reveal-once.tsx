@@ -1,9 +1,10 @@
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
 
 import { Button } from './button';
+import { Textarea } from './textarea';
 
 export interface SecretRevealOnceProps {
   label: string;
@@ -15,6 +16,7 @@ export interface SecretRevealOnceProps {
 export function SecretRevealOnce({ label, secret }: SecretRevealOnceProps) {
   const { t } = useTranslation();
   const { copied, copy } = useCopyToClipboard();
+  const [failed, setFailed] = useState(false);
   const labelId = useId();
   const lines = Array.isArray(secret) ? secret : [secret];
 
@@ -24,21 +26,21 @@ export function SecretRevealOnce({ label, secret }: SecretRevealOnceProps) {
         {label}
       </p>
       <div className="flex items-start gap-2">
-        <div
-          role="group"
+        <Textarea
+          readOnly
+          rows={lines.length}
           aria-labelledby={labelId}
-          className="min-w-0 flex-1 rounded-md border border-input bg-muted px-3 py-2 font-mono text-sm break-all text-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none"
-        >
-          {lines.map((line, index) => (
-            <div key={`${String(index)}-${line}`}>{line}</div>
-          ))}
-        </div>
+          value={lines.join('\n')}
+          className="min-w-0 flex-1 resize-none bg-muted font-mono text-sm break-all"
+        />
         <Button
           type="button"
           variant="outline"
           aria-label={t('widgets.copyLabel', { label })}
           onClick={() => {
-            void copy(lines.join('\n'));
+            void copy(lines.join('\n')).then((ok) => {
+              setFailed(!ok);
+            });
           }}
         >
           {t('widgets.copy')}
@@ -47,6 +49,11 @@ export function SecretRevealOnce({ label, secret }: SecretRevealOnceProps) {
       <p role="status" className="min-h-5 text-sm text-success">
         {copied ? t('widgets.copied') : ''}
       </p>
+      {failed && (
+        <p role="alert" className="text-sm text-destructive">
+          {t('widgets.copyFailed')}
+        </p>
+      )}
       <p className="text-sm text-muted-foreground">{t('widgets.secretWarning')}</p>
     </div>
   );
