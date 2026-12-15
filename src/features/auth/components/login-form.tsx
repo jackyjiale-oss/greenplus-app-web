@@ -48,6 +48,9 @@ export function LoginForm({ portal, onSubmit, notices, demoHint }: LoginFormProp
       if (!applyServerErrors(form, error)) {
         form.setError('root.server', { type: 'server', message: getErrorMessage(error) });
       }
+    } finally {
+      // A refused or failed attempt must not leave the password sitting in the field.
+      form.resetField('password');
     }
   });
 

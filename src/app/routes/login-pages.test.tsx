@@ -1,10 +1,9 @@
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import type { RouteObject } from 'react-router';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { paths } from '@/config/paths';
-import { useLoginNoticeStore } from '@/features/auth';
 import { apiUrl } from '@/mocks/api-url';
 import {
   DEMO_EMAILS,
@@ -16,7 +15,7 @@ import {
 import { problem } from '@/mocks/problem';
 import { server } from '@/mocks/server';
 import { useSessionStore } from '@/stores/session-store';
-import { render, screen, waitFor } from '@/test/render';
+import { act, render, screen, waitFor } from '@/test/render';
 
 /** The real login routes, plus a probe page for each place a sign-in may end up. */
 const loginRoutes: RouteObject[] = [
@@ -45,10 +44,6 @@ async function fillCredentials(user: ReturnType<typeof userEvent.setup>, account
   await user.click(screen.getByRole('button', { name: 'Sign in' }));
 }
 
-beforeEach(() => {
-  useLoginNoticeStore.getState().clear();
-});
-
 describe('console login page', () => {
   it('staff signs in to the console and lands on /console', async () => {
     const user = userEvent.setup();
@@ -76,6 +71,7 @@ describe('console login page', () => {
     await waitFor(() => {
       expect(useSessionStore.getState().status).toBe('anonymous');
     });
+    expect(screen.getByLabelText('Password')).toHaveValue('');
     // Signing out to refuse the account is a plain sign-out: it must not read as a replaced session.
     expect(useSessionStore.getState().endReason).toBe('signed-out');
     expect(
@@ -120,7 +116,7 @@ describe('console login page', () => {
     await user.type(await screen.findByLabelText('Authenticator code'), '000000');
     await user.click(screen.getByRole('button', { name: 'Verify' }));
 
-    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    expect(await screen.findByRole('alert')).toHaveTextContent('The code is wrong.');
     expect(screen.getByLabelText('Authenticator code')).toBeInTheDocument();
     expect(screen.queryByText('Console probe')).not.toBeInTheDocument();
   });
@@ -137,6 +133,67 @@ describe('console login page', () => {
     await user.click(screen.getByRole('button', { name: 'Back' }));
     expect(await screen.findByLabelText('Email')).toBeInTheDocument();
     expect(screen.queryByLabelText('Authenticator code')).not.toBeInTheDocument();
+  });
+
+  it('an expired or invalid challenge is rejected inline, and Back works', async () => {
+    server.use(
+      http.post(apiUrl('/auth/login'), () =>
+        HttpResponse.json({
+          mfaRequired: true,
+          challengeToken: 'expired-challenge',
+          methods: ['totp', 'recovery_code'],
+        }),
+      ),
+    );
+    const user = userEvent.setup();
+    renderAt('/console/login');
+    await fillCredentials(user, 'superadmin');
+
+    await user.type(await screen.findByLabelText('Authenticator code'), DEMO_MFA_CODE);
+    await user.click(screen.getByRole('button', { name: 'Verify' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'The sign-in challenge is not valid.',
+    );
+    expect(screen.getByLabelText('Authenticator code')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Back' }));
+    expect(await screen.findByLabelText('Email')).toBeInTheDocument();
+  });
+
+  it('Back drops the challenge: the next password sign-in verifies with a fresh one', async () => {
+    let logins = 0;
+    const verified: string[] = [];
+    server.use(
+      http.post(apiUrl('/auth/login'), () => {
+        logins += 1;
+        return HttpResponse.json({
+          mfaRequired: true,
+          challengeToken: `challenge-${String(logins)}`,
+          methods: ['totp', 'recovery_code'],
+        });
+      }),
+      http.post(apiUrl('/auth/mfa/verify'), async ({ request }) => {
+        const body = (await request.json()) as { challengeToken: string };
+        verified.push(body.challengeToken);
+        return problem(401, 'auth.invalid_mfa_code', 'The code is wrong.');
+      }),
+    );
+    const user = userEvent.setup();
+    renderAt('/console/login');
+    await fillCredentials(user, 'superadmin');
+    await user.type(await screen.findByLabelText('Authenticator code'), '000000');
+    await user.click(screen.getByRole('button', { name: 'Verify' }));
+    await screen.findByRole('alert');
+
+    await user.click(screen.getByRole('button', { name: 'Back' }));
+    // The form comes back empty: nothing of the first attempt is kept.
+    expect(await screen.findByLabelText('Email')).toHaveValue('');
+    await fillCredentials(user, 'superadmin');
+    await user.type(await screen.findByLabelText('Authenticator code'), '000000');
+    await user.click(screen.getByRole('button', { name: 'Verify' }));
+    await screen.findByRole('alert');
+
+    expect(verified).toEqual(['challenge-1', 'challenge-2']);
   });
 
   it('links to the company admin sign-in', async () => {
@@ -183,6 +240,22 @@ describe('company login page', () => {
       expect(useSessionStore.getState().status).toBe('anonymous');
     });
     expect(await screen.findByLabelText('Email')).toBeInTheDocument();
+  });
+
+  it('forgets the refusal once the user leaves the login page', async () => {
+    const user = userEvent.setup();
+    const { router } = renderAt('/login');
+    await fillCredentials(user, 'user');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      "This account doesn't administer any company.",
+    );
+
+    await act(() => router.navigate('/items'));
+    expect(await screen.findByText('Items probe')).toBeInTheDocument();
+    await act(() => router.navigate('/login'));
+
+    expect(await screen.findByLabelText('Email')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
   it('never lets a user in when the memberships cannot be read, and signs them out', async () => {

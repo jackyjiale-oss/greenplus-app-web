@@ -5,6 +5,9 @@ import { afterAll, afterEach, beforeAll, beforeEach } from 'vitest';
 import type { StoreApi } from 'zustand';
 
 import { i18n } from '@/core/i18n';
+// The store module, not the feature index: the index loads the whole sign-in UI into every test file.
+// eslint-disable-next-line no-restricted-imports
+import { useLoginNoticeStore } from '@/features/auth/stores/login-notice-store';
 import { resetMockDb } from '@/mocks/db';
 import { server } from '@/mocks/server';
 import { useSessionStore } from '@/stores/session-store';
@@ -90,6 +93,7 @@ afterEach(() => {
   resetStore(useSessionStore);
   resetStore(useThemeStore);
   resetStore(useUiStore);
+  resetStore(useLoginNoticeStore);
   // Vitest globals are off, so Testing Library's auto-cleanup is not registered: do it here.
   cleanup();
   server.resetHandlers();

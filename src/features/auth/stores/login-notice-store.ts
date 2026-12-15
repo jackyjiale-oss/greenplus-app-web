@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { create } from 'zustand';
 
 /** Why the last sign-in was refused after it succeeded: no access to the portal, or the check failed. */
@@ -25,3 +26,16 @@ export const useLoginNoticeStore = create<LoginNoticeState>()((set) => ({
     set({ notice: null });
   },
 }));
+
+/**
+ * Clears the notice when the login routes are left. Mount it in the portal's guest layout, which stays
+ * mounted while the guard swaps the page for a loader (so the notice survives that remount).
+ */
+export function useClearLoginNoticeOnLeave(): void {
+  useEffect(
+    () => () => {
+      useLoginNoticeStore.getState().clear();
+    },
+    [],
+  );
+}
