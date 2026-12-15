@@ -61,7 +61,7 @@ pass "image size is $((size / 1024 / 1024)) MB"
 docker run -d --name "$NAME" -p 18080:8080 \
   -e VITE_APP_NAME='Smoke "Test" \ App' \
   -e VITE_API_BASE_URL='http://api.example.test:3000' \
-  -e VITE_FEATURE_FLAGS='itemsExport' \
+  -e VITE_FEATURE_FLAGS='consoleCsvExport' \
   -e VITE_SENTRY_DSN= \
   "$IMAGE" >/dev/null
 wait_healthy "$BASE"
@@ -74,7 +74,7 @@ uid=$(docker exec "$NAME" id -u) || fail "could not run id in the container"
 pass "runs as the unprivileged user (UID 101)"
 
 contains "$(curl -fsS "$BASE/")" '<div id="root">' || fail "/ must serve index.html"
-contains "$(curl -fsS "$BASE/items/42")" '<div id="root">' || fail "client-side routes must fall back to index.html"
+contains "$(curl -fsS "$BASE/c/company-a/account")" '<div id="root">' || fail "client-side routes must fall back to index.html"
 contains "$(curl -fsS "$BASE/api/items")" '<div id="root">' || fail "without API_PROXY_TARGET, /api/ must not be proxied"
 pass "SPA fallback"
 
@@ -89,7 +89,7 @@ curl -fsS "$BASE/config.js" | node -e '
     const expected = {
       VITE_APP_NAME: "Smoke \"Test\" \\ App",
       VITE_API_BASE_URL: "http://api.example.test:3000",
-      VITE_FEATURE_FLAGS: "itemsExport",
+      VITE_FEATURE_FLAGS: "consoleCsvExport",
     };
     for (const [key, value] of Object.entries(expected)) {
       if (config[key] !== value) {

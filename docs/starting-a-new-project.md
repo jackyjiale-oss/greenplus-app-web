@@ -2,7 +2,11 @@
 
 Work through steps 1 to 10 from top to bottom. Each step ends with something you can check. Step 11 is for later, each time the template publishes a new version. The commands are for a POSIX shell (on Windows, Git Bash).
 
+> **Status in this project (GreenPlus).** Steps 1, 2, 5 and 6 are done: each says how, under **Done in this project**. The rest of each of those steps describes the template's starting point and is kept for reference; do not run it again.
+
 ## 1. Create the repository
+
+**Done in this project.** The repository started from the React Bedrock template, and the plan the template was built from is gone from `docs/`.
 
 Choose how to start. The choice decides whether you can pull the template's later updates (step 11), and you can't change it afterwards without conflicts in nearly every file.
 
@@ -52,6 +56,8 @@ Choose how to start. The choice decides whether you can pull the template's late
   ```
 
 ## 2. Name the app
+
+**Done in this project.** The app is GreenPlus: `VITE_APP_NAME` defaults to `GreenPlus`, the storage prefix is `greenplus:`, and the Docker images are `greenplus-web:local` and `greenplus-web-dev:local`.
 
 If you kept the link in step 1, make the rename one commit of its own. Every line it touches can conflict when you pull an update (step 11), and one commit keeps those conflicts easy to read.
 
@@ -103,6 +109,8 @@ Check: the language switcher lists exactly your languages, and `pnpm lint && pnp
 
 ## 5. Connect your API
 
+**Done in this project.** The app talks to greenplus-app-api: `VITE_API_BASE_URL` defaults to `/api/v1`, the Vite proxy forwards `/api` to `API_PROXY_TARGET` (`http://localhost:5000` for a local API), the typed client is generated from `openapi/openapi.json` (`pnpm api:sync`, then `pnpm codegen:api`; docs/api-codegen.md), and the auth core speaks the API's bearer tokens, MFA and step-up (docs/auth.md). The API's development settings point its email links at this dev server (docs/portals.md, "The API in development").
+
 1. **Development:** in `.env.local`, set `API_PROXY_TARGET=http://localhost:<port>` (your backend) and `VITE_ENABLE_MOCKS=false`. Leave `VITE_API_BASE_URL=/api`, so calls stay same-origin. The proxy forwards the path unchanged, so your backend receives `/api/auth/login`: serve it under `/api`, or add a `rewrite` to the `proxy` in `vite.config.ts` (and to the nginx template for Docker, docs/docker.md). Restart `pnpm dev` after changing `.env.local`.
 2. **Error format:** the template expects `{ code, message, details? }`, with field errors in `details.fields`. If your backend's error body differs, adapt `errorBodySchema` and `getFieldErrors` in `src/core/api/errors.ts`; nothing else parses error bodies. Translate your backend's error codes under `errors:codes.<CODE>`.
 3. **Auth:** the app calls `POST /auth/login`, `POST /auth/mfa/verify`, `POST /auth/token/refresh`, `GET /auth/me`, `POST /auth/step-up` and `POST /auth/logout` with bearer tokens (docs/auth.md). Adjust the paths in `src/core/auth/token-strategy.ts`. For a different scheme, write another `AuthStrategy` and switch the one export in `src/core/auth/strategy.ts`.
@@ -112,6 +120,8 @@ Check: the language switcher lists exactly your languages, and `pnpm lint && pnp
 Check: with mocks off, you can sign in against your backend.
 
 ## 6. Remove the example feature
+
+**Done in this project.** The Items example, its routes, mocks, locales, permissions and E2E specs are gone. The portals replaced it (docs/portals.md), and the E2E suite covers them (`e2e/portals.spec.ts`).
 
 "Items" is a reference. Generate your first feature before deleting it, so you keep a working example of your own:
 

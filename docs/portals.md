@@ -1,0 +1,82 @@
+# The two portals
+
+The website has two portals over greenplus-app-api. They share one sign-in session per tab, but never a shell: each has its own login page, layout, navigation and home.
+
+| Portal                  | Who                                    | Login            | Home                                                     | Account                 |
+| ----------------------- | -------------------------------------- | ---------------- | -------------------------------------------------------- | ----------------------- |
+| Staff console           | GreenStem staff (any API permission)   | `/console/login` | `/console` (a card per area the user may open)           | `/console/account`      |
+| Company admin portal    | Company admins of at least one company | `/login`         | `/select-company`, then `/c/:companyId` for each company | `/c/:companyId/account` |
+| Public email-link pages | anyone                                 | none             | `/forgot-password`, `/reset-password`, `/confirm-email`  | none                    |
+
+`/` redirects to `/select-company`. The design and the full route table are in [specs/2026-12-15-portals-design.md](specs/2026-12-15-portals-design.md); the route tree is in [routing.md](routing.md).
+
+## Who may use which portal
+
+What a user may open is computed once, in `usePortalAccess()` (`src/app/portals.ts`), from the session user (`GET /auth/me`) and the companies the user administers (`GET /cloud-verify/me/companies`, kept to active memberships whose `memberType` is `CompanyAdmin`):
+
+- **Console:** `user.permissions.length > 0`. Any API permission opens the console; each area then needs its own permission.
+- **Company admin portal:** at least one administered company. Under `/c/:companyId` the company must be one of them.
+
+The rules are applied in four places:
+
+- **At sign-in.** Each login page checks its rule right after signing in. An account that does not qualify is signed out at once, and the page says why, in the copy of the portal it tried:
+  - console: "This account can't use the staff console."
+  - company: "This account doesn't administer any company."
+- **On every portal page.** `RequirePortal` shows "No access" (with Sign out, and a link to the other portal when the user may use it) to a signed-in user the portal refuses, for example someone who lost their last permission. A failed companies query is not "no companies": the company portal says the check failed and offers Try again.
+- **Under `/c/:companyId`.** `RequireCompanyMembership` shows the forbidden state, with a link back to `/select-company`, for a company the user does not administer.
+- **On the login pages.** `RequirePortalGuest` sends a user who may already use the portal to `returnTo` (only inside that portal) or the portal's home.
+
+A user who qualifies for both portals (superadmin in the mock API administers no company, so none of the demo accounts does) can open either one in the same tab, with the same session.
+
+These checks only decide what the website shows. The API enforces every permission and membership itself.
+
+### The company switcher
+
+The company portal's header has a **Company** select (`CompanySwitcher`, hidden when the user administers one company). It keeps the page: `/c/company-a/account` becomes `/c/company-b/account`. A page that belongs to the old company (a route with a parameter besides `companyId`, such as a member id, or the 404) goes to the new company's overview instead. A user with exactly one company skips `/select-company` and lands on that company.
+
+## Adding a screen to a portal
+
+1. **The path.** Add a builder to `paths.console.*` or `paths.company.*` in `src/config/paths.ts`. A company path takes the `companyId`: `/c/${encodeURIComponent(companyId)}/members`.
+2. **The route.** Create a thin route module in `src/app/routes/console/` or `src/app/routes/company/` that exports `Component` and delegates to a feature. Register it in `src/app/router.tsx` inside that portal's page group: the console shell's group (where `// plop:routes` is) or the `/c/:companyId` shell's group. The shell, its portal guard and the error boundary come with the group. Give it `handle: titled(…)` for the tab title.
+3. **The navigation entry.** Add it to `consoleNavigation` or to `companyNavigation(companyId)` in `src/app/navigation.ts`, with the `permission` it needs. The sidebar hides an entry the user lacks the permission for, and the console home shows a card for each console entry the user may open.
+4. **The permission in the route.** Wrap the page in `<RequirePermission permission="…">` (`@/core/auth`), so a user who types the URL sees the forbidden state instead of a page whose requests the API refuses. The navigation entry alone only hides the link.
+
+Then add the permission to `src/config/permissions.ts` if it is new, give it to the demo users that should have it in `src/mocks/fixtures/users.ts`, add the mock handlers, and cover the screen in `e2e/` (axe included) if it is a key page. `pnpm gen feature <plural> <singular> y` and `pnpm gen page` do steps 1 to 3 for the console; a company screen is moved by hand ([generators.md](generators.md)).
+
+## The session: where the tokens live, and why a new tab signs in again
+
+The API issues bearer tokens. The website keeps them as follows ([auth.md](auth.md), [security.md](security.md#where-the-tokens-live)):
+
+- the **access token** in memory only, so it never touches storage and dies with the page
+- the **refresh token** in `sessionStorage` (through `sessionStore`), so a reload restores the session, and closing the tab ends it
+- the **trusted-device token** ("Remember this device") in `localStorage`. It only skips the MFA step at this browser's next sign-in; on its own it signs nobody in
+
+Every sign-in sends `X-Client-App: portal`, and the API keeps **one portal session per user**. Signing in anywhere else replaces the session here, and this tab is signed out with "You were signed out because this account signed in somewhere else."
+
+So **a new tab must sign in again.** `sessionStorage` belongs to one tab: a new tab has no refresh token, and signing in there replaces the first tab's session. Both portals are in the same tab, so a user who may use both switches between them without signing in again. Two caveats:
+
+- A browser's "Duplicate tab" copies `sessionStorage`, so both tabs share one refresh token; the first refresh rotates it and the API's reuse detection then revokes the session in both. Sign in again in the tab you keep.
+- The refresh token in `sessionStorage` is readable by a script running in the page. That trade-off, and what limits it, is in [security.md](security.md#where-the-tokens-live).
+
+Sensitive actions (setting up an authenticator app, removing one, regenerating recovery codes) answer 403 `auth.step_up_required`. The step-up dialog then asks for the password, an authenticator code or a recovery code, and retries the action ([auth.md](auth.md), "Step-up").
+
+## Demo accounts (mock API)
+
+| Email                    | Password | Portal                                                                       |
+| ------------------------ | -------- | ---------------------------------------------------------------------------- |
+| superadmin@example.com   | demo1234 | console, every permission; MFA on (code `123456`, recovery code `AAAA-BBBB`) |
+| staff@example.com        | demo1234 | console, the API's Admin role; no MFA                                        |
+| companyadmin@example.com | demo1234 | company portal: Acme Sdn Bhd (`company-a`) and Beta Trading (`company-b`)    |
+| user@example.com         | demo1234 | neither: both login pages refuse it                                          |
+
+The mock API keeps its sessions in the page, so a full reload signs you out in `pnpm dev` and in the E2E tests ([testing.md](testing.md)).
+
+## The API in development
+
+- **No CORS setup.** `pnpm dev` proxies `/api` to `API_PROXY_TARGET` (`http://localhost:5000` for a local greenplus-app-api), so the browser sees one origin. A deployment that serves the website from another origin than the API lists the website's origin in the API's `Cors:AllowedOrigins` (the API's `docs/deployment/README.md`).
+- **Email links.** The confirm-email and reset-password emails link to this website's public pages. The API's base settings point them at `http://localhost:3000`; for development, set `Auth:Links:ConfirmEmailUrl` to `http://localhost:5173/confirm-email?token={token}` and `Auth:Links:ResetPasswordUrl` to `http://localhost:5173/reset-password?token={token}` in the API's git-ignored `appsettings.Development.json` (or its user secrets). Mailpit (`http://localhost:8025`) then shows emails whose links open `pnpm dev`.
+
+## Tests
+
+- `src/app/router.test.tsx` and `src/app/portal-guards.test.tsx` cover the routes and guards; `src/app/routes/login-pages.test.tsx` the refusal copy.
+- `e2e/portals.spec.ts` covers the journeys end to end: each portal's sign-in, the company picker and switcher, the wrong-portal refusals, the MFA sign-in and the step-up before an authenticator setup. `e2e/a11y.spec.ts` runs axe on each portal's key pages.

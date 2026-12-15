@@ -14,6 +14,8 @@ The app signs in against the greenplus-app-api with its bearer tokens (`src/core
 
 Nothing else about the session is persisted: the user (`SessionUser`) lives in the session store, in memory.
 
+Because the refresh token is per tab, **a new tab starts signed out** and must sign in; with one portal session per user (below), that sign-in replaces the first tab's session. docs/portals.md explains the model for users, and docs/security.md the `sessionStorage` trade-off and the "Duplicate tab" case.
+
 1. **App start (bootstrap):** `AuthProvider` calls `fetchCurrentUser()` and shows a full-page loader until it settles.
    - No access token and no refresh token: nobody is signed in. No request is made.
    - A refresh token but no access token (the usual case after a reload): `POST /auth/token/refresh` first, then `GET /auth/me`.
@@ -34,7 +36,7 @@ Nothing else about the session is persisted: the user (`SessionUser`) lives in t
 
    **A refresh never beats a step-up.** `stepUp` first waits for a refresh already in flight, and the token store keeps a version of the access token: a refresh that started before a newer access token was stored still saves its rotated refresh token, but not its access token (whose `auth_time` predates the step-up, so the held request's retry would get 403 again).
 
-6. **Logout:** `POST /auth/logout` (after an idle spell the access token has expired: the HTTP layer refreshes it and retries, so the server session really ends), then the tokens, the session store, the whole query cache and the app's sessionStorage keys are cleared, and the session ends with reason `signed-out` (it replaces `expired` when the logout had to refresh, but never `replaced`: a user signing out of a session that was replaced meanwhile is told it was replaced). The tokens are cleared even if the logout request fails (offline, timeout, a 5xx); the app then logs a warning and shows a warning toast (`auth.signOutIncomplete`) that stays until the user closes it, because the server may not have ended the session. A 401 (the refresh was refused, so the session is already dead) shows no toast. There is no automatic retry of the logout request.
+6. **Logout:** `POST /auth/logout` (after an idle spell the access token has expired: the HTTP layer refreshes it and retries, so the server session really ends), then the tokens, the session store, the whole query cache and the app's sessionStorage keys are cleared, and the session ends with reason `signed-out` (it replaces `expired` when the logout had to refresh, but never `replaced`: a user signing out of a session that was replaced meanwhile is told it was replaced). The tokens are cleared even if the logout request fails (offline, timeout, a 5xx); the app then logs a warning and shows a warning toast (`auth.signOutIncomplete`: signed out on this device; the server session ends when it expires or at the next sign-in, which replaces it) that stays until the user closes it. A 401 (the refresh was refused, so the session is already dead) shows no toast. There is no automatic retry of the logout request.
 
 **Why the session ended** is kept in the session store as `endReason` (`'signed-out' | 'expired' | 'replaced'`, or null): `useAuth().endReason` or `useSessionEndReason()`. `clear(reason)` sets it and the next `setUser` resets it.
 
@@ -85,12 +87,14 @@ Guards, `useAuth` and the interceptors use only the interface, so they do not ch
 
 ## Demo accounts (mock API only)
 
-| Email                    | Password | Permissions                                  |
-| ------------------------ | -------- | -------------------------------------------- |
-| superadmin@example.com   | demo1234 | every permission (MFA on: code `123456`)     |
-| staff@example.com        | demo1234 | the API's Admin role (`auth.user.view`, ...) |
-| companyadmin@example.com | demo1234 | none                                         |
-| user@example.com         | demo1234 | none                                         |
+| Email                    | Password | Permissions                                  | Portal                                 |
+| ------------------------ | -------- | -------------------------------------------- | -------------------------------------- |
+| superadmin@example.com   | demo1234 | every permission (MFA on: code `123456`)     | console                                |
+| staff@example.com        | demo1234 | the API's Admin role (`auth.user.view`, ...) | console                                |
+| companyadmin@example.com | demo1234 | none                                         | company: Acme Sdn Bhd and Beta Trading |
+| user@example.com         | demo1234 | none                                         | neither (both login pages refuse it)   |
+
+The portals, their access rules and how to add a screen to one are in docs/portals.md.
 
 ## The account area (`src/features/account`)
 

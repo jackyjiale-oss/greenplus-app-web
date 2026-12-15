@@ -7,13 +7,13 @@ There is **one** Axios instance: `http`. Hand-written services and Orval-generat
 ```ts
 import { http } from '@/core/api';
 
-export async function getItem(id: string, signal?: AbortSignal) {
-  const { data } = await http.get<Item>(`/items/${id}`, { signal }); // TanStack Query passes `signal` for cancellation
-  return data;
+export async function getMyAccess(signal?: AbortSignal) {
+  const { data } = await http.get<unknown>('/cloud-verify/me/access', { signal }); // TanStack Query passes `signal` for cancellation
+  return myAccessSchema.parse(data); // validate at the boundary (Zod)
 }
 ```
 
-Pass paths relative to the API base (`/items/1`). `http` sets `allowAbsoluteUrls: false`, so an absolute or `//host` URL is appended to the base instead of being called: the headers and credentials of this client never reach another origin.
+Pass paths relative to the API base (`/auth/me`, not `/api/v1/auth/me`: `VITE_API_BASE_URL` carries the `/api/v1`). `http` sets `allowAbsoluteUrls: false`, so an absolute or `//host` URL is appended to the base instead of being called: the headers and credentials of this client never reach another origin.
 
 | Interceptor       | What it does                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -49,24 +49,22 @@ All API data goes through TanStack Query. The client (`src/core/api/query-client
 
 React Query Devtools appear in development only (bottom-left button); they are not part of the production bundle.
 
-### Query keys: one factory per feature
+### Query keys: one per list, owned by the feature
 
 ```ts
-export const itemKeys = {
-  all: ['items'] as const,
-  lists: () => [...itemKeys.all, 'list'] as const,
-  list: (params: ItemListParams) => [...itemKeys.lists(), params] as const,
-  details: () => [...itemKeys.all, 'detail'] as const,
-  detail: (id: string) => [...itemKeys.details(), id] as const,
-};
+// src/features/account/api/sessions.ts
+export const sessionsQueryKey = ['account', 'sessions'] as const;
+
+export function sessionsQueryOptions(params: CursorParams) {
+  return queryOptions({
+    queryKey: [...sessionsQueryKey, params],
+    queryFn: async ({ signal }) => toCursorPage(await listSessions(params, undefined, signal)),
+    placeholderData: keepPreviousData, // the previous page stays on screen while the next one loads
+  });
+}
 ```
 
-Invalidate broadly (`itemKeys.lists()`) after mutations. The reference feature (`src/features/example`) shows the full pattern: the key factory, `queryOptions` (`itemListQuery` keeps the previous page on screen while the next one loads), create and update mutations that seed the detail cache and invalidate the lists, and an optimistic delete (`useDeleteItem`) that cancels list fetches, removes the item from every cached list, puts the lists back if the server refuses, and refetches when it settles. An open detail page is only marked stale after its item is deleted, not refetched: that would be a 404.
-
-Two limits of that delete, which a real feature may want to tighten:
-
-- With two deletes in flight, a refused earlier delete puts back the lists as they were before it started, which still hold the row deleted later. That row is back on screen, briefly, until the later delete settles; the refetch after every delete puts the cache right.
-- After a delete from the detail page, the observed detail query is only marked stale and stays cached until garbage collection. Browser Back can therefore show the deleted item for one round trip, until the refetch returns 404 and the not-found state replaces it.
+A feature's keys start with its own prefix (`['account', …]`, `['me', 'companies']`), and the query options live next to them in the feature's `api/` folder. Invalidate broadly after mutations: revoking a session invalidates `sessionsQueryKey`, which every page of the list starts with (`onSettled`, so a refused revoke refetches too). The account area (`src/features/account/api/`) shows the pattern for cursor lists (`sessions.ts`), a list whose changes need a step-up (`mfa.ts`) and an ETag-guarded read and update (`profile.ts`).
 
 ### Reads that need an ETag
 
@@ -78,12 +76,12 @@ Every async view handles loading, empty, error and success. `QueryState` does it
 
 ```tsx
 <QueryState
-  query={itemsQuery}
+  query={companiesQuery}
   loading={<TableSkeleton rows={10} />}
-  empty={<EmptyState title={t('items:list.emptyTitle')} />}
+  empty={<EmptyState title={t('companies:list.emptyTitle')} />}
   isEmpty={(data) => data.items.length === 0}
 >
-  {(data) => <ItemsTable data={data.items} />}
+  {(data) => <CompaniesTable data={data.items} />}
 </QueryState>
 ```
 
@@ -107,7 +105,7 @@ For `useSuspenseQuery` (or lazy components), wrap the subtree once:
 
 ```tsx
 <AsyncBoundary loading={<DetailSkeleton />}>
-  <ItemDetails id={id} /> {/* calls useSuspenseQuery inside */}
+  <CompanyDetails id={id} /> {/* calls useSuspenseQuery inside */}
 </AsyncBoundary>
 ```
 
@@ -117,4 +115,4 @@ The `Suspense` fallback waits `SUSPENSE_FALLBACK_DELAY_MS` (350 ms) before it ap
 
 ## Exporting rows as CSV
 
-`toCsv(rows)` (`@/lib/csv`) turns an array of rows into RFC 4180 text with CRLF line endings. A value with a comma, quote or line break is quoted (and its quotes doubled), and `null` and `undefined` become empty cells. A value that starts with `=`, `+`, `-`, `@`, a tab or a carriage return gets a leading quote so a spreadsheet does not evaluate it as a formula (CSV injection). Numbers are written as they are, so a negative number also gets the quote (`-5` becomes `'-5`). The reference list uses it behind the `itemsExport` flag (`ExportItemsButton`): it exports the rows on screen, with translated column headings.
+`toCsv(rows)` (`@/lib/csv`) turns an array of rows into RFC 4180 text with CRLF line endings. A value with a comma, quote or line break is quoted (and its quotes doubled), and `null` and `undefined` become empty cells. A value that starts with `=`, `+`, `-`, `@`, a tab or a carriage return gets a leading quote so a spreadsheet does not evaluate it as a formula (CSV injection). Numbers are written as they are, so a negative number also gets the quote (`-5` becomes `'-5`). The console lists will use it behind the `consoleCsvExport` flag (`src/config/features.ts`): export the rows on screen, with translated column headings.

@@ -11,7 +11,7 @@ interface CanProps {
   fallback?: ReactNode;
 }
 
-/** Conditional rendering by permission: <Can permission="items.create"><CreateButton /></Can> (spec §7.9). */
+/** Conditional rendering by permission: <Can permission="auth.user.create"><CreateUserButton /></Can> (spec §7.9). */
 export function Can({ permission, children, fallback = null }: CanProps) {
   const { hasPermission } = useAuth();
   return hasPermission(permission) ? children : fallback;

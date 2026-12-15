@@ -19,7 +19,7 @@ A global Zod error map (`src/core/i18n/zod-error-map.ts`) translates the common 
 When you do need a specific message, pass a function so it is translated at parse time:
 
 ```ts
-z.string().refine(isSlug, { error: () => i18n.t('items:form.slugInvalid') });
+z.string().regex(/^\d{6}$/, { error: () => i18n.t('stepUp.invalidCode') });
 ```
 
 A message written in the schema always wins over the global map. Field errors appear under each input via `<FormMessage />`.
@@ -35,17 +35,17 @@ The message is translated when the field is validated. An error already on scree
 
 ## Server errors, submitting, and leaving with unsaved changes
 
-The reference form (`src/features/example/components/item-form.tsx`) shows the whole pattern:
+The pattern, as the account's profile form (`src/features/account/components/profile-form.tsx`) uses it (that form also handles the API's 412 for a stale ETag):
 
 ```tsx
 const submit = form.handleSubmit(async (values) => {
   try {
-    await onSubmit(values); // e.g. createItem.mutateAsync(values)
+    await onSubmit(values); // e.g. saveProfile.mutateAsync(values)
     form.reset(values);
   } catch (error) {
     // field errors for fields this form has go under the inputs; anything else is a toast
     const unknownField = Object.keys(getFieldErrors(error)).some(
-      (name) => !(name in ITEM_FORM_DEFAULTS),
+      (name) => !(name in form.getValues()),
     );
     if (!applyServerErrors(form, error) || unknownField) notify.error(getErrorMessage(error));
   }

@@ -57,7 +57,7 @@ The payoff: the exact image that passed QA runs in staging and production, and a
 | `CHOKIDAR_USEPOLLING`     | `true` in the dev container | Vite        | Poll for file changes (needed for Windows bind mounts)                                                                                                                                                                                                        |
 | `APP_VERSION` / `GIT_SHA` | (empty)                     | image build | The footer shows them (when unset: the `package.json` version and `local`). They are also written to the image labels `org.opencontainers.image.version` and `.revision`, which stay empty when unset; `docker-publish.yml` labels the published image itself |
 
-With `docker run`, pass the same names, for example `docker run -p 8080:8080 -e VITE_ENABLE_MOCKS=false -e API_PROXY_TARGET=http://api.internal:3000 react-bedrock:local`.
+With `docker run`, pass the same names, for example `docker run -p 8080:8080 -e VITE_ENABLE_MOCKS=false -e API_PROXY_TARGET=http://api.internal:3000 greenplus-web:local`.
 
 ## The API proxy (recommended for real backends)
 
@@ -130,8 +130,8 @@ Services reach each other by name when they share a network.
 | The browser console reports a CSP violation                                   | Allow the blocked origin with `CONTENT_SECURITY_POLICY` (docs/security.md). The effective policy is in `docker compose logs web`                                                                                                        |
 | `pnpm install --frozen-lockfile` fails during the build                       | The lockfile is out of date. Run `pnpm install` locally and commit `pnpm-lock.yaml`                                                                                                                                                     |
 
-The image is about 30 MB (`docker image ls react-bedrock`), runs as a non-root user and reports its health: `docker compose ps` shows `healthy`.
+The image is about 30 MB (`docker image ls greenplus-web`), runs as a non-root user and reports its health: `docker compose ps` shows `healthy`.
 
 ## Cleaning up
 
-`docker compose --profile dev down -v` removes the containers, the network and the dev `node_modules` volume of this project. The images stay until you remove them: `docker rmi react-bedrock:local react-bedrock-dev:local`.
+`docker compose --profile dev down -v` removes the containers, the network and the dev `node_modules` volume of this project. The images stay until you remove them: `docker rmi greenplus-web:local greenplus-web-dev:local`.

@@ -36,17 +36,19 @@ The two portals never share a shell. Each `AppShell` gets its portal's navigatio
 ```tsx
 import { paths } from '@/config/paths';
 
-<Link to={paths.items.detail(item.id)} />;
+<Link to={paths.company.account(companyId)} />;
 navigate(paths.company.login(location.pathname));
 ```
 
-Each builder carries its `.pattern` (e.g. `/items/:itemId`), which only the router uses. `paths.test.ts` checks that every builder matches its pattern.
+Each builder carries its `.pattern` (e.g. `/c/:companyId/account`), which only the router uses. The portals' paths are grouped: `paths.console.*` for the staff console, `paths.company.*` for the company admin portal and `paths.public.*` for the email-link pages. `paths.test.ts` checks that every builder matches its pattern.
 
 ## Where to fetch data
 
-Fetch in components, through TanStack Query (docs/data-fetching.md), not in route `loader`s. `createBrowserRouter` runs when `router.tsx` is imported, before the mock worker starts and before `AuthProvider` registers the HTTP auth adapter, so a loader's request would skip the mocks, `withCredentials` and the refresh flow.
+Fetch in components, through TanStack Query (docs/data-fetching.md), not in route `loader`s. `createBrowserRouter` runs when `router.tsx` is imported, before the mock worker starts and before `AuthProvider` registers the HTTP auth adapter, so a loader's request would skip the mocks, the bearer token and the refresh flow.
 
 ## Adding a page
+
+docs/portals.md has the portal-specific checklist (which path group, which layout, the nav entry and its permission). The mechanics:
 
 The page generator (`pnpm gen page <name> <Title>`, docs/generators.md) does steps 1 to 3 for you, and writes the title into `common.json` for every locale. By hand:
 
@@ -57,13 +59,17 @@ The page generator (`pnpm gen page <name> <Title>`, docs/generators.md) does ste
 
 ## Guards
 
-| Guard                                               | Effect                                                                                    |
-| --------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `<RequireAuth>`                                     | Signed-out users go to `/login?returnTo=<where they were>` and come back after signing in |
-| `<RequireGuest>`                                    | Signed-in users are sent from login to `returnTo` (only same-origin paths) or `/`         |
-| `<RequirePermission permission="auth.user.create">` | Renders the 403 state without the permission (its title is the page's h1)                 |
+| Guard                                               | Effect                                                                                                                              |
+| --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `<RequirePortalAuth portal>` (`src/app`)            | `RequireAuth` with the portal's login page: signed-out users go to `/console/login?returnTo=…` or `/login?returnTo=…` and come back |
+| `<RequirePortal portal>` (`src/app`)                | Lets in only users who may use the portal (docs/portals.md); anyone else sees "No access" with Sign out                             |
+| `<RequirePortalGuest portal>` (`src/app`)           | On a portal's login page: sends a user who may use the portal to `returnTo` (inside that portal only) or the portal's home          |
+| `<RequireCompanyMembership>` (`src/app`)            | Under `/c/:companyId`: the company must be one the user administers; otherwise the forbidden state with a link to `/select-company` |
+| `<RequireAuth loginPath>` (`@/core/auth`)           | Signed-out users go to `loginPath(returnTo)` and come back after signing in                                                         |
+| `<RequireGuest>` (`@/core/auth`)                    | Signed-in users are sent from a login page to `returnTo` (only same-origin paths) or `/`                                            |
+| `<RequirePermission permission="auth.user.create">` | Renders the 403 state without the permission (its title is the page's h1)                                                           |
 
-Guards wrap an `<Outlet />` by default, or take children. `returnTo` always goes through `safeReturnTo` before anyone navigates to it (docs/security.md); the login page does not navigate by itself, `<RequireGuest>` does it once the session is set.
+Guards wrap an `<Outlet />` by default, or take children. `returnTo` always goes through `safeReturnTo` before anyone navigates to it (docs/security.md); the login page does not navigate by itself, its portal's `<RequirePortalGuest>` does it once the session is set.
 
 ## Tab title, scroll and focus
 

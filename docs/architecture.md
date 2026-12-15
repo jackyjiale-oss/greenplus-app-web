@@ -1,6 +1,6 @@
 # Architecture
 
-React Bedrock is a single-page app built with Vite. Code is organised by **layer**; business code by **feature**.
+GreenPlus is a single-page app built with Vite, started from the React Bedrock template. Code is organised by **layer**; business code by **feature**.
 
 ## Layers and dependency rules
 
@@ -25,7 +25,7 @@ An arrow means "may be imported by everything to its right". These rules are enf
 
 More rules:
 
-- **Features** are imported only through their public `index.ts`: `@/features/example`, never `@/features/example/components/x`. The one exception is `src/mocks/**`, where a mock handler reads the feature's `schemas/` and `types/` files only (see "Features" below); the `featureInternals` override in `eslint.config.js` allows those two folders there and nowhere else, so `api/`, `hooks/` and `components/` stay refused.
+- **Features** are imported only through their public `index.ts`: `@/features/account`, never `@/features/account/components/x`. The one exception is `src/mocks/**`, where a mock handler reads the feature's `schemas/` and `types/` files only (see "Features" below); the `featureInternals` override in `eslint.config.js` allows those two folders there and nowhere else, so `api/`, `hooks/` and `components/` stay refused.
 - **Core modules** are imported through their index (`@/core/api`) from outside `src/core`.
 - **Wrapped libraries** are only imported inside their wrapper. Use these instead:
 
@@ -71,14 +71,15 @@ More rules:
 
 ## Features (`src/features/<name>/`)
 
-Business code lives in features. The reference feature, `src/features/example/` (the "Items" catalogue), shows every pattern. Copy it, or run `pnpm gen feature <plural> <singular> y` (docs/generators.md), which generates the same layout as a read-only list.
+Business code lives in features: `src/features/auth/` (the login pages, the MFA step, the email-link pages, the company picker and switcher) and `src/features/account/` (the account area). Run `pnpm gen feature <plural> <singular> y` (docs/generators.md) for a new one: it generates this layout as a read-only list.
 
 ```
-api/         hand-written service (http + Zod-validated responses), query key factory, queryOptions
-hooks/       useItems / useItem / mutations (optimistic delete with rollback)
-schemas/     Zod schemas for API responses and forms
-types/       domain types and enums
-components/  pages and UI: list (DataTable + URL state), detail, create/edit form, delete, export
+api/         queryOptions and mutations over the generated client (or `http` + Zod where the generated one cannot do it), with the query keys
+hooks/       hooks the components share (the account's tabs and context)
+schemas/     Zod schemas for forms and for API responses read by hand
+types/       domain types
+stores/      UI state of the feature only, never server data (auth: the login notice)
+components/  pages and UI: the account page and its tabs, the login page and its steps, dialogs
 index.ts     the public API: the only entry point other code may import (`src/mocks` is the one exception, below)
 ```
 
@@ -86,7 +87,7 @@ Rules:
 
 - Pages in `src/app/routes/` are **thin**: a permission guard plus the feature's page component.
 - Features never import another feature's internals. Move shared code to `src/components`, `src/hooks` or `src/lib`.
-- A feature owns its i18n namespace and its mock handlers file. Both files take the kebab-case name of the feature's data (`src/locales/<locale>/<name>.json`, `src/mocks/handlers/<name>.ts`), and the namespace is that name in camelCase: `purchase-orders` gives `purchase-orders.json`, `handlers/purchase-orders.ts` and the namespace `purchaseOrders`. For a one-word name they coincide: `items` for the `example` feature.
+- A feature owns its i18n namespace and its mock handlers file. Both files take the kebab-case name of the feature's data (`src/locales/<locale>/<name>.json`, `src/mocks/handlers/<name>.ts`), and the namespace is that name in camelCase: `purchase-orders` gives `purchase-orders.json`, `handlers/purchase-orders.ts` and the namespace `purchaseOrders`. For a one-word name they coincide: `account` for the `account` feature (`account.json`).
 - A mock handler reads the feature's contract from its `schemas/` and `types/` files, not from its index (ESLint allows that deep import under `src/mocks` only, and only for `schemas/` and `types/`: an import of `api/`, `hooks/` or `components/` fails lint there too). The test setup loads every handler, and the index also exports the pages: going through it would load the whole UI into every test file, and a test could no longer `vi.mock` a module the UI uses.
 
 ## Performance

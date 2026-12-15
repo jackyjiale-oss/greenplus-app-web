@@ -122,7 +122,7 @@ The `core` layer knows nothing about portals. It still exposes only the session 
 | `/c/:companyId/members/:memberId`                                     | company | same                                | member detail; tabs: Apps (grant/revoke modules and expiry), Devices (approve/reject/disable/enable); disable/enable member |
 | `/c/:companyId/devices`                                               | company | same                                | devices across members, filter `status` (default `pending`)                                                                 |
 | `/c/:companyId/apps`                                                  | company | same                                | the company's subscribed apps                                                                                               |
-| `/account`                                                            | company | auth + portal                       | account area (shared feature)                                                                                               |
+| `/c/:companyId/account`                                               | company | auth + portal + membership          | account area (shared feature)                                                                                               |
 | `/console/login`                                                      | console | guest                               | staff sign-in (with the MFA step)                                                                                           |
 | `/console`                                                            | console | auth + portal                       | home: shortcut cards for the areas the user's permissions allow                                                             |
 | `/console/companies`                                                  | console | `cloudverify.company.view`          | companies list, create                                                                                                      |
@@ -145,7 +145,7 @@ The membership guard on `/c/:companyId/*` checks that `companyId` is one of the 
 
 `/` redirects to `/select-company`. Not-found and forbidden pages render inside whichever shell matches the path.
 
-The account area inside each portal covers:
+The account area inside each portal covers (`/console/account` and `/c/:companyId/account`; the company one sits under a company because the company shell, its navigation and the switcher always need one):
 
 - profile (display name, locale, time zone; `PUT auth/me` with `If-Match`)
 - password change

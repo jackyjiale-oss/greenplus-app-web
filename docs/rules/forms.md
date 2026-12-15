@@ -1,6 +1,6 @@
 # Form rules
 
-Forms are built with the React Hook Form parts in `src/components/ui/form.tsx` (`Form`, `FormField`, `FormItem`, `FormLabel`, `FormControl`, `FormMessage`, plus `FormDescription`) and validated with Zod. [docs/forms.md](../forms.md) covers the whole pattern (schema, `zodResolver`, server errors, unsaved changes); `src/features/example/components/item-form.tsx` is the reference form. This page lists the rules, each with an Incorrect and a Correct form. Enforced rules name their check; the rest are conventions reviewers watch for.
+Forms are built with the React Hook Form parts in `src/components/ui/form.tsx` (`Form`, `FormField`, `FormItem`, `FormLabel`, `FormControl`, `FormMessage`, plus `FormDescription`) and validated with Zod. [docs/forms.md](../forms.md) covers the whole pattern (schema, `zodResolver`, server errors, unsaved changes); `src/features/account/components/profile-form.tsx` and `password-form.tsx` are the reference forms. This page lists the rules, each with an Incorrect and a Correct form. Enforced rules name their check; the rest are conventions reviewers watch for.
 
 ## Build fields with the `Form` parts
 
@@ -71,7 +71,7 @@ Correct:
 </Select>
 ```
 
-With `Select`, `FormControl` wraps the `SelectTrigger`, not the whole `Select`. For a number field, bind with `valueAsNumber` as `item-form.tsx` does.
+With `Select`, `FormControl` wraps the `SelectTrigger`, not the whole `Select`. For a number field, bind with `valueAsNumber` (docs/forms.md, "Number inputs").
 
 **Convention (not enforced).**
 

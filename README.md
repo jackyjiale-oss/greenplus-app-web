@@ -4,15 +4,15 @@ The GreenPlus website: two portals (the staff console and the company admin port
 
 ## What's inside
 
-| Area               | Choice                                                                                                                                                                                                        |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Language and build | TypeScript 6 (strict), React 19, Vite 8, pnpm 12                                                                                                                                                              |
-| UI                 | Tailwind CSS v4 with every design token in one file, shadcn/ui (Radix), lucide icons, Sonner toasts, Storybook                                                                                                |
-| Data               | TanStack Query, one Axios client with interceptors, Zod validation, Orval code generation, MSW mocks                                                                                                          |
-| State              | TanStack Query for server data, Zustand for UI and session state, the URL for filters and pages                                                                                                               |
-| App                | React Router (lazy routes, guards), cookie-session auth with permissions, i18next (English, Malay and Simplified Chinese), locale-aware formatting, error boundaries, a redacting logger with optional Sentry |
-| Quality            | ESLint (type-aware, with architecture rules), Prettier, Vitest + Testing Library, Playwright + axe, Husky + commitlint                                                                                        |
-| Delivery           | Docker (nginx, runtime configuration, one image for every environment), GitHub Actions, Dependabot                                                                                                            |
+| Area               | Choice                                                                                                                                                                                                                                                         |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Language and build | TypeScript 6 (strict), React 19, Vite 8, pnpm 12                                                                                                                                                                                                               |
+| UI                 | Tailwind CSS v4 with every design token in one file, shadcn/ui (Radix), lucide icons, Sonner toasts, Storybook                                                                                                                                                 |
+| Data               | TanStack Query, one Axios client with interceptors, Zod validation, Orval code generation, MSW mocks                                                                                                                                                           |
+| State              | TanStack Query for server data, Zustand for UI and session state, the URL for filters and pages                                                                                                                                                                |
+| App                | React Router (lazy routes, portal guards), bearer-token auth (MFA, step-up, one portal session per user) with permissions, i18next (English, Malay and Simplified Chinese), locale-aware formatting, error boundaries, a redacting logger with optional Sentry |
+| Quality            | ESLint (type-aware, with architecture rules), Prettier, Vitest + Testing Library, Playwright + axe, Husky + commitlint                                                                                                                                         |
+| Delivery           | Docker (nginx, runtime configuration, one image for every environment), GitHub Actions, Dependabot                                                                                                                                                             |
 
 ## Quick start
 
@@ -23,31 +23,33 @@ pnpm install
 pnpm dev
 ```
 
-Open http://localhost:5173 (if that port is taken, Vite uses the next free one and prints the address) and sign in with a demo account. The mock API is on by default, so no backend is needed.
+Open http://localhost:5173 (if that port is taken, Vite uses the next free one and prints the address) and sign in with a demo account. The mock API is on by default, so no backend is needed. Staff sign in at http://localhost:5173/console/login, company admins at http://localhost:5173/login ([docs/portals.md](docs/portals.md)).
 
-| Email                    | Password | Permissions          |
-| ------------------------ | -------- | -------------------- |
-| superadmin@example.com   | demo1234 | every permission     |
-| staff@example.com        | demo1234 | the API's Admin role |
-| companyadmin@example.com | demo1234 | none                 |
-| user@example.com         | demo1234 | none                 |
+| Email                    | Password | Signs in at      | Access                                                |
+| ------------------------ | -------- | ---------------- | ----------------------------------------------------- |
+| superadmin@example.com   | demo1234 | `/console/login` | every permission; MFA on, code `123456`               |
+| staff@example.com        | demo1234 | `/console/login` | the API's Admin role                                  |
+| companyadmin@example.com | demo1234 | `/login`         | no permission; admin of Acme Sdn Bhd and Beta Trading |
+| user@example.com         | demo1234 | neither          | no permission and no company: both portals refuse it  |
+
+The mock API keeps its sessions in the page: a full reload signs you out (docs/testing.md).
 
 **Configuration is optional.**
 
 - Copy `.env.example` to `.env.local` and change what you need ([docs/architecture.md → Configuration](docs/architecture.md#configuration-srcconfigenvts)).
-- To use a real backend during development, set `VITE_ENABLE_MOCKS=false` and `API_PROXY_TARGET=http://localhost:3000`.
+- To use the real greenplus-app-api during development, set `VITE_ENABLE_MOCKS=false` and `API_PROXY_TARGET=http://localhost:5000`. The Vite proxy makes the API same-origin, so the API needs no CORS entry; point its email links at this dev server ([docs/portals.md → The API in development](docs/portals.md#the-api-in-development)).
 - An unset `VITE_ENABLE_MOCKS` means the mock API is **on**: in `pnpm dev`, in the production build and in the Docker image. Set it to `false` on every real deployment.
 
 ## Run with Docker only
 
 No Node.js, no pnpm, no `.env` file:
 
-| Command                                                                          | Result                                                                                                                                           |
-| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `docker compose up`                                                              | Production build served by nginx at http://localhost:8080, mock API on                                                                           |
-| `VITE_API_BASE_URL=http://my-api:3000 VITE_ENABLE_MOCKS=false docker compose up` | The same image, pointed at a real API                                                                                                            |
-| `docker compose --profile dev up`                                                | The production service plus the Vite dev server with hot reload at http://localhost:5173, source mounted from your machine                       |
-| `docker compose down`                                                            | Stops the production service. It leaves the dev server running: use `docker compose --profile dev down` or `pnpm docker:down` to stop everything |
+| Command                                                                                 | Result                                                                                                                                           |
+| --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `docker compose up`                                                                     | Production build served by nginx at http://localhost:8080, mock API on                                                                           |
+| `VITE_API_BASE_URL=http://my-api:5000/api/v1 VITE_ENABLE_MOCKS=false docker compose up` | The same image, pointed at a real API (its `Cors:AllowedOrigins` must list `http://localhost:8080`)                                              |
+| `docker compose --profile dev up`                                                       | The production service plus the Vite dev server with hot reload at http://localhost:5173, source mounted from your machine                       |
+| `docker compose down`                                                                   | Stops the production service. It leaves the dev server running: use `docker compose --profile dev down` or `pnpm docker:down` to stop everything |
 
 Add `--build` after changing the code. [docs/docker.md](docs/docker.md) covers every runtime variable, connecting a backend, and troubleshooting.
 
@@ -67,7 +69,7 @@ Add `--build` after changing the code. [docs/docker.md](docs/docker.md) covers e
 | `pnpm test:e2e` / `pnpm test:e2e:ui`                      | Build, then run the Playwright end-to-end and accessibility tests. The first time, install the browser: `pnpm exec playwright install chromium` |
 | `pnpm storybook` / `pnpm storybook:build`                 | Component catalogue at http://localhost:6006, or a static build                                                                                 |
 | `pnpm analyze`                                            | Build and open a treemap of the bundle (`stats.html`)                                                                                           |
-| `pnpm codegen:api`                                        | Generate typed API hooks from `openapi/openapi.yaml`                                                                                            |
+| `pnpm api:sync` / `pnpm codegen:api`                      | Copy the API's OpenAPI snapshot to `openapi/openapi.json` / generate typed API clients from it                                                  |
 | `pnpm gen`                                                | Code generators: feature, component, page, hook, store                                                                                          |
 | `pnpm ui:add <name>`                                      | Add a shadcn/ui component, adjusted to this repo's rules                                                                                        |
 | `pnpm docker:up` / `pnpm docker:dev` / `pnpm docker:down` | Docker shortcuts: rebuild and run production, run the dev server, stop everything                                                               |
@@ -83,10 +85,9 @@ src/
 ├── config/       validated env, constants, typed paths, permissions, feature flags
 ├── core/         infrastructure: api, auth, errors, i18n, logger, notify, storage
 ├── components/   ui/ (design system), feedback/ (async states), layout/ (app shell)
-├── features/     business features, e.g. example/ (the reference "Items" feature)
+├── features/     business features: auth/ (sign-in, MFA, companies), account/ (the account area)
 ├── hooks/  lib/  stores/  locales/  mocks/  styles/  test/  types/
-docs/             developer documentation
-                  (docs/superpowers/ holds the plan the template was built from; the new-project guide removes it)
+docs/             developer documentation; docs/specs/ and docs/plans/ hold the portals' design and build plans
 e2e/              Playwright tests
 docker/           container entrypoint and nginx template
 openapi/          the API spec used by `pnpm codegen:api`
@@ -116,6 +117,7 @@ ESLint enforces which layer may import which; see [docs/architecture.md](docs/ar
 | Generating API clients with Orval                             | [api-codegen.md](docs/api-codegen.md)                               |
 | Where state lives: Query, Zustand, URL or local               | [state-management.md](docs/state-management.md)                     |
 | Shared hooks                                                  | [hooks.md](docs/hooks.md)                                           |
+| The two portals: access rules, adding a screen, tokens        | [portals.md](docs/portals.md)                                       |
 | Routes, guards and the paths helper                           | [routing.md](docs/routing.md)                                       |
 | Authentication and permissions                                | [auth.md](docs/auth.md)                                             |
 | Translations and formatting                                   | [i18n.md](docs/i18n.md)                                             |
@@ -132,7 +134,7 @@ ESLint enforces which layer may import which; see [docs/architecture.md](docs/ar
 
 ## Starting a new project
 
-Follow [docs/starting-a-new-project.md](docs/starting-a-new-project.md): name it, brand it, connect your API, and remove the example feature.
+Follow [docs/starting-a-new-project.md](docs/starting-a-new-project.md): name it, brand it, connect your API, and remove the example feature. In this project, steps 1, 2, 5 and 6 are done.
 
 To keep receiving the template's updates, start from a clone that keeps the template as a remote (`git clone -o upstream <template-url>`), not from "Use this template". Step 1 shows how, and step 11 shows how to pull each new version; [CHANGELOG.md](CHANGELOG.md) says what changed.
 

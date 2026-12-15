@@ -73,13 +73,13 @@ Outside a component that sizes its SVG, use `<Icon>`. It gives a uniform size fr
 Incorrect:
 
 ```tsx
-<Offline className="size-5 text-warning" />
+<Forbidden className="size-5 text-destructive" />
 ```
 
 Correct:
 
 ```tsx
-<Icon icon={Offline} size="lg" label={t('status.loading')} className="text-warning" />
+<Icon icon={Forbidden} size="lg" label={t('states.forbidden.title')} className="text-destructive" />
 <Icon icon={Dot} size="sm" />
 ```
 

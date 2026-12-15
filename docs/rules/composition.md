@@ -49,7 +49,7 @@ Correct:
 </Button>
 ```
 
-`src/features/example/components/delete-item-button.tsx` is the reference: its `button` variant swaps the icon for a `Spinner` while `deleteItem.isPending` and disables the button. The `Spinner` is decorative (`aria-hidden`) because the label already names the action.
+The submit button of `src/features/auth/components/login-form.tsx` is the reference: it shows a `Spinner` before its label and is disabled while the form submits. The `Spinner` is decorative (`aria-hidden`) because the label already names the action.
 
 **Convention (not enforced).**
 
@@ -180,8 +180,8 @@ Incorrect:
 ```tsx
 if (query.isPending) return <p>{t('common:loading')}</p>;
 if (query.isError) return <p className="text-destructive">{t('common:error')}</p>;
-if (query.data.length === 0) return <div>{t('items:none')}</div>;
-return <ItemList items={query.data} />;
+if (query.data.length === 0) return <div>{t('companies:none')}</div>;
+return <CompanyList companies={query.data} />;
 ```
 
 Correct:
@@ -189,9 +189,9 @@ Correct:
 ```tsx
 <QueryState
   query={query}
-  empty={<EmptyState title={t('items:empty.title')} action={<CreateItemButton />} />}
+  empty={<EmptyState title={t('companies:empty.title')} action={<CreateCompanyButton />} />}
 >
-  {(items) => <ItemList items={items} />}
+  {(companies) => <CompanyList companies={companies} />}
 </QueryState>
 ```
 

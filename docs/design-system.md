@@ -69,7 +69,7 @@ Use the token utilities above. For a justified one-off, add the comment `design-
 
 ### Theme switching
 
-- `ThemeToggle` (`src/components/ui/theme-toggle.tsx`) offers Light, Dark and System. The choice is stored under the `theme` storage key, e.g. `react-bedrock:theme`.
+- `ThemeToggle` (`src/components/ui/theme-toggle.tsx`) offers Light, Dark and System. The choice is stored under the `theme` storage key, e.g. `greenplus:theme`.
 - Read or change the theme anywhere through the selector hooks:
 
   ```ts
@@ -285,7 +285,7 @@ The pages are MDX files in `src/stories/*.mdx` with supporting CSF stories next 
 | `QueryState`, `AsyncBoundary`                                                     | Pick the right state automatically (docs/data-fetching.md)                                                                                       |
 | `ForbiddenState`, `NotFoundState`                                                 | The 403 and 404 views (guards, detail pages whose record is missing). Both take `headingLevel`                                                   |
 
-A page has exactly one h1. `PageHeader` renders it, and the state components sit under it with an h2 title. A view that **replaces the whole page** has no `PageHeader`, so it takes the h1 itself: `<ForbiddenState headingLevel={1} />` (what `RequirePermission` renders), `<ErrorState headingLevel={1} />` (the page and root error boundaries and `RouteError`) and `<NotFoundState headingLevel={1} />` (a router-level 404). `headingLevel` defaults to 2, so a caller that does not pass it keeps its markup. `PageHeader` takes a `titleRef`: it makes the h1 focusable by code (`tabIndex={-1}`, not a Tab stop) and hands it out, for a page that must move focus there (the Items list does after its last row is deleted).
+A page has exactly one h1. `PageHeader` renders it, and the state components sit under it with an h2 title. A view that **replaces the whole page** has no `PageHeader`, so it takes the h1 itself: `<ForbiddenState headingLevel={1} />` (what `RequirePermission` renders), `<ErrorState headingLevel={1} />` (the page and root error boundaries and `RouteError`) and `<NotFoundState headingLevel={1} />` (a router-level 404). `headingLevel` defaults to 2, so a caller that does not pass it keeps its markup. `PageHeader` takes a `titleRef`: it makes the h1 focusable by code (`tabIndex={-1}`, not a Tab stop) and hands it out, for a page that must move focus there (for example after the last row of a list is removed and no other control is left to take it).
 
 `PageLoader` and `QueryState` wait 200 ms (`SKELETON_DELAY_MS`) before showing a loading indicator, so fast responses never flash a skeleton. The `DataTable` skeleton (`isLoading`) shows immediately: render the table inside `QueryState`, or wrap your own loading view in `<Delayed>` (`@/components/feedback`), to keep that behaviour.
 
@@ -297,24 +297,24 @@ A page has exactly one h1. `PageHeader` renders it, and the state components sit
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import type { PaginationState, SortingState } from '@tanstack/react-table';
 
-const column = createDataTableColumnHelper<Item>();
+const column = createDataTableColumnHelper<Company>();
 const columns = column.columns([
-  column.accessor('name', { header: () => t('items:fields.name') }),
-  column.accessor('price', {
-    header: () => t('items:fields.price'),
-    cell: (c) => formatCurrency(c.getValue()),
+  column.accessor('name', { header: () => t('companies:fields.name') }),
+  column.accessor('createdAt', {
+    header: () => t('companies:fields.createdAt'),
+    cell: (c) => formatDate(c.getValue()),
   }),
 ]); // define outside render or wrap in useMemo
 
-function ItemsTable() {
+function CompaniesTable() {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [pagination, setPagination] = useState<PaginationState>({
     pageIndex: 0,
     pageSize: DEFAULT_PAGE_SIZE,
   });
   const query = useQuery({
-    queryKey: ['items', sorting, pagination],
-    queryFn: () => fetchItems({ sorting, pagination }),
+    queryKey: ['companies', sorting, pagination],
+    queryFn: () => fetchCompanies({ sorting, pagination }),
     placeholderData: keepPreviousData,
   });
 
@@ -376,12 +376,12 @@ Small composites for detail pages and dashboards, built on the primitives above.
 
 | Widget             | Props                                                                                      | Notes                                                                                                                                                                                                                                                         |
 | ------------------ | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `DetailList`       | `items: { label, value }[]`                                                                | A `<dl>` in a responsive grid. `null`, `undefined` and `''` render "—" (`common:empty`); `0` is shown.                                                                                                                                                        |
+| `DetailList`       | `items: { label, value }[]`                                                                | A `<dl>` in a responsive grid. `null`, `undefined`, `false` and `''` render "—" (`common:empty`); `0` is shown.                                                                                                                                               |
 | `StatusBadge`      | `status`, `tone: Record<string, 'success' \| 'warning' \| 'danger' \| 'neutral'>`, `label` | Maps the tone onto Badge's `success`, `warning`, `destructive` and `secondary` variants. A status missing from `tone` is neutral. `label` is already translated.                                                                                              |
 | `StatCard`         | `label`, `value: number \| string`, `to?`                                                  | Numbers go through `formatNumber`. With `to` the whole card is a router `Link` whose accessible name is the label and the value.                                                                                                                              |
 | `EntityTabs`       | `tabs: { id, label, content }[]`, `defaultTab?`                                            | The selected tab is `?tab=` (`useUrlState`, replace, so switching does not add history entries). An unknown value falls back to `defaultTab`, then the first tab. Only the active tab's content is mounted, so inactive tabs do not fetch.                    |
 | `ReasonDialog`     | `open`, `onOpenChange`, `title`, `description?`, `confirmLabel`, `onConfirm(reason)`       | A required reason, trimmed, at most 500 characters, with a counter. `onConfirm` is awaited; a rejection shows `getErrorMessage(error)` in a `role="alert"` and the dialog stays open; success closes and resets it. Cancel and Escape never call `onConfirm`. |
-| `SecretRevealOnce` | `label`, `secret: string \| string[]`                                                      | A monospaced read-only group (one line per item), a Copy button that announces "Copied" politely, and the warning that the value is not shown again. Copying an array joins the items with newlines. It never logs the secret.                                |
+| `SecretRevealOnce` | `label`, `secret: string \| string[]`                                                      | A monospaced read-only textarea (one line per item), a Copy button that announces "Copied" politely, and the warning that the value is not shown again. Copying an array joins the items with newlines. It never logs the secret.                             |
 
 - `EntityTabs` unmounts inactive tabs, so anything typed into a tab is lost when the user switches away. Keep such state in the URL or a parent if it must survive.
 - `ReasonDialog` cannot be closed (Cancel, Escape, the close button or a click outside) while `onConfirm` is pending, and a second submit is ignored.

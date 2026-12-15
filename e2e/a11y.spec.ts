@@ -1,4 +1,4 @@
-import { expect, signIn, test } from './fixtures';
+import { type AccountName, expect, signIn, test } from './fixtures';
 
 test('the login page has no WCAG A/AA violations, in light and dark', async ({
   page,
@@ -15,16 +15,8 @@ test('the login page has no WCAG A/AA violations, in light and dark', async ({
   expect((await makeAxeBuilder().analyze()).violations).toEqual([]);
 });
 
-for (const path of [
-  '/dashboard',
-  '/items',
-  '/items/new',
-  '/items/item-001',
-  '/items/item-001/edit',
-  '/does-not-exist',
-]) {
+for (const path of ['/console/login', '/forgot-password', '/does-not-exist']) {
   test(`${path} has no WCAG A/AA violations`, async ({ page, makeAxeBuilder }) => {
-    await signIn(page);
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
@@ -32,46 +24,99 @@ for (const path of [
   });
 }
 
-test('the items list has no violations in Malay and in dark mode', async ({
+/** Signed-in pages: each is opened directly, so its guard sends the visitor to sign in and back. */
+const SIGNED_IN_PAGES: { path: string; account: AccountName; heading: string }[] = [
+  { path: '/console', account: 'staff', heading: 'Console' },
+  { path: '/console/account', account: 'staff', heading: 'Account' },
+  { path: '/select-company', account: 'companyadmin', heading: 'Choose a company' },
+  { path: '/c/company-a', account: 'companyadmin', heading: 'Acme Sdn Bhd' },
+];
+
+for (const { path, account, heading } of SIGNED_IN_PAGES) {
+  test(`${path} has no WCAG A/AA violations`, async ({ page, makeAxeBuilder }) => {
+    await signIn(page, account, path);
+    await expect(page).toHaveURL(new RegExp(`${path}$`));
+    await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
+
+    expect((await makeAxeBuilder().analyze()).violations).toEqual([]);
+  });
+}
+
+test('every account tab has no violations', async ({ page, makeAxeBuilder }) => {
+  await signIn(page, 'superadmin', '/console/account');
+  await expect(page.getByRole('heading', { level: 1, name: 'Account' })).toBeVisible();
+
+  for (const [tab, ready] of [
+    ['Password', 'Current password'],
+    ['Security', 'Regenerate recovery codes'],
+    ['Sessions', 'Sign out everywhere'],
+    ['Devices', 'Trusted devices'],
+  ] as const) {
+    await page.getByRole('tab', { name: tab }).click();
+    await expect(page.getByText(ready, { exact: true }).first()).toBeVisible();
+    // Wait for the tab's data: no skeleton left to scan.
+    await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
+    expect((await makeAxeBuilder().analyze()).violations, tab).toEqual([]);
+  }
+});
+
+test('the console has no violations in Malay and in dark mode', async ({
   page,
   makeAxeBuilder,
 }) => {
-  await signIn(page);
-  await page.goto('/items');
-  await expect(page.getByRole('heading', { level: 1, name: 'Items' })).toBeVisible();
+  await signIn(page, 'staff');
+  await expect(page.getByRole('heading', { level: 1, name: 'Console' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Change language' }).click();
   await page.getByRole('menuitemradio', { name: 'Bahasa Melayu' }).click();
   await page.getByRole('button', { name: 'Tukar tema' }).click();
   await page.getByRole('menuitemradio', { name: 'Gelap' }).click();
   await expect(page.getByRole('menu')).toBeHidden();
-  await expect(page.getByRole('link', { name: 'Desk lamp', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Konsol' })).toBeVisible();
 
   expect((await makeAxeBuilder().analyze()).violations).toEqual([]);
 });
 
-test('open menus, selects and dialogs have no violations', async ({ page, makeAxeBuilder }) => {
-  await signIn(page);
-  await page.goto('/items');
-  await expect(page.getByRole('link', { name: 'Desk lamp', exact: true })).toBeVisible();
+// While a Radix menu or select is open, Radix hides the rest of the page with aria-hidden and its focus
+// trap keeps focus inside. axe still reports the hidden controls as focusable (`aria-hidden-focus`), so that
+// one rule is switched off for these states. Every other rule still applies. Dialogs are scanned with every rule.
+const RADIX_HIDDEN_FOCUS = ['aria-hidden-focus'];
 
-  // While a Radix menu or select is open, Radix hides the rest of the page with aria-hidden and its focus
-  // trap keeps focus inside. axe still reports the hidden controls as focusable (`aria-hidden-focus`), so that
-  // one rule is switched off for these states. Every other rule still applies. The delete dialog is scanned
-  // with every rule.
-  const withoutRadixReport = () => makeAxeBuilder().disableRules(['aria-hidden-focus']);
+test('open menus and the company switcher have no violations', async ({ page, makeAxeBuilder }) => {
+  await signIn(page, 'companyadmin', '/c/company-a');
+  await expect(page.getByRole('heading', { level: 1, name: 'Acme Sdn Bhd' })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Open user menu' }).click();
+  await page.getByRole('button', { name: 'Open user menu for Cara Companyadmin' }).click();
   await expect(page.getByRole('menu')).toBeVisible();
-  expect((await withoutRadixReport().analyze()).violations).toEqual([]);
+  expect((await makeAxeBuilder().disableRules(RADIX_HIDDEN_FOCUS).analyze()).violations).toEqual(
+    [],
+  );
   await page.keyboard.press('Escape');
+  await expect(page.getByRole('menu')).toBeHidden();
 
-  await page.getByRole('combobox', { name: 'Rows per page' }).click();
+  await page.getByRole('combobox', { name: 'Company' }).click();
   await expect(page.getByRole('listbox')).toBeVisible();
-  expect((await withoutRadixReport().analyze()).violations).toEqual([]);
-  await page.keyboard.press('Escape');
+  expect((await makeAxeBuilder().disableRules(RADIX_HIDDEN_FOCUS).analyze()).violations).toEqual(
+    [],
+  );
+});
 
-  await page.getByRole('button', { name: 'Delete Desk lamp' }).click();
-  await expect(page.getByRole('alertdialog')).toBeVisible();
+test('the step-up and authenticator setup dialogs have no violations', async ({
+  page,
+  makeAxeBuilder,
+}) => {
+  await signIn(page, 'staff', '/console/account?tab=security');
+  await page.getByRole('button', { name: 'Set up authenticator app' }).click();
+
+  const stepUp = page.getByRole('dialog', { name: "Confirm it's you" });
+  await expect(stepUp).toBeVisible();
+  expect((await makeAxeBuilder().analyze()).violations).toEqual([]);
+
+  await stepUp.getByLabel('Your password').fill('demo1234');
+  await stepUp.getByRole('button', { name: 'Confirm' }).click();
+  const setup = page.getByRole('dialog', { name: 'Set up an authenticator app' });
+  await expect(
+    setup.getByRole('img', { name: 'QR code for your authenticator app' }),
+  ).toBeVisible();
   expect((await makeAxeBuilder().analyze()).violations).toEqual([]);
 });

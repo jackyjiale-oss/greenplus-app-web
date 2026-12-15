@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import fixtures from '/e2e/fixtures.ts?raw';
 
-import { DEMO_EMAILS, DEMO_PASSWORD } from '@/mocks/fixtures/users';
+import { DEMO_EMAILS, DEMO_MFA_CODE, DEMO_PASSWORD } from '@/mocks/fixtures/users';
 
 describe('E2E fixtures (spec §10.2)', () => {
   it('mirrors the demo accounts of the mock API', () => {
@@ -11,5 +11,6 @@ describe('E2E fixtures (spec §10.2)', () => {
       expect(fixtures).toContain(`email: '${email}'`);
     }
     expect(fixtures).toContain(`password: '${DEMO_PASSWORD}'`);
+    expect(fixtures).toContain(`MFA_CODE = '${DEMO_MFA_CODE}'`);
   });
 });
