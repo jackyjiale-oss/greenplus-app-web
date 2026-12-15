@@ -24,7 +24,8 @@
     "lastPage": "Pergi ke halaman terakhir",
     "pageOf": "Halaman {{page}} daripada {{pageCount}}",
     "rowsPerPage": "Baris setiap halaman",
-    "total": "{{count}} jumlah"
+    "total_one": "{{count}} jumlah",
+    "total_other": "{{count}} jumlah"
   },
   "breadcrumb": {
     "label": "Jejak navigasi"

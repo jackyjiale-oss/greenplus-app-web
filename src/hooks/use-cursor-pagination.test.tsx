@@ -100,4 +100,39 @@ describe('useCursorPagination', () => {
     const { result } = renderHook(() => useCursorPagination(), { route: '/items?pageSize=7' });
     expect(result.current.params.pageSize).toBe(10);
   });
+
+  it('round-trips a cursor with reserved characters', async () => {
+    const cursor = 'a+b/c==';
+    const { result, router } = renderHook(() => useCursorPagination(), { route: '/items' });
+    await act(() => {
+      result.current.goTo(cursor);
+      return Promise.resolve();
+    });
+    expect(router.state.location.search).toBe('?cursor=a%2Bb%2Fc%3D%3D');
+    expect(result.current.params.cursor).toBe(cursor);
+  });
+
+  it('keeps params identity when an unrelated URL param changes', async () => {
+    const { result, router } = renderHook(() => useCursorPagination(), { route: '/items' });
+    const first = result.current.params;
+    await act(() => router.navigate('/items?q=ada'));
+    expect(result.current.params).toBe(first);
+  });
+
+  it('reset and setSort drop a stale cursor but keep pageSize and sort', async () => {
+    const { result, router } = renderHook(() => useCursorPagination(), {
+      route: '/items?cursor=abc&pageSize=20&sort=name',
+    });
+    await act(() => {
+      result.current.reset();
+      return Promise.resolve();
+    });
+    expect(router.state.location.search).toBe('?pageSize=20&sort=name');
+    await act(() => router.navigate('/items?cursor=abc&pageSize=20&sort=name'));
+    await act(() => {
+      result.current.setSort('-createdAt');
+      return Promise.resolve();
+    });
+    expect(router.state.location.search).toBe('?pageSize=20&sort=-createdAt');
+  });
 });

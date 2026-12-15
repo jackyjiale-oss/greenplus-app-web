@@ -34,6 +34,7 @@ export interface CursorTableProps<TData extends RowData> {
  * while the next one loads, and the pager and keyboard focus survive. Lists still sit inside
  * `QueryState` / `AsyncBoundary` at the page level. Define `columns` outside render.
  *
+ * While `isFetching` the pager buttons are `aria-disabled` (kept focusable, so focus is not dropped) and do nothing.
  * Focus stays on the pressed button; when that button becomes disabled (the first or last page), focus
  * moves to the table region instead of falling to the page.
  */
@@ -51,10 +52,15 @@ export function CursorTable<TData extends RowData>({
   const regionRef = useRef<HTMLElement>(null);
   const focusPending = useRef(false);
 
-  // After the page the user asked for has arrived, keep focus out of the void.
+  // After the page the user asked for has arrived, keep focus out of the void. A request that ends without
+  // a new page (an error) forgets the pending move, so it can never steal focus later.
+  const pageSeen = useRef(page);
   useEffect(() => {
+    const pageChanged = pageSeen.current !== page;
+    pageSeen.current = page;
     if (!focusPending.current || isFetching) return;
     focusPending.current = false;
+    if (!pageChanged) return;
     const active = document.activeElement;
     if (
       !active ||
@@ -64,6 +70,12 @@ export function CursorTable<TData extends RowData>({
       regionRef.current?.focus();
     }
   }, [page, isFetching]);
+  useEffect(
+    () => () => {
+      focusPending.current = false;
+    },
+    [],
+  );
 
   const goTo = (cursor: string | null) => {
     if (isFetching) return;
@@ -98,9 +110,13 @@ export function CursorTable<TData extends RowData>({
           aria-label={t('pagination.label')}
           className="flex flex-wrap items-center justify-between gap-3 text-sm"
         >
-          <p className="text-muted-foreground">
-            {page.totalCount === null ? null : t('pagination.total', { count: page.totalCount })}
-          </p>
+          {page.totalCount === null ? (
+            <span />
+          ) : (
+            <p className="text-muted-foreground">
+              {t('pagination.total', { count: page.totalCount })}
+            </p>
+          )}
           <div className="flex flex-wrap items-center gap-4">
             <div className="flex items-center gap-2">
               <span id={labelId} className="text-muted-foreground">
@@ -130,6 +146,8 @@ export function CursorTable<TData extends RowData>({
                 variant="outline"
                 size="sm"
                 disabled={page.previousCursor === null}
+                aria-disabled={isFetching || page.previousCursor === null}
+                className="aria-disabled:pointer-events-none aria-disabled:opacity-50"
                 onClick={() => {
                   goTo(page.previousCursor);
                 }}
@@ -142,6 +160,8 @@ export function CursorTable<TData extends RowData>({
                 variant="outline"
                 size="sm"
                 disabled={page.nextCursor === null}
+                aria-disabled={isFetching || page.nextCursor === null}
+                className="aria-disabled:pointer-events-none aria-disabled:opacity-50"
                 onClick={() => {
                   goTo(page.nextCursor);
                 }}

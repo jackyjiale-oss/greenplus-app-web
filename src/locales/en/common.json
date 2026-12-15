@@ -24,7 +24,8 @@
     "lastPage": "Go to last page",
     "pageOf": "Page {{page}} of {{pageCount}}",
     "rowsPerPage": "Rows per page",
-    "total": "{{count}} total"
+    "total_one": "{{count}} total",
+    "total_other": "{{count}} total"
   },
   "breadcrumb": {
     "label": "Breadcrumb"

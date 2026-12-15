@@ -24,7 +24,8 @@
     "lastPage": "转到最后一页",
     "pageOf": "第 {{page}} 页，共 {{pageCount}} 页",
     "rowsPerPage": "每页行数",
-    "total": "共 {{count}} 条"
+    "total_one": "共 {{count}} 条",
+    "total_other": "共 {{count}} 条"
   },
   "breadcrumb": {
     "label": "面包屑导航"

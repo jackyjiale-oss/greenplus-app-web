@@ -158,6 +158,11 @@ describe('CursorTable', () => {
       />,
     );
     expect(screen.getByRole('region', { name: 'People' })).toHaveAttribute('aria-busy', 'true');
+    expect(screen.getByRole('button', { name: 'Next' })).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByRole('button', { name: 'Previous' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
     await user.click(screen.getByRole('button', { name: 'Next' }));
     expect(pagination.goTo).not.toHaveBeenCalled();
   });

@@ -28,7 +28,8 @@ export interface UseCursorPaginationOptions {
 
 /**
  * Cursor paging for the API's lists, synced with `?cursor=&pageSize=&sort=`. `goTo` pushes history, so the
- * browser Back button walks back through the pages. Changing the page size or sort, or calling `reset`,
+ * browser Back button walks back through the pages. A cursor or sort in a stale link can make the API answer
+ * 400: a list whose query fails that way should offer `reset()` (back to the first page) in its error state. Changing the page size or sort, or calling `reset`,
  * drops the cursor. `params` is memoised, so it can sit in a query key.
  */
 export function useCursorPagination({ defaultSort }: UseCursorPaginationOptions = {}) {
