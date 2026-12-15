@@ -925,7 +925,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       return customInstance<void>(
       {url: `/auth/logout`, method: 'POST', signal
     },
-      { skipAuthRefresh: true, silent: true,  ...options});
+      { silent: true,  ...options});
     }
 
 
@@ -1106,7 +1106,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       headers: {'Content-Type': 'application/json', },
       data: stepUpRequest, signal
     },
-      { skipAuthRefresh: true, silent: true,  ...options});
+      { silent: true,  ...options});
     }
 
 

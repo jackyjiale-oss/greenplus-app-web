@@ -386,6 +386,77 @@ describe('tokenStrategy with an expired access token', () => {
     expect(sessionExpired).not.toHaveBeenCalled();
   });
 
+  // A refresh already in flight when the step-up stores its token must not overwrite it: the older token's
+  // `auth_time` predates the step-up, so the held request's retry would get 403 again.
+  describe('a refresh in flight during a step-up', () => {
+    /** Holds the refresh request until `release` is called, then lets the mock API answer it. */
+    function holdRefresh() {
+      let release: () => void = () => undefined;
+      const gate = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      server.use(
+        mock.post(apiUrl('/auth/token/refresh'), async () => {
+          await gate;
+          return undefined; // the mock API answers
+        }),
+      );
+      return release;
+    }
+
+    it('stepUp waits for the refresh before it posts', async () => {
+      await signInAsStaff();
+      const release = holdRefresh();
+      let refreshed = false;
+      let refreshedWhenPosted: boolean | null = null;
+      server.use(
+        mock.post(apiUrl('/auth/step-up'), () => {
+          refreshedWhenPosted = refreshed;
+          return undefined;
+        }),
+      );
+
+      const refreshing = tokenStrategy.refresh().then(() => {
+        refreshed = true;
+      });
+      const steppingUp = tokenStrategy.stepUp({ password: DEMO_PASSWORD });
+      release();
+      await Promise.all([refreshing, steppingUp]);
+
+      expect(refreshedWhenPosted).toBe(true);
+      expect(getAccessToken()).toBe(mockDb.sessions[0]?.accessToken);
+      expect(mockDb.sessions[0]?.stepUpUntil).toBeGreaterThan(Date.now());
+    });
+
+    it('a refresh never overwrites an access token stored after it started, but keeps the rotated refresh token', async () => {
+      await signInAsStaff();
+      const release = holdRefresh();
+
+      const refreshing = tokenStrategy.refresh();
+      setAccessToken('access.after-step-up'); // what a step-up stores while the refresh is in flight
+      release();
+      await refreshing;
+
+      expect(getAccessToken()).toBe('access.after-step-up');
+      expect(getRefreshToken()).toBe(mockDb.sessions[0]?.refreshToken);
+    });
+
+    it('a failed refresh does not stop the step-up', async () => {
+      await signInAsStaff();
+      server.use(
+        mock.post(apiUrl('/auth/token/refresh'), () =>
+          HttpResponse.json({ code: 'http.503' }, { status: 503 }),
+        ),
+      );
+      const refreshing = tokenStrategy.refresh().catch(() => undefined);
+
+      await tokenStrategy.stepUp({ password: DEMO_PASSWORD });
+      await refreshing;
+
+      expect(getAccessToken()).toBe(mockDb.sessions[0]?.accessToken);
+    });
+  });
+
   it('a wrong step-up password is a 400 that leaves the session alone', async () => {
     await signInAsStaff();
     const tokens = { access: getAccessToken(), refresh: getRefreshToken() };

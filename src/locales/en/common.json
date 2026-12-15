@@ -96,6 +96,25 @@
     "signOutIncomplete": "You're signed out here, but we couldn't reach the server. Close the browser to end the session on this computer.",
     "demoHint": "Mock API demo accounts: {{admin}} (every permission) or {{viewer}} (staff permissions). Password: {{password}}"
   },
+  "stepUp": {
+    "title": "Confirm it's you",
+    "description": "For your security, confirm your identity to continue.",
+    "method": "Confirm with",
+    "methods": {
+      "password": "Password",
+      "code": "Authenticator code",
+      "recoveryCode": "Recovery code"
+    },
+    "fields": {
+      "password": "Your password",
+      "code": "6-digit code from your authenticator app",
+      "recoveryCode": "One of your recovery codes"
+    },
+    "invalidCode": "Enter the 6-digit code.",
+    "confirm": "Confirm",
+    "confirming": "Confirming…",
+    "cancel": "Cancel"
+  },
   "userMenu": {
     "open": "Open user menu for {{name}}"
   },

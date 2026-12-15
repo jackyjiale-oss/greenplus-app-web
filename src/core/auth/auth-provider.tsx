@@ -19,6 +19,7 @@ import {
 
 import { AuthContext, type AuthContextValue } from './auth-context';
 import { stepUpController } from './step-up-controller';
+import { StepUpDialog } from './step-up-dialog';
 import { authStrategy } from './strategy';
 import { clearTokens, forgetAccessToken } from './token-store';
 import type { AuthStrategy, LoginCredentials, MfaInput } from './types';
@@ -193,5 +194,10 @@ export function AuthProvider({ children, strategy = authStrategy }: AuthProvider
   );
 
   if (status === 'unknown') return <PageLoader variant="page" />;
-  return <AuthContext value={value}>{children}</AuthContext>;
+  return (
+    <AuthContext value={value}>
+      {children}
+      <StepUpDialog strategy={strategy} />
+    </AuthContext>
+  );
 }

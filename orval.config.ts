@@ -28,10 +28,10 @@ export default defineConfig({
         // session and then end it. The keys are the API's operationIds.
         operations: {
           Login: { requestOptions: { skipAuthRefresh: true, silent: true } },
-          Logout: { requestOptions: { skipAuthRefresh: true, silent: true } },
+          Logout: { requestOptions: { silent: true } },
           RefreshToken: { requestOptions: { skipAuthRefresh: true, silent: true } },
           VerifyMfa: { requestOptions: { skipAuthRefresh: true, silent: true } },
-          StepUp: { requestOptions: { skipAuthRefresh: true, silent: true } },
+          StepUp: { requestOptions: { silent: true } },
           GetCurrentUser: { requestOptions: { silent: true } },
         },
       },

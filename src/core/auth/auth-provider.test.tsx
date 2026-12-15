@@ -522,6 +522,11 @@ describe('AuthProvider: step-up', () => {
     server.use(sensitive());
 
     const held = http.get('/sensitive');
+    // Watched from the start: it rejects while the next lines are still waiting.
+    const heldRejection = expect(held).rejects.toMatchObject({
+      code: 'auth.step_up_required',
+      status: 403,
+    });
     await vi.waitFor(() => {
       expect(stepUpController.isOpen()).toBe(true);
     });
@@ -529,7 +534,7 @@ describe('AuthProvider: step-up', () => {
 
     await expect(http.get('/auth/me')).rejects.toMatchObject({ code: 'auth.session_replaced' });
 
-    await expect(held).rejects.toMatchObject({ code: 'auth.step_up_required', status: 403 });
+    await heldRejection;
     expect(stepUpController.isOpen()).toBe(false);
     expect(await screen.findByText('Ended: replaced')).toBeInTheDocument();
   });
@@ -540,28 +545,32 @@ describe('AuthProvider: step-up', () => {
     server.use(sensitive());
 
     const held = http.get('/sensitive');
+    const heldRejection = expect(held).rejects.toMatchObject({ code: 'auth.step_up_required' });
     await vi.waitFor(() => {
       expect(stepUpController.isOpen()).toBe(true);
     });
     unmount();
 
-    await expect(held).rejects.toMatchObject({ code: 'auth.step_up_required' });
+    await heldRejection;
     expect(stepUpController.isOpen()).toBe(false);
   });
 
   it('releases a held request when the session ends during the step-up', async () => {
-    const user = userEvent.setup();
+    // The open step-up dialog is modal: it hides the page and blocks its pointer events, as for any
+    // other way the session ends (another tab, a refused refresh), so the sign-out is clicked through it.
+    const user = userEvent.setup({ pointerEventsCheck: 0 });
     render(<Probe />, { auth: 'superadmin' });
     await screen.findByText('Signed in as Sara Superadmin');
     server.use(sensitive());
 
     const request = http.get('/sensitive');
+    const rejection = expect(request).rejects.toMatchObject({ code: 'auth.step_up_required' });
     await vi.waitFor(() => {
       expect(stepUpController.isOpen()).toBe(true);
     });
-    await user.click(screen.getByRole('button', { name: 'Log out' }));
+    await user.click(screen.getByRole('button', { name: 'Log out', hidden: true }));
 
-    await expect(request).rejects.toMatchObject({ code: 'auth.step_up_required' });
+    await rejection;
     expect(stepUpController.isOpen()).toBe(false);
   });
 });

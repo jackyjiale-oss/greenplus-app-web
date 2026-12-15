@@ -96,6 +96,25 @@
     "signOutIncomplete": "Anda telah log keluar di sini, tetapi kami tidak dapat menghubungi pelayan. Tutup pelayar untuk menamatkan sesi pada komputer ini.",
     "demoHint": "Akaun demo API tiruan: {{admin}} (semua kebenaran) atau {{viewer}} (kebenaran kakitangan). Kata laluan: {{password}}"
   },
+  "stepUp": {
+    "title": "Sahkan ini anda",
+    "description": "Demi keselamatan anda, sahkan identiti anda untuk teruskan.",
+    "method": "Sahkan dengan",
+    "methods": {
+      "password": "Kata laluan",
+      "code": "Kod pengesah",
+      "recoveryCode": "Kod pemulihan"
+    },
+    "fields": {
+      "password": "Kata laluan anda",
+      "code": "Kod 6 digit daripada aplikasi pengesah anda",
+      "recoveryCode": "Salah satu kod pemulihan anda"
+    },
+    "invalidCode": "Masukkan kod 6 digit.",
+    "confirm": "Sahkan",
+    "confirming": "Mengesahkan…",
+    "cancel": "Batal"
+  },
   "userMenu": {
     "open": "Buka menu pengguna untuk {{name}}"
   },

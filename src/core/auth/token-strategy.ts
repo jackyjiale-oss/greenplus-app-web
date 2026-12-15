@@ -7,8 +7,10 @@ import type { SessionUser } from '@/stores/session-store';
 import {
   clearTokens,
   getAccessToken,
+  getAccessTokenVersion,
   getRefreshToken,
   getTrustedDeviceToken,
+  saveRefreshedTokens,
   saveTokens,
   saveTrustedDeviceToken,
   setAccessToken,
@@ -114,12 +116,13 @@ const noSession = (message: string) => new AppError({ code: 'UNAUTHORIZED', stat
 async function rotateTokens(): Promise<void> {
   const refreshToken = getRefreshToken();
   if (!refreshToken) throw noSession('No refresh token is stored: the session cannot be renewed.');
+  const startedAt = getAccessTokenVersion();
   const { data } = await http.post<unknown>('/auth/token/refresh', { refreshToken }, AUTH_CALL);
   const tokens = tokenPairSchema.parse(data);
   // Signed out (or in again) while the refresh was in flight: the answer belongs to a session that is
   // no longer this tab's, so it must not bring it back.
   if (getRefreshToken() !== refreshToken) throw noSession('The session ended during the refresh.');
-  saveTokens(tokens);
+  saveRefreshedTokens(tokens, startedAt);
 }
 
 /**
@@ -168,6 +171,9 @@ export const tokenStrategy: AuthStrategy = {
   },
 
   async stepUp(input) {
+    // A refresh in flight would store an older access token over the step-up's: let it finish first. Its
+    // failure is not this call's (the post below meets the same dead session and says so).
+    await refreshing?.catch(() => undefined);
     const { data } = await http.post<unknown>('/auth/step-up', input, STEP_UP_CALL);
     setAccessToken(stepUpSchema.parse(data).accessToken);
   },

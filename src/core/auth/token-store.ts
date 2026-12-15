@@ -11,10 +11,21 @@ import { localStore, sessionStore, STORAGE_KEYS } from '@/core/storage';
  */
 let accessToken: string | null = null;
 
+/**
+ * Counts the changes to the access token. A refresh notes it when it starts, and gives its new access token
+ * up when the count has moved on: something newer (a step-up) stored its own meanwhile.
+ */
+let accessTokenVersion = 0;
+
 const tokenSchema = z.string().min(1);
 
 export function getAccessToken(): string | null {
   return accessToken;
+}
+
+/** Which access token this is: it changes whenever one is stored or forgotten (see `saveRefreshedTokens`). */
+export function getAccessTokenVersion(): number {
+  return accessTokenVersion;
 }
 
 export function getRefreshToken(): string | null {
@@ -24,17 +35,35 @@ export function getRefreshToken(): string | null {
 /** Keeps a new pair, from a sign-in or a refresh (which rotates the refresh token). */
 export function saveTokens(tokens: { accessToken: string; refreshToken: string }): void {
   accessToken = tokens.accessToken;
+  accessTokenVersion += 1;
   sessionStore.set(STORAGE_KEYS.refreshToken, tokens.refreshToken);
+}
+
+/**
+ * Keeps the pair a refresh returned. The rotated refresh token is always saved (the old one is spent), but
+ * the access token only when none was stored since the refresh started (`startedAt`, from
+ * `getAccessTokenVersion`): a step-up's token is newer than this answer, whose `auth_time` predates it.
+ */
+export function saveRefreshedTokens(
+  tokens: { accessToken: string; refreshToken: string },
+  startedAt: number,
+): void {
+  sessionStore.set(STORAGE_KEYS.refreshToken, tokens.refreshToken);
+  if (accessTokenVersion !== startedAt) return;
+  accessToken = tokens.accessToken;
+  accessTokenVersion += 1;
 }
 
 /** Replaces only the access token (step-up issues a new one for the same session). */
 export function setAccessToken(token: string): void {
   accessToken = token;
+  accessTokenVersion += 1;
 }
 
 /** Forgets the session's tokens. The trusted-device token stays: it belongs to the browser, not the session. */
 export function clearTokens(): void {
   accessToken = null;
+  accessTokenVersion += 1;
   sessionStore.remove(STORAGE_KEYS.refreshToken);
 }
 
