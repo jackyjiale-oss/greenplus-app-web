@@ -15,10 +15,10 @@ The app signs in against the greenplus-app-api with its bearer tokens (`src/core
 Nothing else about the session is persisted: the user (`SessionUser`) lives in the session store, in memory.
 
 1. **App start (bootstrap):** `AuthProvider` calls `fetchCurrentUser()` and shows a full-page loader until it settles.
-   - No refresh token stored: nobody is signed in. No request is made (an access token left in memory is dropped, since it could not be renewed).
+   - No access token and no refresh token: nobody is signed in. No request is made.
    - A refresh token but no access token (the usual case after a reload): `POST /auth/token/refresh` first, then `GET /auth/me`.
-   - The refresh is refused (any 4xx, for example a revoked or reused token): the tokens are cleared and the visitor is signed out.
-   - The refresh or `/auth/me` fails for a transient reason (offline, a 5xx): the provider logs `Could not restore the session` and starts signed out, but the refresh token is **kept**, so the next load can try again.
+   - The refresh is refused (a 4xx other than 408 and 429, for example a revoked or reused token): the tokens are cleared and the visitor is signed out.
+   - The refresh or `/auth/me` fails for a transient reason (offline, a 5xx, a 408, or a 429 from the refresh endpoint's rate limit of 10 a minute): the provider logs `Could not restore the session` and starts signed out, but the refresh token is **kept**, so the next load can try again.
    - `GET /auth/me` fills the session store: `SessionUser` is `{ id, name, email, roles, locale, permissions }`, where `name` is the API's `displayName`.
 2. **Login:** `POST /auth/login { email, password, trustedDeviceToken? }` with the header `X-Client-App: portal`. The answer (`LoginResult`) is either tokens or an MFA challenge:
    - tokens: the strategy keeps them, loads `/auth/me`, and `login()` resolves `{ kind: 'signed-in', user }`. The provider clears the query cache and sets the user.
@@ -28,8 +28,8 @@ Nothing else about the session is persisted: the user (`SessionUser`) lives in t
 
 3. **Every request:** `prepareRequest` sets `Authorization: Bearer <access token>` when there is one.
 4. **401:** the HTTP layer calls `refresh()` **once**, even for many concurrent requests (and not again for a request that was already in flight when it finished), then retries each request once. `refresh()` posts `{ refreshToken }` to `POST /auth/token/refresh` and stores the rotated pair. The strategy also shares one refresh between its own callers (the bootstrap, StrictMode's second bootstrap, the HTTP layer): the API rotates the refresh token and revokes the session when an old one is used twice. If the refresh is refused, the session is ended once (reason `expired`) and `<RequireAuth>` redirects to login. If it fails for a transient reason (offline, timeout, a 5xx), the session is kept and the request fails with that error.
-5. **Step-up:** `stepUp({ password } | { code } | { recoveryCode })` posts `POST /auth/step-up` and keeps the new access token it returns (same session, freshly re-authenticated).
-6. **Logout:** `POST /auth/logout`, then the tokens, the session store, the whole query cache and the app's sessionStorage keys are cleared, and the session ends with reason `signed-out`. The tokens are cleared even if the logout request fails (offline, timeout, a 5xx); the app then logs a warning and shows a warning toast (`auth.signOutIncomplete`) that stays until the user closes it, because the server may not have ended the session. There is no automatic retry of the logout request.
+5. **Step-up:** `stepUp({ password } | { code } | { recoveryCode })` posts `POST /auth/step-up` and keeps the new access token it returns (same session, freshly re-authenticated). A wrong credential is a 400 (`auth.current_password_incorrect` or `auth.invalid_mfa_code`) and leaves the session alone; an expired access token is refreshed first, like any request.
+6. **Logout:** `POST /auth/logout` (after an idle spell the access token has expired: the HTTP layer refreshes it and retries, so the server session really ends), then the tokens, the session store, the whole query cache and the app's sessionStorage keys are cleared, and the session ends with reason `signed-out`. The tokens are cleared even if the logout request fails (offline, timeout, a 5xx); the app then logs a warning and shows a warning toast (`auth.signOutIncomplete`) that stays until the user closes it, because the server may not have ended the session. A 401 (the refresh was refused, so the session is already dead) shows no toast. There is no automatic retry of the logout request.
 
 **Why the session ended** is kept in the session store as `endReason` (`'signed-out' | 'expired' | 'replaced'`, or null): `useAuth().endReason` or `useSessionEndReason()`. `clear(reason)` sets it and the next `setUser` resets it.
 
@@ -41,9 +41,9 @@ Backend endpoints the app calls (the MSW mocks in `src/mocks/handlers/auth.ts` i
 - `POST /auth/mfa/verify` → 200 `MfaVerifyResponse` (tokens, plus `trustedDeviceToken` when remembered), or 401 `auth.invalid_mfa_code`
 - `POST /auth/token/refresh { refreshToken }` → 200 `LoginResponse` (a rotated pair), or 401
 - `GET /auth/me` → 200 `MeResponse`, or 401
-- `POST /auth/step-up` → 200 `StepUpResponse`, or 401 `auth.step_up_failed`
+- `POST /auth/step-up` → 200 `StepUpResponse`, or 400 `auth.current_password_incorrect` (wrong password) / `auth.invalid_mfa_code` (wrong code)
 - `POST /auth/logout` → 204
-- Every auth call is sent with `skipAuthRefresh: true, silent: true`, except `GET /auth/me`, which is `silent` only (its 401 is an expired access token, renewed like any other).
+- Login, MFA verify and the refresh are sent with `skipAuthRefresh: true, silent: true`: their 401 is an answer, and the refresh must not wait for itself. Logout, step-up and `GET /auth/me` are `silent` only: their 401 only ever means an expired access token, so the HTTP layer refreshes and retries them (`src/core/auth/token-strategy.test.ts` checks the options of each call).
 - **Reserve 401 for "not signed in".** The HTTP layer treats every 401 from an ordinary endpoint as an expired session: it refreshes, retries once, and if the retry is a 401 too it signs the user out. An endpoint that answers 401 for another reason (say a wrong current password when changing a password) would therefore end the session. Answer 403 or 422 there, or send that one request with `{ skipAuthRefresh: true }` (docs/data-fetching.md).
 
 ## Using auth in components
@@ -67,7 +67,7 @@ Everything strategy-specific is behind `AuthStrategy` (`src/core/auth/types.ts`)
 
 Keep secrets out of the errors your strategy throws: when `refresh()` fails, the HTTP layer logs that error's message (and Sentry receives it when configured).
 
-Guards, `useAuth` and the interceptors use only the interface, so they do not change. `AuthProvider` also calls `clearTokens()` from the token store when a session ends. The tests sign users in through the mock API: `render(ui, { auth: 'staff' })` (and `seedMockSession(key)`) in `src/test/render.tsx` start a mock session and store its refresh token in `sessionStore`, so the bootstrap restores it.
+Guards, `useAuth` and the interceptors use only the interface, so they do not change. `AuthProvider` also calls `clearTokens()` from the token store when a session ends. The tests sign users in through the mock API: `render(ui, { auth: 'staff' })` (and `seedMockSession(key)`) in `src/test/render.tsx` start a mock session and store its refresh token in `sessionStore`, so the bootstrap restores it. `AuthProvider` forgets the in-memory access token when it unmounts (a test's cleanup, a hot reload), so it does not leak into the next mount; the refresh token stays and renews it.
 
 ## Demo accounts (mock API only)
 

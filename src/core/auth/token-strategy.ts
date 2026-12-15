@@ -21,8 +21,17 @@ import type { AuthStrategy, MfaMethod } from './types';
  */
 const PORTAL_HEADERS = { 'X-Client-App': 'portal' };
 
-/** Auth calls never trigger the 401 → refresh flow (their 401 is an answer) and show no global toast. */
+/**
+ * Sign-in and refresh calls never trigger the 401 → refresh flow (their 401 is an answer, and the
+ * refresh would wait for itself) and show no global toast.
+ */
 const AUTH_CALL = { skipAuthRefresh: true, silent: true };
+
+/**
+ * Logout and step-up show no global toast either, but their 401 only ever means an expired access token
+ * (a wrong step-up credential is a 400), so the HTTP layer refreshes and retries them like any request.
+ */
+const RENEWABLE_AUTH_CALL = { silent: true };
 
 const isPermission = (value: string): value is Permission =>
   (PERMISSIONS as readonly string[]).includes(value);
@@ -70,9 +79,15 @@ const mfaVerifySchema = tokenPairSchema.extend({
 /** `StepUpResponse`: a new access token for the same session. */
 const stepUpSchema = z.object({ accessToken: token });
 
-/** The refresh was answered, and the answer was no (any 4xx): the session is over. */
+/** 4xx answers that mean "not now" (a timeout, the refresh endpoint's rate limit), not "no". */
+const TRY_AGAIN_STATUSES = new Set([408, 429]);
+
+/** The refresh was answered, and the answer was no: the session is over. */
 const isRefused = (error: unknown) =>
-  isAppError(error) && error.status >= 400 && error.status < 500;
+  isAppError(error) &&
+  error.status >= 400 &&
+  error.status < 500 &&
+  !TRY_AGAIN_STATUSES.has(error.status);
 
 async function fetchMe(): Promise<SessionUser> {
   // Not `skipAuthRefresh`: a 401 here (an expired access token) is renewed like any other request.
@@ -150,30 +165,27 @@ export const tokenStrategy: AuthStrategy = {
   },
 
   async stepUp(input) {
-    const { data } = await http.post<unknown>('/auth/step-up', input, AUTH_CALL);
+    const { data } = await http.post<unknown>('/auth/step-up', input, RENEWABLE_AUTH_CALL);
     setAccessToken(stepUpSchema.parse(data).accessToken);
   },
 
   async logout() {
     try {
-      await http.post('/auth/logout', undefined, AUTH_CALL);
+      await http.post('/auth/logout', undefined, RENEWABLE_AUTH_CALL);
     } finally {
       clearTokens();
     }
   },
 
   async fetchCurrentUser() {
-    // The refresh token is the session: without it an access token cannot be renewed, so it is dropped.
-    if (!getRefreshToken()) {
-      clearTokens();
-      return null;
-    }
     // After a reload only the refresh token is left: exchange it for a new pair first.
     if (!getAccessToken()) {
+      if (!getRefreshToken()) return null; // nobody is signed in
       try {
         await refresh();
       } catch (error) {
-        if (!isRefused(error)) throw error; // offline or a 5xx: the session may still be valid
+        // Offline, a 5xx, a timeout or the rate limit: the session may still be valid, so keep the token.
+        if (!isRefused(error)) throw error;
         clearTokens();
         return null;
       }

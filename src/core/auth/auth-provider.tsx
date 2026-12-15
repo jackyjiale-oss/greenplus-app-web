@@ -3,7 +3,7 @@ import { type ReactNode, useCallback, useEffect, useMemo } from 'react';
 
 import { PageLoader } from '@/components/feedback';
 import type { Permission } from '@/config/permissions';
-import { registerHttpAuth, toAppError } from '@/core/api';
+import { isAppError, registerHttpAuth, toAppError } from '@/core/api';
 import { i18n } from '@/core/i18n';
 import { logger } from '@/core/logger';
 import { notify } from '@/core/notify';
@@ -19,7 +19,7 @@ import {
 
 import { AuthContext, type AuthContextValue } from './auth-context';
 import { authStrategy } from './strategy';
-import { clearTokens } from './token-store';
+import { clearTokens, forgetAccessToken } from './token-store';
 import type { AuthStrategy, LoginCredentials, MfaInput } from './types';
 
 interface AuthProviderProps {
@@ -62,6 +62,11 @@ export function AuthProvider({ children, strategy = authStrategy }: AuthProvider
       }),
     [strategy, endSession],
   );
+
+  // The in-memory access token belongs to the mounted provider: it goes when the provider unmounts (a
+  // test's cleanup, a hot reload), so it cannot leak into the next mount. The refresh token stays and
+  // renews it then. Only the access token: StrictMode's mount-unmount-mount must not end the session.
+  useEffect(() => forgetAccessToken, []);
 
   // Bootstrap: is somebody already signed in (the refresh token in sessionStorage survives reloads)?
   useEffect(() => {
@@ -132,14 +137,22 @@ export function AuthProvider({ children, strategy = authStrategy }: AuthProvider
       logger.warn('Sign-out request failed; the local session was cleared anyway', {
         error: toAppError(error),
       });
-      // The tokens are forgotten here, but the server may not have ended the session: say so.
-      // The only sign that the session may outlive this sign-out: keep it until the user closes it.
-      notify.warning(i18n.t('auth.signOutIncomplete'), {
-        duration: Infinity,
-        action: { label: i18n.t('actions.close'), onClick: () => undefined },
-      });
+      // A 401 means the session could not be renewed: it is already over on the server, nothing to say.
+      // Otherwise the tokens are forgotten here, but the server may not have ended the session: say so,
+      // and keep the notice until the user closes it (it is the only sign the session may outlive this).
+      if (!isAppError(error) || error.status !== 401) {
+        notify.warning(i18n.t('auth.signOutIncomplete'), {
+          duration: Infinity,
+          action: { label: i18n.t('actions.close'), onClick: () => undefined },
+        });
+      }
     } finally {
       endSession('signed-out');
+      // The HTTP layer may have ended the session as expired while the logout waited for a refresh;
+      // the user still asked to sign out, and that is what the next screen should say.
+      if (useSessionStore.getState().endReason !== 'signed-out') {
+        useSessionStore.getState().clear('signed-out');
+      }
     }
   }, [strategy, endSession]);
 

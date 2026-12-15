@@ -256,9 +256,11 @@ export const authHandlers = [
       body.data.password === DEMO_PASSWORD ||
       body.data.code === MFA_CODE ||
       body.data.recoveryCode === RECOVERY_CODE;
-    if (!proven) {
-      return problem(401, 'auth.step_up_failed', 'Your identity could not be confirmed.');
+    // A wrong credential is a 400, as in the API: a 401 from step-up only means a dead access token.
+    if (!proven && body.data.password != null) {
+      return problem(400, 'auth.current_password_incorrect', 'The current password is wrong.');
     }
+    if (!proven) return problem(400, 'auth.invalid_mfa_code', 'The code is wrong.');
 
     session.stepUpUntil = Date.now() + STEP_UP_MS;
     session.accessToken = newAccessToken();

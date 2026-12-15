@@ -194,8 +194,13 @@ describe('auth mock handlers', () => {
     const tokens = (await (await login(DEMO_EMAILS.staff)).json()) as LoginResult;
     const auth = { ...PORTAL, authorization: `Bearer ${tokens.accessToken}` };
 
+    // A wrong credential is a 400, as in the API: a 401 from step-up only ever means a dead access token.
     const bad = await post('/auth/step-up', { password: 'wrong' }, auth);
-    expect(bad.status).toBe(401);
+    expect(bad.status).toBe(400);
+    expect(await bad.json()).toMatchObject({ code: 'auth.current_password_incorrect' });
+    const badCode = await post('/auth/step-up', { code: '000000' }, auth);
+    expect(badCode.status).toBe(400);
+    expect(await badCode.json()).toMatchObject({ code: 'auth.invalid_mfa_code' });
 
     const ok = await post('/auth/step-up', { password: DEMO_PASSWORD }, auth);
     const body = (await ok.json()) as { accessToken: string; stepUpExpiresAt: string };

@@ -16,6 +16,7 @@ import { type SessionUser, useSessionStore } from '@/stores/session-store';
 import { render, screen } from '@/test/render';
 
 import { AuthProvider } from './auth-provider';
+import { getAccessToken, setAccessToken } from './token-store';
 import type { AuthStrategy, LoginOutcome } from './types';
 import { useAuth } from './use-auth';
 
@@ -87,6 +88,17 @@ describe('AuthProvider', () => {
     render(<Probe />, { auth: 'superadmin' });
     expect(await screen.findByText('Signed in as Sara Superadmin')).toBeInTheDocument();
     expect(screen.getByText('can create')).toBeInTheDocument();
+  });
+
+  it('forgets the in-memory access token when it unmounts, and keeps the refresh token', async () => {
+    const { unmount } = render(<Probe />, { auth: 'staff' });
+    await screen.findByText('Signed in as Sam Staff');
+    expect(getAccessToken()).not.toBeNull();
+
+    unmount();
+
+    expect(getAccessToken()).toBeNull();
+    expect(sessionStore.get(STORAGE_KEYS.refreshToken)).toBe(mockDb.sessions[0]?.refreshToken);
   });
 
   it('starts signed out when no refresh token is stored', async () => {
@@ -246,6 +258,39 @@ describe('AuthProvider', () => {
         action: expect.objectContaining({ label: 'Tutup' }) as unknown,
       }),
     );
+  });
+
+  it('signs out after the access token expired, ending the server session too', async () => {
+    const user = userEvent.setup();
+    const notice = vi.spyOn(notify, 'warning');
+    render(<Probe />, { auth: 'staff' });
+    await screen.findByText('Signed in as Sam Staff');
+    setAccessToken('access.expired');
+
+    await user.click(screen.getByRole('button', { name: 'Log out' }));
+
+    expect(await screen.findByText('Signed out')).toBeInTheDocument();
+    expect(screen.getByText('Ended: signed-out')).toBeInTheDocument();
+    expect(mockDb.sessions[0]?.status).toBe('revoked');
+    expect(notice).not.toHaveBeenCalled();
+  });
+
+  it('says signed-out, with no warning, when the session was already dead at sign-out', async () => {
+    const user = userEvent.setup();
+    const notice = vi.spyOn(notify, 'warning');
+    render(<Probe />, { auth: 'staff' });
+    await screen.findByText('Signed in as Sam Staff');
+    setAccessToken('access.expired');
+    server.use(
+      mock.post(apiUrl('/auth/token/refresh'), () => new HttpResponse(null, { status: 401 })),
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Log out' }));
+
+    expect(await screen.findByText('Signed out')).toBeInTheDocument();
+    expect(screen.getByText('Ended: signed-out')).toBeInTheDocument();
+    expect(sessionStore.get(STORAGE_KEYS.refreshToken)).toBeNull();
+    expect(notice).not.toHaveBeenCalled();
   });
 
   it('shows no notice when the logout request succeeds', async () => {

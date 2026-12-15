@@ -38,6 +38,11 @@ export function clearTokens(): void {
   sessionStore.remove(STORAGE_KEYS.refreshToken);
 }
 
+/** Forgets only the in-memory access token; the stored refresh token can renew it. */
+export function forgetAccessToken(): void {
+  accessToken = null;
+}
+
 export function getTrustedDeviceToken(): string | null {
   return localStore.get(STORAGE_KEYS.trustedDevice, { schema: tokenSchema });
 }

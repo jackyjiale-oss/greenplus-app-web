@@ -1,7 +1,7 @@
 import { http as mock, HttpResponse } from 'msw';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { registerHttpAuth } from '@/core/api';
+import { http, registerHttpAuth } from '@/core/api';
 import { localStore, sessionStore, STORAGE_KEYS } from '@/core/storage';
 import { apiUrl } from '@/mocks/api-url';
 import { mockDb } from '@/mocks/db';
@@ -9,7 +9,7 @@ import { DEMO_EMAILS, DEMO_PASSWORD } from '@/mocks/fixtures/users';
 import { server } from '@/mocks/server';
 import { signInMock } from '@/mocks/session';
 
-import { clearTokens, getAccessToken, getRefreshToken } from './token-store';
+import { clearTokens, getAccessToken, getRefreshToken, setAccessToken } from './token-store';
 import { tokenStrategy } from './token-strategy';
 
 const pathOf = (url: string) => new URL(url).pathname;
@@ -44,15 +44,43 @@ const dump = (storage: Storage) =>
     .map((key) => `${key}=${storage.getItem(key) ?? ''}`)
     .join('\n');
 
+interface RecordedOptions {
+  url: string | undefined;
+  skipAuthRefresh: boolean | undefined;
+  silent: boolean | undefined;
+}
+
+/** What `http` is asked to send while `run` is in progress (the request config, before the auth adapter). */
+async function recordOptions(run: () => Promise<unknown>): Promise<RecordedOptions[]> {
+  const seen: RecordedOptions[] = [];
+  const id = http.interceptors.request.use((config) => {
+    seen.push({ url: config.url, skipAuthRefresh: config.skipAuthRefresh, silent: config.silent });
+    return config;
+  });
+  try {
+    await run();
+  } finally {
+    http.interceptors.request.eject(id);
+  }
+  return seen;
+}
+
+/** An access token the API no longer accepts (expired), while the stored refresh token is still good. */
+const expireAccessToken = () => {
+  setAccessToken('access.expired');
+};
+
 let unregister: () => void = () => undefined;
+const sessionExpired = vi.fn();
 
 beforeEach(() => {
   clearTokens();
+  sessionExpired.mockReset();
   // The provider registers the strategy with the HTTP layer; these tests call it on its own.
   unregister = registerHttpAuth({
     prepareRequest: (config) => tokenStrategy.prepareRequest(config),
     refresh: () => tokenStrategy.refresh(),
-    onSessionExpired: () => undefined,
+    onSessionExpired: sessionExpired,
   });
 });
 
@@ -273,5 +301,163 @@ describe('tokenStrategy', () => {
 
     expect(getAccessToken()).toBeNull();
     expect(getRefreshToken()).toBeNull();
+  });
+
+  it.each([408, 429])(
+    'fetchCurrentUser keeps the refresh token when the refresh answers %i (try again later)',
+    async (status) => {
+      const seeded = signInMock('staff').refreshToken;
+      sessionStore.set(STORAGE_KEYS.refreshToken, seeded);
+      server.use(
+        mock.post(apiUrl('/auth/token/refresh'), () =>
+          HttpResponse.json({ code: `http.${String(status)}` }, { status }),
+        ),
+      );
+
+      await expect(tokenStrategy.fetchCurrentUser()).rejects.toMatchObject({ status });
+
+      expect(getRefreshToken()).toBe(seeded);
+      expect(mockDb.sessions[0]?.status).toBe('active');
+    },
+  );
+
+  it('drops permissions and MFA methods the app does not know about', async () => {
+    server.use(
+      mock.get(apiUrl('/auth/me'), () =>
+        HttpResponse.json({
+          id: 'x',
+          email: 'x@example.com',
+          displayName: 'X',
+          locale: 'ms',
+          roles: ['Admin'],
+          permissions: ['auth.user.view', 'reports.export'],
+        }),
+      ),
+      mock.post(apiUrl('/auth/login'), () =>
+        HttpResponse.json({
+          mfaRequired: true,
+          challengeToken: 'challenge.x',
+          methods: ['totp', 'sms'],
+        }),
+      ),
+    );
+    sessionStore.set(STORAGE_KEYS.refreshToken, signInMock('staff').refreshToken);
+
+    await expect(tokenStrategy.fetchCurrentUser()).resolves.toEqual({
+      id: 'x',
+      name: 'X',
+      email: 'x@example.com',
+      roles: ['Admin'],
+      locale: 'ms',
+      permissions: ['auth.user.view'],
+    });
+    await expect(signInAsStaff()).resolves.toMatchObject({ kind: 'mfa', methods: ['totp'] });
+  });
+});
+
+describe('tokenStrategy with an expired access token', () => {
+  it('logout refreshes first, so the server session really ends', async () => {
+    await signInAsStaff();
+    expireAccessToken();
+
+    await tokenStrategy.logout();
+
+    expect(mockDb.sessions[0]?.status).not.toBe('active');
+    expect(getAccessToken()).toBeNull();
+    expect(getRefreshToken()).toBeNull();
+    expect(sessionExpired).not.toHaveBeenCalled();
+  });
+
+  it('stepUp refreshes first, then succeeds', async () => {
+    await signInAsStaff();
+    expireAccessToken();
+
+    await tokenStrategy.stepUp({ password: DEMO_PASSWORD });
+
+    const [session] = mockDb.sessions;
+    expect(getAccessToken()).toBe(session?.accessToken);
+    expect(session?.stepUpUntil).toBeGreaterThan(Date.now());
+    expect(sessionExpired).not.toHaveBeenCalled();
+  });
+
+  it('a wrong step-up password is a 400 that leaves the session alone', async () => {
+    await signInAsStaff();
+    const tokens = { access: getAccessToken(), refresh: getRefreshToken() };
+
+    await expect(tokenStrategy.stepUp({ password: 'wrong' })).rejects.toMatchObject({
+      status: 400,
+      code: 'auth.current_password_incorrect',
+    });
+
+    expect(sessionExpired).not.toHaveBeenCalled();
+    expect({ access: getAccessToken(), refresh: getRefreshToken() }).toEqual(tokens);
+    expect(mockDb.sessions[0]?.status).toBe('active');
+  });
+});
+
+describe('tokenStrategy request options', () => {
+  // Sign-in and refresh must not start a refresh of their own (a 401 is their answer, and the refresh
+  // would wait for itself; see HttpAuthAdapter). Logout, step-up and /auth/me do: their 401 only ever
+  // means an expired access token (a wrong step-up credential is a 400).
+  const AUTH_CALL = { skipAuthRefresh: true, silent: true };
+  const RENEWABLE = { skipAuthRefresh: undefined, silent: true };
+
+  const challenge = async () => {
+    const outcome = await tokenStrategy.login({
+      email: DEMO_EMAILS.superadmin,
+      password: DEMO_PASSWORD,
+    });
+    if (outcome.kind !== 'mfa') throw new Error('expected an MFA challenge');
+    return outcome.challengeToken;
+  };
+
+  it.each([
+    ['login', '/auth/login', AUTH_CALL, () => signInAsStaff()],
+    [
+      'verifyMfa',
+      '/auth/mfa/verify',
+      AUTH_CALL,
+      async () => tokenStrategy.verifyMfa({ challengeToken: await challenge(), code: '123456' }),
+    ],
+    [
+      'refresh',
+      '/auth/token/refresh',
+      AUTH_CALL,
+      () => {
+        sessionStore.set(STORAGE_KEYS.refreshToken, signInMock('staff').refreshToken);
+        return tokenStrategy.refresh();
+      },
+    ],
+    [
+      'logout',
+      '/auth/logout',
+      RENEWABLE,
+      async () => {
+        await signInAsStaff();
+        await tokenStrategy.logout();
+      },
+    ],
+    [
+      'stepUp',
+      '/auth/step-up',
+      RENEWABLE,
+      async () => {
+        await signInAsStaff();
+        await tokenStrategy.stepUp({ password: DEMO_PASSWORD });
+      },
+    ],
+    [
+      '/auth/me',
+      '/auth/me',
+      RENEWABLE,
+      () => {
+        sessionStore.set(STORAGE_KEYS.refreshToken, signInMock('staff').refreshToken);
+        return tokenStrategy.fetchCurrentUser();
+      },
+    ],
+  ])('sends %s with the expected options', async (_name, url, expected, run) => {
+    const requests = await recordOptions(run);
+
+    expect(requests.filter((request) => request.url === url)).toEqual([{ url, ...expected }]);
   });
 });
