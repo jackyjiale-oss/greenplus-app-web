@@ -29,7 +29,7 @@ type LoginValues = z.infer<typeof loginSchema>;
  * in the guest layout sends the user to `returnTo`, after `safeReturnTo` has checked it.
  */
 export function Component() {
-  const { t } = useTranslation();
+  const { t } = useTranslation(['common', 'errors']);
   const { login } = useAuth();
   const [formError, setFormError] = useState<string | null>(null);
   const form = useForm<LoginValues>({
@@ -40,7 +40,9 @@ export function Component() {
   const onSubmit = form.handleSubmit(async (values) => {
     setFormError(null);
     try {
-      await login(values);
+      const outcome = await login(values);
+      // MFA sign-in is not supported on this page yet (the portal login pages replace it).
+      if (outcome.kind === 'mfa') setFormError(t('errors:codes.UNKNOWN'));
     } catch (error) {
       setFormError(getErrorMessage(error));
     }

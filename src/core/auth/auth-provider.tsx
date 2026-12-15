@@ -8,11 +8,19 @@ import { i18n } from '@/core/i18n';
 import { logger } from '@/core/logger';
 import { notify } from '@/core/notify';
 import { sessionStore } from '@/core/storage';
-import { useSessionStatus, useSessionStore, useSessionUser } from '@/stores/session-store';
+import {
+  type SessionEndReason,
+  type SessionUser,
+  useSessionEndReason,
+  useSessionStatus,
+  useSessionStore,
+  useSessionUser,
+} from '@/stores/session-store';
 
 import { AuthContext, type AuthContextValue } from './auth-context';
 import { authStrategy } from './strategy';
-import type { AuthStrategy, LoginCredentials } from './types';
+import { clearTokens } from './token-store';
+import type { AuthStrategy, LoginCredentials, MfaInput } from './types';
 
 interface AuthProviderProps {
   children: ReactNode;
@@ -25,16 +33,22 @@ export function AuthProvider({ children, strategy = authStrategy }: AuthProvider
   const queryClient = useQueryClient();
   const user = useSessionUser();
   const status = useSessionStatus();
+  const endReason = useSessionEndReason();
 
-  // Everything tied to the signed-in user goes when the session ends. Concurrent requests that fail
-  // together each report the expiry, so a second call finds the session already gone and does nothing.
-  const endSession = useCallback(() => {
-    if (useSessionStore.getState().status === 'anonymous') return;
-    useSessionStore.getState().clear();
-    queryClient.clear();
-    sessionStore.clear();
-    logger.setUser(null);
-  }, [queryClient]);
+  // Everything tied to the signed-in user goes when the session ends, the tokens included. Concurrent
+  // requests that fail together each report the expiry, so a second call finds the session already gone
+  // and does nothing.
+  const endSession = useCallback(
+    (reason?: SessionEndReason) => {
+      if (useSessionStore.getState().status === 'anonymous') return;
+      useSessionStore.getState().clear(reason);
+      queryClient.clear();
+      sessionStore.clear();
+      clearTokens();
+      logger.setUser(null);
+    },
+    [queryClient],
+  );
 
   useEffect(
     () =>
@@ -42,12 +56,14 @@ export function AuthProvider({ children, strategy = authStrategy }: AuthProvider
         // Arrows, not `strategy.prepareRequest`: a class-based strategy's methods need their `this`.
         prepareRequest: (config) => strategy.prepareRequest(config),
         refresh: () => strategy.refresh(),
-        onSessionExpired: endSession,
+        onSessionExpired: () => {
+          endSession('expired');
+        },
       }),
     [strategy, endSession],
   );
 
-  // Bootstrap: is somebody already signed in (the session cookie survives reloads)?
+  // Bootstrap: is somebody already signed in (the refresh token in sessionStorage survives reloads)?
   useEffect(() => {
     let cancelled = false;
     strategy
@@ -72,16 +88,40 @@ export function AuthProvider({ children, strategy = authStrategy }: AuthProvider
     };
   }, [strategy]);
 
-  const login = useCallback(
-    async (credentials: LoginCredentials) => {
-      const signedIn = await strategy.login(credentials);
+  const startSession = useCallback(
+    (signedIn: SessionUser) => {
       queryClient.clear(); // nothing cached from a previous user may leak into this session
       useSessionStore.getState().setUser(signedIn);
       logger.setUser(signedIn.id);
+    },
+    [queryClient],
+  );
+
+  const login = useCallback(
+    async (credentials: LoginCredentials) => {
+      const outcome = await strategy.login(credentials);
+      // An MFA challenge is no session yet: the user stays signed out until verifyMfa.
+      if (outcome.kind === 'signed-in') startSession(outcome.user);
+      return outcome;
+    },
+    [strategy, startSession],
+  );
+
+  const verifyMfa = useCallback(
+    async (input: MfaInput) => {
+      const signedIn = await strategy.verifyMfa(input);
+      startSession(signedIn);
       return signedIn;
     },
-    [strategy, queryClient],
+    [strategy, startSession],
   );
+
+  // The same user with fresh details (a profile change): the cached data stays theirs.
+  const refreshUser = useCallback(async () => {
+    const current = await strategy.fetchCurrentUser();
+    if (current) useSessionStore.getState().setUser(current);
+    else endSession('expired');
+  }, [strategy, endSession]);
 
   const logout = useCallback(async () => {
     try {
@@ -92,15 +132,14 @@ export function AuthProvider({ children, strategy = authStrategy }: AuthProvider
       logger.warn('Sign-out request failed; the local session was cleared anyway', {
         error: toAppError(error),
       });
-      // The httpOnly session cookie is still valid on the server (only the app forgot the user), so a
-      // reload would sign them back in: say so.
-      // The only sign that this computer may stay signed in: keep it until the user closes it.
+      // The tokens are forgotten here, but the server may not have ended the session: say so.
+      // The only sign that the session may outlive this sign-out: keep it until the user closes it.
       notify.warning(i18n.t('auth.signOutIncomplete'), {
         duration: Infinity,
         action: { label: i18n.t('actions.close'), onClick: () => undefined },
       });
     } finally {
-      endSession();
+      endSession('signed-out');
     }
   }, [strategy, endSession]);
 
@@ -114,11 +153,14 @@ export function AuthProvider({ children, strategy = authStrategy }: AuthProvider
       user,
       isAuthenticated: status === 'authenticated',
       isLoading: status === 'unknown',
+      endReason,
       login,
+      verifyMfa,
+      refreshUser,
       logout,
       hasPermission,
     }),
-    [user, status, login, logout, hasPermission],
+    [user, status, endReason, login, verifyMfa, refreshUser, logout, hasPermission],
   );
 
   if (status === 'unknown') return <PageLoader variant="page" />;

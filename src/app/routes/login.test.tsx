@@ -2,7 +2,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
 import { RequireGuest } from '@/core/auth';
-import { DEMO_PASSWORD } from '@/mocks/fixtures/users';
+import { DEMO_EMAILS, DEMO_PASSWORD } from '@/mocks/fixtures/users';
 import { render, screen } from '@/test/render';
 
 import { Component as LoginPage } from './login';
@@ -28,7 +28,7 @@ describe('Login page', () => {
     const user = userEvent.setup();
     renderLogin();
 
-    await user.type(await screen.findByLabelText('Email'), 'superadmin@example.com');
+    await user.type(await screen.findByLabelText('Email'), DEMO_EMAILS.staff);
     await user.type(screen.getByLabelText('Password'), DEMO_PASSWORD);
     await user.click(screen.getByRole('button', { name: 'Sign in' }));
 
@@ -42,7 +42,7 @@ describe('Login page', () => {
     const user = userEvent.setup();
     const { router } = renderLogin(query);
 
-    await user.type(await screen.findByLabelText('Email'), 'superadmin@example.com');
+    await user.type(await screen.findByLabelText('Email'), DEMO_EMAILS.staff);
     await user.type(screen.getByLabelText('Password'), DEMO_PASSWORD);
     await user.click(screen.getByRole('button', { name: 'Sign in' }));
 
@@ -54,11 +54,25 @@ describe('Login page', () => {
     const user = userEvent.setup();
     renderLogin();
 
-    await user.type(await screen.findByLabelText('Email'), 'superadmin@example.com');
+    await user.type(await screen.findByLabelText('Email'), DEMO_EMAILS.staff);
     await user.type(screen.getByLabelText('Password'), 'wrong-password');
     await user.click(screen.getByRole('button', { name: 'Sign in' }));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Incorrect email or password.');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Wrong email or password.');
+  });
+
+  it('says it cannot finish a sign-in that needs an MFA code yet, and stays signed out', async () => {
+    const user = userEvent.setup();
+    renderLogin();
+
+    await user.type(await screen.findByLabelText('Email'), DEMO_EMAILS.superadmin);
+    await user.type(screen.getByLabelText('Password'), DEMO_PASSWORD);
+    await user.click(screen.getByRole('button', { name: 'Sign in' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'An unexpected error occurred. Please try again.',
+    );
+    expect(screen.queryByText('Items page')).not.toBeInTheDocument();
   });
 
   it('validates before calling the API', async () => {

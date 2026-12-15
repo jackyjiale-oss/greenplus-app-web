@@ -11,23 +11,23 @@ import { useListMyCompanies } from './generated/endpoints/cloud-verification/clo
 
 describe('Orval-generated client', () => {
   it('keeps a signed-in session when a generated login is refused, like the hand-written strategy', async () => {
+    const { result } = renderHook(() => useLogin(), { auth: 'superadmin' });
+    await waitFor(() => {
+      expect(useSessionStore.getState().status).toBe('authenticated');
+      expect(result.current).toBeTruthy();
+    });
+    // Counted from here: the bootstrap's own refresh (the stored refresh token) is not the subject.
     const calls = { login: 0, refresh: 0 };
     server.use(
       mock.post(apiUrl('/auth/login'), () => {
         calls.login += 1;
         return HttpResponse.json({ code: 'INVALID_CREDENTIALS' }, { status: 401 });
       }),
-      mock.post(apiUrl('/auth/refresh'), () => {
+      mock.post(apiUrl('/auth/token/refresh'), () => {
         calls.refresh += 1;
-        return new HttpResponse(null, { status: 204 });
+        return undefined; // counted, then answered by the mock API
       }),
     );
-
-    const { result } = renderHook(() => useLogin(), { auth: 'superadmin' });
-    await waitFor(() => {
-      expect(useSessionStore.getState().status).toBe('authenticated');
-      expect(result.current).toBeTruthy();
-    });
 
     await act(async () => {
       await expect(

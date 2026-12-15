@@ -1,7 +1,8 @@
 import { PERMISSIONS, type Permission } from '@/config/permissions';
 import type { SessionUser } from '@/stores/session-store';
 
-export interface MockUser extends SessionUser {
+/** The locale comes from the user's profile (`mockDb.profiles`), not from the account. */
+export interface MockUser extends Omit<SessionUser, 'locale'> {
   password: string;
   /** The API roles the user holds (`GET /auth/me` returns them). */
   roles: string[];

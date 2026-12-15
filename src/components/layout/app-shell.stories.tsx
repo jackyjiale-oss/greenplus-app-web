@@ -12,12 +12,16 @@ const demoUser: SessionUser = {
   id: 'demo',
   name: 'Demo User',
   email: 'demo@example.com',
+  roles: ['Admin'],
+  locale: 'en',
   permissions: ['auth.user.view'],
 };
 
 /** A strategy that is always signed in, so the shell renders without an API. */
 const storyStrategy: AuthStrategy = {
-  login: () => Promise.resolve(demoUser),
+  login: () => Promise.resolve({ kind: 'signed-in', user: demoUser }),
+  verifyMfa: () => Promise.resolve(demoUser),
+  stepUp: () => Promise.resolve(),
   logout: () => Promise.resolve(),
   fetchCurrentUser: () => Promise.resolve(demoUser),
   refresh: () => Promise.resolve(),

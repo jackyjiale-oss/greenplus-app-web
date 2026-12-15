@@ -9,7 +9,7 @@ import { env } from '@/config/env';
 import { paths } from '@/config/paths';
 import { http } from '@/core/api';
 import { apiUrl } from '@/mocks/api-url';
-import { DEMO_PASSWORD } from '@/mocks/fixtures/users';
+import { DEMO_EMAILS, DEMO_PASSWORD } from '@/mocks/fixtures/users';
 import { server } from '@/mocks/server';
 import { createTestQueryClient, seedMockSession } from '@/test/render';
 
@@ -31,7 +31,7 @@ describe('app routes', () => {
     const user = userEvent.setup();
     const router = renderApp('/dashboard');
 
-    await user.type(await screen.findByLabelText('Email'), 'superadmin@example.com');
+    await user.type(await screen.findByLabelText('Email'), DEMO_EMAILS.staff);
     await user.type(screen.getByLabelText('Password'), DEMO_PASSWORD);
     await user.click(screen.getByRole('button', { name: 'Sign in' }));
 
@@ -51,7 +51,7 @@ describe('app routes', () => {
       const user = userEvent.setup();
       const router = renderApp(url);
 
-      await user.type(await screen.findByLabelText('Email'), 'superadmin@example.com');
+      await user.type(await screen.findByLabelText('Email'), DEMO_EMAILS.staff);
       await user.type(screen.getByLabelText('Password'), DEMO_PASSWORD);
       await user.click(screen.getByRole('button', { name: 'Sign in' }));
 
@@ -135,7 +135,7 @@ describe('focus after navigation (WCAG 2.4.3)', () => {
     const user = userEvent.setup();
     renderApp('/dashboard');
 
-    await user.type(await screen.findByLabelText('Email'), 'superadmin@example.com');
+    await user.type(await screen.findByLabelText('Email'), DEMO_EMAILS.staff);
     await user.type(screen.getByLabelText('Password'), DEMO_PASSWORD);
     await user.click(screen.getByRole('button', { name: 'Sign in' }));
 

@@ -1,12 +1,14 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { usePermissions, useSessionStore } from './session-store';
+import { usePermissions, useSessionEndReason, useSessionStore } from './session-store';
 
 const user = {
   id: 'u1',
   name: 'Demo User',
   email: 'demo@example.com',
+  roles: ['Admin'],
+  locale: 'en',
   permissions: ['auth.user.view'] as const,
 };
 
@@ -66,5 +68,33 @@ describe('session store', () => {
     });
 
     expect(result.current).toEqual([]);
+  });
+
+  it('records why the session ended, and forgets it on the next sign-in', () => {
+    const { result } = renderHook(() => useSessionEndReason());
+    expect(result.current).toBeNull();
+
+    act(() => {
+      useSessionStore.getState().setUser(user);
+      useSessionStore.getState().clear('replaced');
+    });
+    expect(result.current).toBe('replaced');
+    expect(useSessionStore.getState()).toMatchObject({
+      status: 'anonymous',
+      endReason: 'replaced',
+    });
+
+    act(() => {
+      useSessionStore.getState().setUser(user);
+    });
+    expect(result.current).toBeNull();
+  });
+
+  it('records no reason when the session is cleared without one', () => {
+    act(() => {
+      useSessionStore.getState().clear('expired');
+      useSessionStore.getState().clear();
+    });
+    expect(useSessionStore.getState().endReason).toBeNull();
   });
 });

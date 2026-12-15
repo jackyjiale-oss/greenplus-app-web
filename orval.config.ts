@@ -24,7 +24,7 @@ export default defineConfig({
         // No `useQuery: true`: it turns POST/PATCH/DELETE into query hooks that send the write on mount.
         query: { useSuspenseQuery: true, signal: true },
         // The auth endpoints skip the 401 refresh flow and the global toasts, exactly as
-        // src/core/auth/cookie-strategy.ts does. Without this, a refused password would refresh the
+        // src/core/auth/token-strategy.ts does. Without this, a refused password would refresh the
         // session and then end it. The keys are the API's operationIds.
         operations: {
           Login: { requestOptions: { skipAuthRefresh: true, silent: true } },

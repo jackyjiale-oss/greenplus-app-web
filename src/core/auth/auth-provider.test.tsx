@@ -1,5 +1,6 @@
 import userEvent from '@testing-library/user-event';
 import { http as mock, HttpResponse } from 'msw';
+import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { http } from '@/core/api';
@@ -8,21 +9,52 @@ import { logger } from '@/core/logger';
 import { notify } from '@/core/notify';
 import { sessionStore, STORAGE_KEYS } from '@/core/storage';
 import { apiUrl } from '@/mocks/api-url';
+import { mockDb } from '@/mocks/db';
 import { DEMO_EMAILS, DEMO_PASSWORD } from '@/mocks/fixtures/users';
 import { server } from '@/mocks/server';
 import { type SessionUser, useSessionStore } from '@/stores/session-store';
 import { render, screen } from '@/test/render';
 
 import { AuthProvider } from './auth-provider';
-import type { AuthStrategy } from './types';
+import type { AuthStrategy, LoginOutcome } from './types';
 import { useAuth } from './use-auth';
 
 function Probe() {
-  const { user, isAuthenticated, hasPermission, login, logout } = useAuth();
+  const { user, isAuthenticated, hasPermission, login, logout, verifyMfa, refreshUser, endReason } =
+    useAuth();
+  const [outcome, setOutcome] = useState<LoginOutcome | null>(null);
   return (
     <div>
       <p>{isAuthenticated ? `Signed in as ${user?.name ?? ''}` : 'Signed out'}</p>
       <p>{hasPermission('auth.role.manage') ? 'can create' : 'cannot create'}</p>
+      <p>{`Ended: ${endReason ?? 'none'}`}</p>
+      <p>{`Outcome: ${outcome?.kind ?? 'none'}`}</p>
+      <button
+        type="button"
+        onClick={() => {
+          void login({ email: DEMO_EMAILS.superadmin, password: DEMO_PASSWORD }).then(setOutcome);
+        }}
+      >
+        Log in as superadmin
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          if (outcome?.kind === 'mfa') {
+            void verifyMfa({ challengeToken: outcome.challengeToken, code: '123456' });
+          }
+        }}
+      >
+        Verify code
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          void refreshUser();
+        }}
+      >
+        Refresh user
+      </button>
       <button
         type="button"
         onClick={() => {
@@ -44,10 +76,56 @@ function Probe() {
 }
 
 describe('AuthProvider', () => {
-  it('restores the session from /auth/me', async () => {
+  it('bootstraps a signed-in user from the stored refresh token', async () => {
+    render(<Probe />, { auth: 'staff' });
+    expect(await screen.findByText('Signed in as Sam Staff')).toBeInTheDocument();
+    expect(screen.getByText('cannot create')).toBeInTheDocument();
+    expect(screen.getByText('Ended: none')).toBeInTheDocument();
+  });
+
+  it('restores every permission of the signed-in user', async () => {
     render(<Probe />, { auth: 'superadmin' });
     expect(await screen.findByText('Signed in as Sara Superadmin')).toBeInTheDocument();
     expect(screen.getByText('can create')).toBeInTheDocument();
+  });
+
+  it('starts signed out when no refresh token is stored', async () => {
+    render(<Probe />, { auth: 'anonymous' });
+    expect(await screen.findByText('Signed out')).toBeInTheDocument();
+    expect(screen.getByText('Ended: none')).toBeInTheDocument();
+  });
+
+  it('login with an MFA outcome leaves the session anonymous until verifyMfa', async () => {
+    const user = userEvent.setup();
+    render(<Probe />, { auth: 'anonymous' });
+
+    await user.click(await screen.findByRole('button', { name: 'Log in as superadmin' }));
+    expect(await screen.findByText('Outcome: mfa')).toBeInTheDocument();
+    expect(screen.getByText('Signed out')).toBeInTheDocument();
+    expect(useSessionStore.getState().status).toBe('anonymous');
+    expect(sessionStore.get(STORAGE_KEYS.refreshToken)).toBeNull();
+
+    await user.click(screen.getByRole('button', { name: 'Verify code' }));
+    expect(await screen.findByText('Signed in as Sara Superadmin')).toBeInTheDocument();
+    expect(sessionStore.get(STORAGE_KEYS.refreshToken)).toBe(mockDb.sessions[0]?.refreshToken);
+  });
+
+  it('refreshUser re-reads the user without clearing cached data', async () => {
+    const user = userEvent.setup();
+    const { queryClient } = render(<Probe />, { auth: 'staff' });
+    await screen.findByText('Signed in as Sam Staff');
+    queryClient.setQueryData(['private'], 'kept');
+    mockDb.profiles['user-staff'] = {
+      displayName: 'Sam Renamed',
+      locale: 'en',
+      timeZone: 'Asia/Kuala_Lumpur',
+      version: 2,
+    };
+
+    await user.click(screen.getByRole('button', { name: 'Refresh user' }));
+
+    expect(await screen.findByText('Signed in as Sam Renamed')).toBeInTheDocument();
+    expect(queryClient.getQueryData(['private'])).toBe('kept');
   });
 
   it('logs in and out, clearing cached data and session storage', async () => {
@@ -63,8 +141,10 @@ describe('AuthProvider', () => {
     await user.click(screen.getByRole('button', { name: 'Log out' }));
 
     expect(await screen.findByText('Signed out')).toBeInTheDocument();
+    expect(screen.getByText('Ended: signed-out')).toBeInTheDocument();
     expect(queryClient.getQueryData(['private'])).toBeUndefined();
     expect(sessionStore.get(STORAGE_KEYS.ui)).toBeNull();
+    expect(sessionStore.get(STORAGE_KEYS.refreshToken)).toBeNull();
   });
 
   it('ends the session when a refresh after a 401 fails', async () => {
@@ -72,12 +152,14 @@ describe('AuthProvider', () => {
     await screen.findByText('Signed in as Sara Superadmin');
     server.use(
       mock.get(apiUrl('/secure'), () => new HttpResponse(null, { status: 401 })),
-      mock.post(apiUrl('/auth/refresh'), () => new HttpResponse(null, { status: 401 })),
+      mock.post(apiUrl('/auth/token/refresh'), () => new HttpResponse(null, { status: 401 })),
     );
 
     await expect(http.get('/secure')).rejects.toMatchObject({ code: 'UNAUTHORIZED' });
 
     expect(await screen.findByText('Signed out')).toBeInTheDocument();
+    expect(screen.getByText('Ended: expired')).toBeInTheDocument();
+    expect(sessionStore.get(STORAGE_KEYS.refreshToken)).toBeNull();
   });
 
   it('ends the session once when several concurrent requests are refused together', async () => {
@@ -89,7 +171,7 @@ describe('AuthProvider', () => {
       mock.get(apiUrl('/one'), () => new HttpResponse(null, { status: 401 })),
       mock.get(apiUrl('/two'), () => new HttpResponse(null, { status: 401 })),
       mock.get(apiUrl('/three'), () => new HttpResponse(null, { status: 401 })),
-      mock.post(apiUrl('/auth/refresh'), () => new HttpResponse(null, { status: 401 })),
+      mock.post(apiUrl('/auth/token/refresh'), () => new HttpResponse(null, { status: 401 })),
     );
 
     await Promise.allSettled([http.get('/one'), http.get('/two'), http.get('/three')]);
@@ -105,7 +187,7 @@ describe('AuthProvider', () => {
     await screen.findByText('Signed in as Sara Superadmin');
     server.use(
       mock.get(apiUrl('/secure'), () => new HttpResponse(null, { status: 401 })),
-      mock.post(apiUrl('/auth/refresh'), () => new HttpResponse(null, { status: 503 })),
+      mock.post(apiUrl('/auth/token/refresh'), () => new HttpResponse(null, { status: 503 })),
     );
 
     await expect(http.get('/secure')).rejects.toMatchObject({ status: 503 });
@@ -190,6 +272,8 @@ describe('AuthProvider', () => {
     expect(error).toHaveBeenCalledWith('Could not restore the session', {
       error: expect.objectContaining({ name: 'AppError', status: 500 }) as unknown,
     });
+    // A server fault says nothing about the session: the refresh token stays for the next load.
+    expect(sessionStore.get(STORAGE_KEYS.refreshToken)).toBe(mockDb.sessions[0]?.refreshToken);
   });
 
   it('logs a failure that did not come from http (a bad /auth/me body) as an AppError, not the raw error', async () => {
@@ -209,6 +293,8 @@ describe('AuthProvider with a class-based strategy', () => {
     id: 'class-user',
     name: 'Class User',
     email: 'class@example.com',
+    roles: [],
+    locale: 'en',
     permissions: [],
   };
 
@@ -216,8 +302,16 @@ describe('AuthProvider with a class-based strategy', () => {
   class ClassStrategy implements AuthStrategy {
     readonly calls: string[] = [];
 
-    login(): Promise<SessionUser> {
+    login(): Promise<LoginOutcome> {
+      return Promise.resolve({ kind: 'signed-in', user: classUser });
+    }
+
+    verifyMfa(): Promise<SessionUser> {
       return Promise.resolve(classUser);
+    }
+
+    stepUp(): Promise<void> {
+      return Promise.resolve();
     }
 
     logout(): Promise<void> {
