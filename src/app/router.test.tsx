@@ -31,7 +31,7 @@ describe('app routes', () => {
     const user = userEvent.setup();
     const router = renderApp('/dashboard');
 
-    await user.type(await screen.findByLabelText('Email'), DEMO_EMAILS.staff);
+    await user.type(await screen.findByLabelText('Email'), DEMO_EMAILS.companyadmin);
     await user.type(screen.getByLabelText('Password'), DEMO_PASSWORD);
     await user.click(screen.getByRole('button', { name: 'Sign in' }));
 
@@ -51,14 +51,14 @@ describe('app routes', () => {
       const user = userEvent.setup();
       const router = renderApp(url);
 
-      await user.type(await screen.findByLabelText('Email'), DEMO_EMAILS.staff);
+      await user.type(await screen.findByLabelText('Email'), DEMO_EMAILS.companyadmin);
       await user.type(screen.getByLabelText('Password'), DEMO_PASSWORD);
       await user.click(screen.getByRole('button', { name: 'Sign in' }));
 
-      expect(
-        await screen.findByRole('heading', { level: 1, name: 'Dashboard' }),
-      ).toBeInTheDocument();
-      expect(router.state.location.pathname).toBe('/dashboard');
+      // An unsafe returnTo is dropped for the portal's home (its page arrives with Task 12).
+      await waitFor(() => {
+        expect(router.state.location.pathname).toBe('/select-company');
+      });
     },
   );
 
@@ -135,7 +135,7 @@ describe('focus after navigation (WCAG 2.4.3)', () => {
     const user = userEvent.setup();
     renderApp('/dashboard');
 
-    await user.type(await screen.findByLabelText('Email'), DEMO_EMAILS.staff);
+    await user.type(await screen.findByLabelText('Email'), DEMO_EMAILS.companyadmin);
     await user.type(screen.getByLabelText('Password'), DEMO_PASSWORD);
     await user.click(screen.getByRole('button', { name: 'Sign in' }));
 

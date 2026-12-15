@@ -10,7 +10,13 @@ import type {
 
 import { apiUrl } from '../api-url';
 import { mockDb, type MockProfile, type MockSession } from '../db';
-import { DEMO_PASSWORD, MOCK_USERS, type MockUser } from '../fixtures/users';
+import {
+  DEMO_MFA_CODE,
+  DEMO_PASSWORD,
+  DEMO_RECOVERY_CODE,
+  MOCK_USERS,
+  type MockUser,
+} from '../fixtures/users';
 import { problem } from '../problem';
 import {
   ACCESS_TOKEN_MS,
@@ -24,8 +30,8 @@ import {
   STEP_UP_MS,
 } from '../session';
 
-const MFA_CODE = '123456';
-const RECOVERY_CODE = 'AAAA-BBBB';
+const MFA_CODE = DEMO_MFA_CODE;
+const RECOVERY_CODE = DEMO_RECOVERY_CODE;
 const DEFAULT_LOCALE = 'en';
 const DEFAULT_TIME_ZONE = 'Asia/Kuala_Lumpur';
 

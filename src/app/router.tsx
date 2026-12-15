@@ -24,12 +24,22 @@ export const routes: RouteObject[] = [
     children: [
       { index: true, element: <Navigate to={paths.dashboard()} replace /> },
       {
-        lazy: () => import('./routes/guest-layout'),
+        lazy: () => import('./routes/company/guest-layout'),
         children: [
           {
             path: paths.company.login.pattern,
-            lazy: () => import('./routes/login'),
+            lazy: () => import('./routes/company/login'),
             handle: titled((i18n) => i18n.t('common:pages.login')),
+          },
+        ],
+      },
+      {
+        lazy: () => import('./routes/console/guest-layout'),
+        children: [
+          {
+            path: paths.console.login.pattern,
+            lazy: () => import('./routes/console/login'),
+            handle: titled((i18n) => i18n.t('common:pages.consoleLogin')),
           },
         ],
       },

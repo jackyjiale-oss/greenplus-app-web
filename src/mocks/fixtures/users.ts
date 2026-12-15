@@ -13,6 +13,10 @@ export interface MockUser extends Omit<SessionUser, 'locale'> {
 /** Password of every demo account. Mock API only; the login page shows it when mocks are on. */
 export const DEMO_PASSWORD = 'demo1234';
 
+/** The MFA code and recovery code of the demo account that has MFA on (superadmin). */
+export const DEMO_MFA_CODE = '123456';
+export const DEMO_RECOVERY_CODE = 'AAAA-BBBB';
+
 export const MOCK_USER_IDS = {
   superadmin: 'user-superadmin',
   staff: 'user-staff',

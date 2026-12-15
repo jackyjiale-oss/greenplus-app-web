@@ -88,13 +88,7 @@
   },
   "auth": {
     "signOut": "Sign out",
-    "title": "Sign in",
-    "description": "Enter your email and password to continue.",
-    "email": "Email",
-    "password": "Password",
-    "signIn": "Sign in",
-    "signOutIncomplete": "You're signed out here, but we couldn't reach the server. Close the browser to end the session on this computer.",
-    "demoHint": "Mock API demo accounts: {{admin}} (every permission) or {{viewer}} (staff permissions). Password: {{password}}"
+    "signOutIncomplete": "You're signed out here, but we couldn't reach the server. Close the browser to end the session on this computer."
   },
   "stepUp": {
     "title": "Confirm it's you",
@@ -123,6 +117,7 @@
   },
   "pages": {
     "login": "Sign in",
+    "consoleLogin": "Staff sign-in",
     "dashboard": "Dashboard",
     "forbidden": "Access denied",
     "notFound": "Page not found"

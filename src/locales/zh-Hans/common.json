@@ -88,13 +88,7 @@
   },
   "auth": {
     "signOut": "退出登录",
-    "title": "登录",
-    "description": "请输入您的电子邮箱和密码以继续。",
-    "email": "电子邮箱",
-    "password": "密码",
-    "signIn": "登录",
-    "signOutIncomplete": "您已在此处退出登录，但我们无法连接到服务器。请关闭浏览器以结束此电脑上的会话。",
-    "demoHint": "模拟 API 演示账号：{{admin}}（拥有全部权限）或 {{viewer}}（员工权限）。密码：{{password}}"
+    "signOutIncomplete": "您已在此处退出登录，但我们无法连接到服务器。请关闭浏览器以结束此电脑上的会话。"
   },
   "stepUp": {
     "title": "确认是您本人",
@@ -123,6 +117,7 @@
   },
   "pages": {
     "login": "登录",
+    "consoleLogin": "员工登录",
     "dashboard": "仪表板",
     "forbidden": "访问被拒绝",
     "notFound": "页面未找到"

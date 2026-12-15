@@ -66,6 +66,15 @@ const { user, isAuthenticated, hasPermission, login, logout } = useAuth();
 - Permissions are listed in `src/config/permissions.ts` (`<resource>.<action>`). Permissions the server sends that the frontend doesn't know are ignored.
 - **The server is the real authority.** Frontend checks only decide what to show.
 
+## The login pages
+
+Each portal has its own page, `LoginPage` in `src/features/auth`: `/login` (company admins) and `/console/login` (staff). Both show the email and password step, then the MFA step when the account has one (a 6-digit code or a recovery code, and "Remember this device"). The page never navigates: its portal's guest guard (`RequirePortalGuest`) sends an eligible user to `returnTo` or the portal home.
+
+- After signing in, the route module's `checkAccess(user)` says whether the account may use this portal (console: `user.permissions.length > 0`; company: at least one active `CompanyAdmin` membership). When it says no, or fails, the page signs the user out and shows why in an alert (the refusal lives in `useLoginNoticeStore`, because the guard remounts the page while the memberships load). A failed check never lets the user in.
+- When the session ended as `replaced`, the page opens with the replaced-session message until a new sign-in starts.
+- The mock demo hint (`src/app/routes/demo-hint.tsx`) is passed in by the route modules only when `VITE_ENABLE_MOCKS` is on.
+- The route-level tests are in `src/app/routes/login-pages.test.tsx` (features may not import from `src/app`).
+
 ## Switching strategy
 
 Everything strategy-specific is behind `AuthStrategy` (`src/core/auth/types.ts`): `login`, `verifyMfa`, `stepUp`, `logout`, `fetchCurrentUser`, `refresh` and `prepareRequest`. To switch, write another implementation and change the one export in `src/core/auth/strategy.ts`. The app ships `tokenStrategy` (above).

@@ -88,13 +88,7 @@
   },
   "auth": {
     "signOut": "Log keluar",
-    "title": "Log masuk",
-    "description": "Masukkan e-mel dan kata laluan anda untuk meneruskan.",
-    "email": "E-mel",
-    "password": "Kata laluan",
-    "signIn": "Log masuk",
-    "signOutIncomplete": "Anda telah log keluar di sini, tetapi kami tidak dapat menghubungi pelayan. Tutup pelayar untuk menamatkan sesi pada komputer ini.",
-    "demoHint": "Akaun demo API tiruan: {{admin}} (semua kebenaran) atau {{viewer}} (kebenaran kakitangan). Kata laluan: {{password}}"
+    "signOutIncomplete": "Anda telah log keluar di sini, tetapi kami tidak dapat menghubungi pelayan. Tutup pelayar untuk menamatkan sesi pada komputer ini."
   },
   "stepUp": {
     "title": "Sahkan ini anda",
@@ -123,6 +117,7 @@
   },
   "pages": {
     "login": "Log masuk",
+    "consoleLogin": "Log masuk kakitangan",
     "dashboard": "Papan pemuka",
     "forbidden": "Akses ditolak",
     "notFound": "Halaman tidak ditemui"
