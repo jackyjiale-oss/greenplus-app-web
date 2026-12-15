@@ -12,7 +12,7 @@ React Router v8, in data mode (`createBrowserRouter`). The tree lives in `src/ap
 ├── public layout (AuthLayout, no guard)
 │   ├── /forgot-password, /reset-password, /confirm-email
 │   └── * → 404 with a link to /login (a path outside both portals)
-├── /select-company (RequirePortalAuth + AuthLayout + RequirePortal(company)) → CompanyPicker
+├── /select-company (RequirePortalAuth + RequirePortal(company) + AuthLayout) → CompanyPicker
 ├── console shell, pathless (RequirePortalAuth + RequirePortal(console) + AppShell)
 │   └── page group (element: PageBoundary = AsyncBoundary; errorElement: RouteError, inside the shell)
 │       ├── /console → ConsoleHome
@@ -26,6 +26,8 @@ React Router v8, in data mode (`createBrowserRouter`). The tree lives in `src/ap
         ├── /c/:companyId/account
         └── * → 404
 ```
+
+A guard that turns the user away (`RequirePortal`: No access, or a failed companies check; `RequireCompanyMembership`: a company that is not theirs) shows a page of its own in place of the shell, in `AuthLayout`: one `<main id="main-content">`, one h1, and Sign out (plus a link to the other portal or to `/select-company` where one applies). It never renders inside the shell, whose navigation belongs to a portal or company the user may not use.
 
 The two portals never share a shell. Each `AppShell` gets its portal's navigation (`consoleNavigation`, or `companyNavigation(companyId)` in `src/app/navigation.ts`), its home (where the sidebar logo leads) and its user-menu targets (the Account page, and the login page that Sign out lands on). The company shell stays mounted when only `:companyId` changes. The `CompanySwitcher` (hidden for a user with one company) keeps the page: `/c/a/account` becomes `/c/b/account`. A page that belongs to the old company (a route with a parameter besides `companyId`, or the 404) goes to the new company's overview instead.
 

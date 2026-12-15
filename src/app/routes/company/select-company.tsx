@@ -6,16 +6,16 @@ import { companyPortal } from '../../portals';
 
 /**
  * `/select-company`: the company admin portal's home, in the centred auth layout. The portal guard
- * answers a user with no company, or a failed companies query, inside the same layout.
+ * shows its own page (in the same layout) to a user with no company, or when the companies query fails.
  */
 export function Component() {
   return (
     <RequirePortalAuth portal={companyPortal}>
-      <AuthLayout>
-        <RequirePortal portal={companyPortal}>
+      <RequirePortal portal={companyPortal}>
+        <AuthLayout>
           <CompanyPicker />
-        </RequirePortal>
-      </AuthLayout>
+        </AuthLayout>
+      </RequirePortal>
     </RequirePortalAuth>
   );
 }

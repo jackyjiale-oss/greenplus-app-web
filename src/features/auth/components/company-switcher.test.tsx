@@ -48,6 +48,22 @@ describe('CompanySwitcher', () => {
     });
   });
 
+  it('drops the query and the hash, which belong to the old company', async () => {
+    const { router } = render(<CompanySwitcher companyId="company-a" />, {
+      auth: 'companyadmin',
+      path: '/c/:companyId/account',
+      route: '/c/company-a/account?q=1#x',
+    });
+
+    await pick('Beta Trading');
+
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/c/company-b/account');
+    });
+    expect(router.state.location.search).toBe('');
+    expect(router.state.location.hash).toBe('');
+  });
+
   it("falls back to the new company's home from a page that belongs to the old company", async () => {
     // A record of company A (here an order) does not exist under company B.
     const { router } = render(<CompanySwitcher companyId="company-a" />, {

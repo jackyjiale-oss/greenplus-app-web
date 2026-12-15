@@ -25,6 +25,7 @@ function samePageUnder(
   const currentHome = paths.company.home(companyId);
   const ownsRecord = Object.keys(params).some((name) => name !== 'companyId');
   if (ownsRecord || !pathname.startsWith(currentHome)) return home;
+  // Only the path carries over: the query and hash (filters, a selected tab) belong to the old company.
   const subPath = pathname.slice(currentHome.length);
   return subPath === '' || subPath.startsWith('/') ? `${home}${subPath}` : home;
 }

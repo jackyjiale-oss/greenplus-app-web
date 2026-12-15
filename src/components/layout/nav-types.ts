@@ -5,7 +5,7 @@ import type { Permission } from '@/config/permissions';
 
 /** One entry of the sidebar, configured in src/app/navigation.ts (spec §5.5). */
 export interface NavItem {
-  /** Translation key in the `common` namespace, e.g. 'nav.dashboard'. */
+  /** Translation key in the `common` namespace, e.g. 'nav.home'. */
   labelKey: ParseKeys;
   icon: IconComponent;
   to: string;

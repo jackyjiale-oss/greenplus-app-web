@@ -176,8 +176,9 @@ describe('app routes', () => {
     renderApp('/console/xyz');
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Page not found' }),
+      await screen.findByRole('heading', { level: 1, name: "We couldn't find that page" }),
     ).toBeInTheDocument();
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(screen.getByRole('navigation', { name: 'Main navigation' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Back to home' })).toHaveAttribute('href', '/console');
   });
@@ -187,14 +188,40 @@ describe('app routes', () => {
     renderApp('/c/company-a/xyz');
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Page not found' }),
+      await screen.findByRole('heading', { level: 1, name: "We couldn't find that page" }),
     ).toBeInTheDocument();
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(screen.getByRole('combobox', { name: 'Company' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Back to home' })).toHaveAttribute(
       'href',
       '/c/company-a',
     );
   });
+
+  it.each([
+    ['companyadmin at /console', 'companyadmin', '/console', 'No access'],
+    ['staff at /select-company', 'staff', '/select-company', 'No access'],
+    [
+      'companyadmin at a company they do not administer',
+      'companyadmin',
+      '/c/unknown',
+      "You don't have access to this page",
+    ],
+  ] as const)(
+    '%s sees the denial as a page of its own, without the shell',
+    async (_name, account, url, title) => {
+      seedMockSession(account);
+      renderApp(url);
+
+      expect(await screen.findByRole('heading', { level: 1, name: title })).toBeInTheDocument();
+      expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+      expect(screen.getByRole('main')).toHaveAttribute('id', 'main-content');
+      expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
+      // The navigation of a portal or company the user may not use stays hidden.
+      expect(screen.queryByRole('navigation', { name: 'Main navigation' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('banner')).not.toBeInTheDocument();
+    },
+  );
 
   it('an unknown top-level path renders not found with a link to sign in', async () => {
     renderApp('/does-not-exist');

@@ -1,10 +1,11 @@
 import { http, HttpResponse } from 'msw';
+import type { ReactElement } from 'react';
 import { useLocation } from 'react-router';
 import { describe, expect, it } from 'vitest';
 
 import { apiUrl } from '@/mocks/api-url';
 import { server } from '@/mocks/server';
-import { render, screen } from '@/test/render';
+import { render, screen, type TestOptions, within } from '@/test/render';
 
 import {
   RequireCompanyMembership,
@@ -288,5 +289,90 @@ describe('portal guards', () => {
       });
       expect(await screen.findByText('Company picker')).toBeInTheDocument();
     });
+  });
+});
+
+const failCompanies = () => {
+  server.use(
+    http.get(apiUrl('/cloud-verify/me/companies'), () =>
+      HttpResponse.json({ title: 'Boom', status: 500 }, { status: 500 }),
+    ),
+  );
+};
+
+const membershipTree = (
+  <RequireCompanyMembership>
+    <p>Company home</p>
+  </RequireCompanyMembership>
+);
+
+describe('every denied view is a page of its own', () => {
+  // A denial replaces the portal's shell (the user may not see its navigation), so it brings its own
+  // layout: one <main id="main-content"> (the skip link and focus target) holding the page's only h1.
+  it.each<[string, () => void, TestOptions & { ui: ReactElement }]>([
+    [
+      'companyadmin at the console',
+      () => undefined,
+      { ui: consoleTree, auth: 'companyadmin', route: '/console' },
+    ],
+    [
+      'staff at the company portal',
+      () => undefined,
+      { ui: companyTree, auth: 'staff', route: '/select-company' },
+    ],
+    ['user at the console', () => undefined, { ui: consoleTree, auth: 'user', route: '/console' }],
+    [
+      'user at the console while companies fail',
+      failCompanies,
+      { ui: consoleTree, auth: 'user', route: '/console' },
+    ],
+    [
+      'companyadmin at the company portal while companies fail',
+      failCompanies,
+      { ui: companyTree, auth: 'companyadmin', route: '/select-company' },
+    ],
+    [
+      'companyadmin at a company they do not administer',
+      () => undefined,
+      { ui: membershipTree, auth: 'companyadmin', path: '/c/:companyId', route: '/c/unknown' },
+    ],
+    [
+      'companyadmin at a company while companies fail',
+      failCompanies,
+      { ui: membershipTree, auth: 'companyadmin', path: '/c/:companyId', route: '/c/company-a' },
+    ],
+  ])(
+    '%s: a main landmark with exactly one h1, and Sign out',
+    async (_name, arrange, { ui, ...options }) => {
+      arrange();
+      render(ui, options);
+
+      expect(await screen.findByRole('button', { name: 'Sign out' })).toBeInTheDocument();
+      const main = screen.getByRole('main');
+      expect(main).toHaveAttribute('id', 'main-content');
+      expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+      expect(within(main).getByRole('heading', { level: 1 })).toBeInTheDocument();
+      expect(
+        screen.queryByText(/^(Console content|Company content|Company home)$/),
+      ).not.toBeInTheDocument();
+    },
+  );
+
+  it('the forbidden company view offers the company picker and Sign out', async () => {
+    const { default: userEvent } = await import('@testing-library/user-event');
+    const user = userEvent.setup();
+    render(membershipTree, {
+      auth: 'companyadmin',
+      path: '/c/:companyId',
+      route: '/c/unknown',
+      routes: [{ path: '/login', element: <LocationProbe label="Login" /> }],
+    });
+
+    expect(await screen.findByRole('link', { name: 'Choose a company' })).toHaveAttribute(
+      'href',
+      '/select-company',
+    );
+    await user.click(screen.getByRole('button', { name: 'Sign out' }));
+    expect(await screen.findByText('Login /login')).toBeInTheDocument();
   });
 });
