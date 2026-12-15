@@ -136,5 +136,17 @@
   },
   "companyOverview": {
     "comingSoon": "Company tools arrive here."
+  },
+  "empty": "—",
+  "widgets": {
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyLabel": "Copy {{label}}",
+    "secretWarning": "Copy it now. It won't be shown again.",
+    "pending": "Working…",
+    "reason": {
+      "label": "Reason",
+      "count": "{{count}} / {{max}} characters"
+    }
   }
 }

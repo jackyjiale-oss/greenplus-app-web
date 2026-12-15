@@ -136,5 +136,17 @@
   },
   "companyOverview": {
     "comingSoon": "Alatan syarikat akan muncul di sini."
+  },
+  "empty": "—",
+  "widgets": {
+    "copy": "Salin",
+    "copied": "Disalin",
+    "copyLabel": "Salin {{label}}",
+    "secretWarning": "Salin sekarang. Ia tidak akan dipaparkan lagi.",
+    "pending": "Sedang diproses…",
+    "reason": {
+      "label": "Sebab",
+      "count": "{{count}} / {{max}} aksara"
+    }
   }
 }

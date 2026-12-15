@@ -369,3 +369,18 @@ const query = useQuery({
 - Pages push history, so the browser Back button walks back through them. A page size change drops the cursor.
 - Sorting is the caller's: `setSort` takes the API's sort string (`"name"`, `"-createdAt"`) and the column headers are not wired to it.
 - With `page` undefined the table shows its skeleton; `label` names the region and the table caption.
+
+## Display widgets (`@/components/ui`)
+
+Small composites for detail pages and dashboards, built on the primitives above. Their text comes from the `common` namespace (`empty`, `widgets.*`) in every locale.
+
+| Widget             | Props                                                                                      | Notes                                                                                                                                                                                                                                                         |
+| ------------------ | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DetailList`       | `items: { label, value }[]`                                                                | A `<dl>` in a responsive grid. `null`, `undefined` and `''` render "—" (`common:empty`); `0` is shown.                                                                                                                                                        |
+| `StatusBadge`      | `status`, `tone: Record<string, 'success' \| 'warning' \| 'danger' \| 'neutral'>`, `label` | Maps the tone onto Badge's `success`, `warning`, `destructive` and `secondary` variants. A status missing from `tone` is neutral. `label` is already translated.                                                                                              |
+| `StatCard`         | `label`, `value: number \| string`, `to?`                                                  | Numbers go through `formatNumber`. With `to` the whole card is a router `Link` whose accessible name is the label and the value.                                                                                                                              |
+| `EntityTabs`       | `tabs: { id, label, content }[]`, `defaultTab?`                                            | The selected tab is `?tab=` (`useUrlState`, replace, so switching does not add history entries). An unknown value falls back to `defaultTab`, then the first tab. Only the active tab's content is mounted, so inactive tabs do not fetch.                    |
+| `ReasonDialog`     | `open`, `onOpenChange`, `title`, `description?`, `confirmLabel`, `onConfirm(reason)`       | A required reason, trimmed, at most 500 characters, with a counter. `onConfirm` is awaited; a rejection shows `getErrorMessage(error)` in a `role="alert"` and the dialog stays open; success closes and resets it. Cancel and Escape never call `onConfirm`. |
+| `SecretRevealOnce` | `label`, `secret: string \| string[]`                                                      | A monospaced read-only group (one line per item), a Copy button that announces "Copied" politely, and the warning that the value is not shown again. Copying an array joins the items with newlines. It never logs the secret.                                |
+
+Each widget has a story under `UI/` and a test next to it.

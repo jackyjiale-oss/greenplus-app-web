@@ -136,5 +136,17 @@
   },
   "companyOverview": {
     "comingSoon": "公司工具将显示在这里。"
+  },
+  "empty": "—",
+  "widgets": {
+    "copy": "复制",
+    "copied": "已复制",
+    "copyLabel": "复制{{label}}",
+    "secretWarning": "请现在复制。之后将不会再次显示。",
+    "pending": "处理中…",
+    "reason": {
+      "label": "原因",
+      "count": "{{count}} / {{max}} 个字符"
+    }
   }
 }
