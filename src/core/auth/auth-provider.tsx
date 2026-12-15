@@ -18,6 +18,7 @@ import {
 } from '@/stores/session-store';
 
 import { AuthContext, type AuthContextValue } from './auth-context';
+import { stepUpController } from './step-up-controller';
 import { authStrategy } from './strategy';
 import { clearTokens, forgetAccessToken } from './token-store';
 import type { AuthStrategy, LoginCredentials, MfaInput } from './types';
@@ -41,6 +42,7 @@ export function AuthProvider({ children, strategy = authStrategy }: AuthProvider
   const endSession = useCallback(
     (reason?: SessionEndReason) => {
       if (useSessionStore.getState().status === 'anonymous') return;
+      stepUpController.cancel(); // requests held for a step-up fail: there is no session to step up
       useSessionStore.getState().clear(reason);
       queryClient.clear();
       sessionStore.clear();
@@ -56,9 +58,13 @@ export function AuthProvider({ children, strategy = authStrategy }: AuthProvider
         // Arrows, not `strategy.prepareRequest`: a class-based strategy's methods need their `this`.
         prepareRequest: (config) => strategy.prepareRequest(config),
         refresh: () => strategy.refresh(),
-        onSessionExpired: () => {
-          endSession('expired');
+        // Signed in elsewhere is worth telling apart (the login page says so); anything else expired.
+        onSessionExpired: (cause) => {
+          endSession(cause.code === 'auth.session_replaced' ? 'replaced' : 'expired');
         },
+        // The step-up dialog proves the identity through `strategy.stepUp` (which keeps the new access
+        // token) and then resolves the request; the HTTP layer retries the held requests after it.
+        stepUp: () => stepUpController.request(),
       }),
     [strategy, endSession],
   );
@@ -71,6 +77,11 @@ export function AuthProvider({ children, strategy = authStrategy }: AuthProvider
   // Bootstrap: is somebody already signed in (the refresh token in sessionStorage survives reloads)?
   useEffect(() => {
     let cancelled = false;
+    // Nobody is signed in. When the HTTP layer already ended the stored session during the bootstrap (it
+    // was replaced or revoked), the store says why, and that reason must stay for the login page.
+    const settleSignedOut = () => {
+      if (useSessionStore.getState().status !== 'anonymous') useSessionStore.getState().clear();
+    };
     strategy
       .fetchCurrentUser()
       .then((current) => {
@@ -79,14 +90,14 @@ export function AuthProvider({ children, strategy = authStrategy }: AuthProvider
           useSessionStore.getState().setUser(current);
           logger.setUser(current.id);
         } else {
-          useSessionStore.getState().clear();
+          settleSignedOut();
         }
       })
       .catch((error: unknown) => {
         if (cancelled) return;
         // `toAppError`, never the raw error: a raw one (say an Axios error) carries the request.
         logger.error('Could not restore the session', { error: toAppError(error) });
-        useSessionStore.getState().clear();
+        settleSignedOut();
       });
     return () => {
       cancelled = true;

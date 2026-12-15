@@ -401,3 +401,336 @@ describe('installInterceptors: a 401 from before the latest refresh', () => {
     expect(auth.onSessionExpired).not.toHaveBeenCalled();
   });
 });
+
+const problemBody = (status: number, code: string) =>
+  HttpResponse.json({ status, code, title: code }, { status });
+
+describe('installInterceptors: a dead session', () => {
+  it.each(['auth.session_replaced', 'auth.session_not_active'])(
+    'does not refresh on a dead-session 401 (%s)',
+    async (code) => {
+      server.use(mock.get(apiUrl('/secure'), () => problemBody(401, code)));
+      const refresh = vi.fn(() => Promise.resolve());
+      const auth = adapter({ refresh });
+      const { instance, notifyError } = setup(auth);
+
+      await expect(instance.get('/secure')).rejects.toMatchObject({ code, status: 401 });
+
+      expect(refresh).not.toHaveBeenCalled();
+      expect(auth.onSessionExpired).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({ name: 'AppError', code }),
+      );
+      expect(notifyError).not.toHaveBeenCalled();
+    },
+  );
+
+  it('ends the session at once even for a request that skips the refresh flow', async () => {
+    server.use(
+      mock.post(apiUrl('/auth/token/refresh'), () => problemBody(401, 'auth.session_replaced')),
+    );
+    const auth = adapter();
+    const { instance } = setup(auth);
+
+    await expect(
+      instance.post('/auth/token/refresh', {}, { skipAuthRefresh: true, silent: true }),
+    ).rejects.toMatchObject({ code: 'auth.session_replaced' });
+
+    expect(auth.onSessionExpired).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ code: 'auth.session_replaced' }),
+    );
+  });
+
+  it('ends the session without another refresh when the retried request finds it dead', async () => {
+    let calls = 0;
+    server.use(
+      mock.get(apiUrl('/secure'), () => {
+        calls += 1;
+        return calls === 1
+          ? new HttpResponse(null, { status: 401 })
+          : problemBody(401, 'auth.session_replaced');
+      }),
+    );
+    const refresh = vi.fn(() => Promise.resolve());
+    const auth = adapter({ refresh });
+    const { instance } = setup(auth);
+
+    await expect(instance.get('/secure')).rejects.toMatchObject({
+      code: 'auth.session_replaced',
+    });
+
+    expect(refresh).toHaveBeenCalledTimes(1);
+    expect(calls).toBe(2);
+    expect(auth.onSessionExpired).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ code: 'auth.session_replaced' }),
+    );
+  });
+
+  it('passes the refresh answer as the cause when the refresh finds the session replaced', async () => {
+    server.use(mock.get(apiUrl('/secure'), () => new HttpResponse(null, { status: 401 })));
+    const replaced = new AppError({
+      code: 'auth.session_replaced',
+      message: 'Replaced',
+      status: 401,
+    });
+    const auth = adapter({ refresh: () => Promise.reject(replaced) });
+    const { instance } = setup(auth);
+
+    await expect(instance.get('/secure')).rejects.toMatchObject({ code: 'UNAUTHORIZED' });
+
+    expect(auth.onSessionExpired).toHaveBeenCalledExactlyOnceWith(replaced);
+  });
+
+  it('passes the 401 itself as the cause when an ordinary refresh is refused', async () => {
+    server.use(mock.get(apiUrl('/secure'), () => new HttpResponse(null, { status: 401 })));
+    const auth = adapter({
+      refresh: () =>
+        Promise.reject(
+          new AppError({ code: 'auth.invalid_refresh_token', message: 'No', status: 401 }),
+        ),
+    });
+    const { instance } = setup(auth);
+
+    await expect(instance.get('/secure')).rejects.toMatchObject({ code: 'UNAUTHORIZED' });
+
+    expect(auth.onSessionExpired).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ code: 'UNAUTHORIZED', status: 401 }),
+    );
+  });
+});
+
+describe('installInterceptors: a rate-limited or timed-out refresh', () => {
+  it.each([408, 429])('keeps the session and rejects with the %i', async (status) => {
+    server.use(mock.get(apiUrl('/secure'), () => new HttpResponse(null, { status: 401 })));
+    const refreshError = new AppError({ code: `http.${String(status)}`, message: 'Later', status });
+    const auth = adapter({ refresh: () => Promise.reject(refreshError) });
+    const { instance } = setup(auth);
+
+    await expect(instance.get('/secure')).rejects.toBe(refreshError);
+
+    expect(auth.onSessionExpired).not.toHaveBeenCalled();
+  });
+});
+
+describe('installInterceptors: step-up', () => {
+  /** Answers 403 `auth.step_up_required` until `stepUp` has run, then 200. */
+  function stepUpServer(path = '/sensitive') {
+    const state = { steppedUp: false, calls: 0 };
+    server.use(
+      mock.get(apiUrl(path), () => {
+        state.calls += 1;
+        return state.steppedUp
+          ? HttpResponse.json({ ok: true })
+          : problemBody(403, 'auth.step_up_required');
+      }),
+    );
+    return state;
+  }
+
+  it('step-up then retries once', async () => {
+    const state = stepUpServer();
+    const stepUp = vi.fn(() => {
+      state.steppedUp = true;
+      return Promise.resolve();
+    });
+    const { instance, notifyError } = setup(adapter({ stepUp }));
+
+    await expect(instance.get('/sensitive')).resolves.toMatchObject({ data: { ok: true } });
+
+    expect(stepUp).toHaveBeenCalledTimes(1);
+    expect(state.calls).toBe(2);
+    expect(notifyError).not.toHaveBeenCalled();
+  });
+
+  it('prepares the retry again, so it carries the credentials the step-up issued', async () => {
+    let token = 'before';
+    server.use(
+      mock.get(apiUrl('/sensitive'), ({ request }) =>
+        request.headers.get('authorization') === 'Bearer after'
+          ? HttpResponse.json({ ok: true })
+          : problemBody(403, 'auth.step_up_required'),
+      ),
+    );
+    const { instance } = setup(
+      adapter({
+        prepareRequest: (config) => {
+          config.headers.set('Authorization', `Bearer ${token}`);
+          return config;
+        },
+        stepUp: () => {
+          token = 'after';
+          return Promise.resolve();
+        },
+      }),
+    );
+
+    await expect(instance.get('/sensitive')).resolves.toMatchObject({ data: { ok: true } });
+  });
+
+  it('parallel step-up answers share one stepUp call', async () => {
+    const state = stepUpServer();
+    let finish: () => void = () => undefined;
+    const stepUp = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          finish = () => {
+            state.steppedUp = true;
+            resolve();
+          };
+        }),
+    );
+    const { instance } = setup(adapter({ stepUp }));
+
+    const requests = Promise.all([instance.get('/sensitive'), instance.get('/sensitive')]);
+    await vi.waitFor(() => {
+      expect(state.calls).toBe(2);
+    });
+    // Both 403s are in: let the interceptor reach the shared step-up before it completes.
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    finish();
+    const responses = await requests;
+
+    expect(responses.map((response) => response.data as unknown)).toEqual([
+      { ok: true },
+      { ok: true },
+    ]);
+    expect(stepUp).toHaveBeenCalledTimes(1);
+    expect(state.calls).toBe(4);
+  });
+
+  it('retries a 403 that arrives after the step-up completed, without asking again', async () => {
+    const state = { steppedUp: false, slowCalls: 0 };
+    let releaseSlow: () => void = () => undefined;
+    const slowAnswer = new Promise<void>((resolve) => {
+      releaseSlow = resolve;
+    });
+    server.use(
+      mock.get(apiUrl('/fast'), () =>
+        state.steppedUp
+          ? HttpResponse.json({ ok: true })
+          : problemBody(403, 'auth.step_up_required'),
+      ),
+      mock.get(apiUrl('/slow'), async () => {
+        state.slowCalls += 1;
+        if (state.slowCalls > 1) return HttpResponse.json({ ok: true });
+        // Sent before the step-up, answered after it.
+        await slowAnswer;
+        return problemBody(403, 'auth.step_up_required');
+      }),
+    );
+    const stepUp = vi.fn(() => {
+      state.steppedUp = true;
+      return Promise.resolve();
+    });
+    const { instance } = setup(adapter({ stepUp }));
+
+    const slowRequest = instance.get('/slow');
+    await expect(instance.get('/fast')).resolves.toMatchObject({ data: { ok: true } });
+    releaseSlow();
+
+    await expect(slowRequest).resolves.toMatchObject({ data: { ok: true } });
+    expect(stepUp).toHaveBeenCalledTimes(1);
+    expect(state.slowCalls).toBe(2);
+  });
+
+  it('cancelled step-up rejects with the original error and no toast', async () => {
+    stepUpServer();
+    const { instance, notifyError } = setup(
+      adapter({ stepUp: () => Promise.reject(new Error('cancelled')) }),
+    );
+
+    await expect(instance.get('/sensitive')).rejects.toMatchObject({
+      name: 'AppError',
+      code: 'auth.step_up_required',
+      status: 403,
+    });
+
+    expect(notifyError).not.toHaveBeenCalled();
+  });
+
+  it('asks again after a cancelled step-up, for the next request', async () => {
+    const state = stepUpServer();
+    const stepUp = vi
+      .fn<() => Promise<void>>()
+      .mockRejectedValueOnce(new Error('cancelled'))
+      .mockImplementationOnce(() => {
+        state.steppedUp = true;
+        return Promise.resolve();
+      });
+    const { instance } = setup(adapter({ stepUp }));
+
+    await expect(instance.get('/sensitive')).rejects.toMatchObject({
+      code: 'auth.step_up_required',
+    });
+    await expect(instance.get('/sensitive')).resolves.toMatchObject({ data: { ok: true } });
+
+    expect(stepUp).toHaveBeenCalledTimes(2);
+  });
+
+  it('throws, without a second step-up or a toast, when the retry still needs one', async () => {
+    const state = stepUpServer();
+    const stepUp = vi.fn(() => Promise.resolve()); // never actually steps up
+    const { instance, notifyError } = setup(adapter({ stepUp }));
+
+    await expect(instance.get('/sensitive')).rejects.toMatchObject({
+      code: 'auth.step_up_required',
+    });
+
+    expect(stepUp).toHaveBeenCalledTimes(1);
+    expect(state.calls).toBe(2);
+    expect(notifyError).not.toHaveBeenCalled();
+  });
+
+  it.each(['/auth/step-up', 'auth/step-up'])(
+    'never holds the step-up request itself (%s)',
+    async (url) => {
+      server.use(
+        mock.post(apiUrl('/auth/step-up'), () => problemBody(403, 'auth.step_up_required')),
+      );
+      const stepUp = vi.fn(() => Promise.resolve());
+      const { instance } = setup(adapter({ stepUp }));
+
+      await expect(instance.post(url, {}, { silent: true })).rejects.toMatchObject({
+        code: 'auth.step_up_required',
+      });
+
+      expect(stepUp).not.toHaveBeenCalled();
+    },
+  );
+
+  it('throws the 403 when no step-up is registered, without a toast', async () => {
+    stepUpServer();
+    const { instance, notifyError } = setup(adapter());
+
+    await expect(instance.get('/sensitive')).rejects.toMatchObject({
+      code: 'auth.step_up_required',
+    });
+
+    expect(notifyError).not.toHaveBeenCalled();
+  });
+});
+
+describe('installInterceptors: the global 403 toast', () => {
+  it.each([
+    ['an API code', () => problemBody(403, 'cloudverify.not_company_admin')],
+    ['http.403', () => problemBody(403, 'http.403')],
+    ['no body', () => new HttpResponse(null, { status: 403 })],
+  ])('a plain 403 still toasts (%s)', async (_name, respond) => {
+    server.use(mock.get(apiUrl('/admin'), respond));
+    const { instance, notifyError } = setup(adapter());
+
+    await expect(instance.get('/admin')).rejects.toMatchObject({ status: 403 });
+
+    expect(notifyError).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ name: 'AppError', status: 403 }),
+    );
+  });
+
+  it('a silent 403 does not toast', async () => {
+    server.use(mock.get(apiUrl('/admin'), () => problemBody(403, 'http.403')));
+    const { instance, notifyError } = setup(adapter());
+
+    await expect(instance.get('/admin', { silent: true })).rejects.toMatchObject({ status: 403 });
+
+    expect(notifyError).not.toHaveBeenCalled();
+  });
+});

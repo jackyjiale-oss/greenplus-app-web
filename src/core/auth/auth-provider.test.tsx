@@ -12,11 +12,14 @@ import { apiUrl } from '@/mocks/api-url';
 import { mockDb } from '@/mocks/db';
 import { DEMO_EMAILS, DEMO_PASSWORD } from '@/mocks/fixtures/users';
 import { server } from '@/mocks/server';
+import { requireSession, requireStepUp, signInMock } from '@/mocks/session';
 import { type SessionUser, useSessionStore } from '@/stores/session-store';
-import { render, screen } from '@/test/render';
+import { render, screen, seedMockSession } from '@/test/render';
 
 import { AuthProvider } from './auth-provider';
+import { stepUpController } from './step-up-controller';
 import { getAccessToken, setAccessToken } from './token-store';
+import { tokenStrategy } from './token-strategy';
 import type { AuthStrategy, LoginOutcome } from './types';
 import { useAuth } from './use-auth';
 
@@ -399,5 +402,118 @@ describe('AuthProvider with a class-based strategy', () => {
 
     // The retry is prepared again, like any other request.
     expect(strategy.calls).toEqual(['prepareRequest', 'refresh', 'prepareRequest']);
+  });
+});
+
+describe('AuthProvider: why the session ended', () => {
+  it('ends a replaced session as replaced, without refreshing it', async () => {
+    render(<Probe />, { auth: 'staff' });
+    await screen.findByText('Signed in as Sam Staff');
+    const refresh = vi.spyOn(tokenStrategy, 'refresh');
+    signInMock('staff'); // the same account signs in to the portal elsewhere
+
+    await expect(http.get('/auth/me')).rejects.toMatchObject({ code: 'auth.session_replaced' });
+
+    expect(await screen.findByText('Signed out')).toBeInTheDocument();
+    expect(screen.getByText('Ended: replaced')).toBeInTheDocument();
+    expect(refresh).not.toHaveBeenCalled();
+    expect(sessionStore.get(STORAGE_KEYS.refreshToken)).toBeNull();
+  });
+
+  it('ends a revoked session as expired', async () => {
+    render(<Probe />, { auth: 'staff' });
+    await screen.findByText('Signed in as Sam Staff');
+    const session = mockDb.sessions[0];
+    if (session) session.status = 'revoked';
+
+    await expect(http.get('/auth/me')).rejects.toMatchObject({
+      code: 'auth.session_not_active',
+    });
+
+    expect(await screen.findByText('Ended: expired')).toBeInTheDocument();
+  });
+
+  it('keeps the replaced reason when refreshUser finds the session replaced', async () => {
+    const user = userEvent.setup();
+    render(<Probe />, { auth: 'staff' });
+    await screen.findByText('Signed in as Sam Staff');
+    signInMock('staff');
+
+    await user.click(screen.getByRole('button', { name: 'Refresh user' }));
+
+    expect(await screen.findByText('Ended: replaced')).toBeInTheDocument();
+  });
+
+  it('says replaced after a reload whose stored session was replaced meanwhile', async () => {
+    seedMockSession('staff');
+    signInMock('staff'); // replaces the stored session before this tab restores it
+
+    render(<Probe />, { auth: 'anonymous' });
+
+    expect(await screen.findByText('Signed out')).toBeInTheDocument();
+    expect(screen.getByText('Ended: replaced')).toBeInTheDocument();
+    expect(sessionStore.get(STORAGE_KEYS.refreshToken)).toBeNull();
+  });
+});
+
+describe('AuthProvider: step-up', () => {
+  /** An endpoint guarded like the API's sensitive actions: a live session and a recent step-up. */
+  const sensitive = () =>
+    mock.get(apiUrl('/sensitive'), ({ request }) => {
+      const session = requireSession(request);
+      if (session instanceof Response) return session;
+      return requireStepUp(session) ?? HttpResponse.json({ ok: true });
+    });
+
+  it('holds the request until the step-up succeeds, then retries it with the new access token', async () => {
+    render(<Probe />, { auth: 'superadmin' });
+    await screen.findByText('Signed in as Sara Superadmin');
+    server.use(sensitive());
+    const before = getAccessToken();
+
+    const request = http.get('/sensitive');
+    await vi.waitFor(() => {
+      expect(stepUpController.isOpen()).toBe(true);
+    });
+    // What the step-up dialog does: prove the identity, then release the held requests.
+    await tokenStrategy.stepUp({ password: DEMO_PASSWORD });
+    stepUpController.resolve();
+
+    await expect(request).resolves.toMatchObject({ data: { ok: true } });
+    expect(getAccessToken()).not.toBe(before);
+    expect(stepUpController.isOpen()).toBe(false);
+  });
+
+  it('rejects the held request with the original error when the step-up is cancelled', async () => {
+    const toast = vi.spyOn(notify, 'error');
+    render(<Probe />, { auth: 'superadmin' });
+    await screen.findByText('Signed in as Sara Superadmin');
+    server.use(sensitive());
+
+    const request = http.get('/sensitive');
+    await vi.waitFor(() => {
+      expect(stepUpController.isOpen()).toBe(true);
+    });
+    stepUpController.cancel();
+
+    await expect(request).rejects.toMatchObject({ code: 'auth.step_up_required', status: 403 });
+    expect(toast).not.toHaveBeenCalled();
+    expect(screen.getByText('Signed in as Sara Superadmin')).toBeInTheDocument();
+  });
+
+  it('releases a held request when the session ends during the step-up', async () => {
+    const user = userEvent.setup();
+    render(<Probe />, { auth: 'superadmin' });
+    await screen.findByText('Signed in as Sara Superadmin');
+    server.use(sensitive());
+
+    const request = http.get('/sensitive');
+    await vi.waitFor(() => {
+      expect(stepUpController.isOpen()).toBe(true);
+    });
+    await user.click(screen.getByRole('button', { name: 'Log out' }));
+
+    await expect(request).rejects.toMatchObject({ code: 'auth.step_up_required' });
+    expect(stepUpController.isOpen()).toBe(false);
   });
 });

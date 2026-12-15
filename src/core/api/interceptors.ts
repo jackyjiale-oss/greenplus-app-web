@@ -14,15 +14,37 @@ export interface InterceptorDeps {
   notifyError: (error: AppError) => void;
 }
 
-const GLOBALLY_NOTIFIED = new Set(['FORBIDDEN', 'NETWORK_ERROR', 'TIMEOUT']);
+/** Answers every screen would otherwise have to handle itself: no connection, no answer in time. */
+const NOTIFIED_CODES = new Set(['NETWORK_ERROR', 'TIMEOUT']);
+
+/** The API's 403 that asks for a step-up: it is handled by holding the request, never toasted. */
+const STEP_UP_REQUIRED = 'auth.step_up_required';
+
+/** The request that performs the step-up: its own 403 must never wait for a step-up. */
+const STEP_UP_PATH = 'auth/step-up';
+
+/** Gets a toast (unless the request is `silent`): any 403 but a step-up, offline, a timeout. */
+const isGloballyNotified = (error: AppError) =>
+  NOTIFIED_CODES.has(error.code) || (error.status === 403 && error.code !== STEP_UP_REQUIRED);
+
+/**
+ * 401s that say the session is over for good: signed in elsewhere (one portal session per user) or
+ * revoked. A refresh cannot bring it back, so none is attempted.
+ */
+const DEAD_SESSION_CODES = new Set(['auth.session_replaced', 'auth.session_not_active']);
+const isDeadSession = (error: AppError) =>
+  error.status === 401 && DEAD_SESSION_CODES.has(error.code);
 
 /**
  * A failure that says nothing about the session: no answer from the server (offline, timeout,
- * cancelled) or a server fault (5xx). When the refresh fails this way the session may well still be
- * valid, so it is kept; any other failure (the refresh was refused, or the adapter has a bug) expires it.
+ * cancelled), a server fault (5xx), or "not now" (408, or 429 from the refresh endpoint's rate limit).
+ * When the refresh fails this way the session may well still be valid, so it is kept; any other failure
+ * (the refresh was refused, or the adapter has a bug) expires it.
  */
 const TRANSIENT_CODES = new Set(['NETWORK_ERROR', 'TIMEOUT', 'CANCELLED']);
-const isTransient = (error: AppError) => TRANSIENT_CODES.has(error.code) || error.status >= 500;
+const TRY_AGAIN_STATUSES = new Set([408, 429]);
+const isTransient = (error: AppError) =>
+  TRANSIENT_CODES.has(error.code) || error.status >= 500 || TRY_AGAIN_STATUSES.has(error.status);
 
 /**
  * A URL or path cut at its first `?` or `#`: queries often carry tokens (`?token=...`). It cuts instead of
@@ -33,6 +55,10 @@ function withoutQuery(url: string | undefined): string | undefined {
   const end = url.search(/[?#]/);
   return end === -1 ? url : url.slice(0, end);
 }
+
+/** Whether the request is the step-up itself (`/auth/step-up` or `auth/step-up`, with any query). */
+const isStepUpRequest = (config: InternalAxiosRequestConfig) =>
+  withoutQuery(config.url)?.replace(/^\/+/, '') === STEP_UP_PATH;
 
 /** What every log entry about a request carries. The URL has no query string or fragment. */
 function requestContext(appError: AppError, config: InternalAxiosRequestConfig | undefined) {
@@ -50,12 +76,15 @@ export function installInterceptors(instance: AxiosInstance, deps: InterceptorDe
   // How many refreshes have completed. A request sent before the latest one carries the old session:
   // its 401 is expected and it only needs retrying, not another refresh.
   let refreshEpoch = 0;
+  // How many step-ups have completed. A 403 for a request sent before the latest one only needs retrying.
+  let stepUpEpoch = 0;
 
   instance.interceptors.request.use((config) => {
     config.headers.set('Accept-Language', deps.getLocale());
     if (!config.headers.has('X-Request-Id'))
       config.headers.set('X-Request-Id', deps.createRequestId());
     config._refreshEpoch = refreshEpoch;
+    config._stepUpEpoch = stepUpEpoch;
     const prepared = deps.getHttpAuth()?.prepareRequest(config) ?? config;
     deps.logger.debug(
       `HTTP ${(prepared.method ?? 'get').toUpperCase()} ${withoutQuery(prepared.url) ?? ''}`,
@@ -68,6 +97,8 @@ export function installInterceptors(instance: AxiosInstance, deps: InterceptorDe
 
   // One refresh in flight at a time, shared by every request that got a 401 meanwhile.
   let refreshing: Promise<void> | null = null;
+  // Likewise one step-up at a time, shared by every request that needed one meanwhile.
+  let steppingUp: Promise<void> | null = null;
 
   instance.interceptors.response.use(undefined, async (error: unknown) => {
     const appError = toAppError(error);
@@ -76,13 +107,22 @@ export function installInterceptors(instance: AxiosInstance, deps: InterceptorDe
       : undefined;
     const auth = deps.getHttpAuth();
 
+    // Signed in elsewhere or revoked: over for good. No refresh, no retry, no toast: the session ends and
+    // the guards take the user to the login page, which says why. This holds for every request, the
+    // refresh call and a retry included.
+    if (auth && isDeadSession(appError)) {
+      deps.logger.warn('HTTP session ended by the server', requestContext(appError, config));
+      auth.onSessionExpired(appError);
+      throw appError;
+    }
+
     if (appError.status === 401 && config && auth && !config.skipAuthRefresh) {
       if (config._retried) {
         deps.logger.warn('HTTP request still unauthorised after refreshing the session', {
           error: appError,
           ...requestContext(appError, config),
         });
-        auth.onSessionExpired(); // still unauthorised after a successful refresh
+        auth.onSessionExpired(appError); // still unauthorised after a successful refresh
         throw appError;
       }
       try {
@@ -106,13 +146,14 @@ export function installInterceptors(instance: AxiosInstance, deps: InterceptorDe
           refreshError: refreshAppError,
         });
         if (isTransient(refreshAppError)) {
-          // A network blip or a server fault is not an answer about the session: keep it, and tell the
-          // caller why the request failed.
-          if (!config.silent && GLOBALLY_NOTIFIED.has(refreshAppError.code))
+          // A network blip, a server fault or a rate limit is not an answer about the session: keep it,
+          // and tell the caller why the request failed.
+          if (!config.silent && isGloballyNotified(refreshAppError))
             deps.notifyError(refreshAppError);
           throw refreshAppError;
         }
-        auth.onSessionExpired();
+        // The refresh's own answer says why when it found the session replaced or revoked.
+        auth.onSessionExpired(isDeadSession(refreshAppError) ? refreshAppError : appError);
         throw appError;
       }
       deps.logger.debug(
@@ -122,6 +163,41 @@ export function installInterceptors(instance: AxiosInstance, deps: InterceptorDe
       return instance({ ...config, _retried: true });
     }
 
+    // A sensitive action needs a fresh proof of identity: hold the request until the user gives it, then
+    // retry it once. Never for the step-up request itself or a request already retried after one.
+    if (
+      appError.code === STEP_UP_REQUIRED &&
+      appError.status === 403 &&
+      config &&
+      auth?.stepUp &&
+      !config._steppedUp &&
+      !isStepUpRequest(config)
+    ) {
+      try {
+        if ((config._stepUpEpoch ?? stepUpEpoch) >= stepUpEpoch) {
+          steppingUp ??= auth
+            .stepUp()
+            .then(() => {
+              stepUpEpoch += 1;
+            })
+            .finally(() => {
+              steppingUp = null;
+            });
+        }
+        await steppingUp;
+      } catch {
+        // Cancelled: the caller gets the 403 it would have had, and no toast (the user chose this).
+        deps.logger.debug('HTTP step-up cancelled', requestContext(appError, config));
+        throw appError;
+      }
+      deps.logger.debug(
+        'HTTP request needed a step-up, retrying after it',
+        requestContext(appError, config),
+      );
+      // Through the instance, so the request interceptor runs again and sends the new access token.
+      return instance({ ...config, _steppedUp: true });
+    }
+
     if (appError.code !== 'CANCELLED') {
       const level = appError.status === 0 || appError.status >= 500 ? 'error' : 'warn';
       deps.logger[level]('HTTP request failed', {
@@ -129,7 +205,7 @@ export function installInterceptors(instance: AxiosInstance, deps: InterceptorDe
         ...requestContext(appError, config),
       });
     }
-    if (!config?.silent && GLOBALLY_NOTIFIED.has(appError.code)) deps.notifyError(appError);
+    if (!config?.silent && isGloballyNotified(appError)) deps.notifyError(appError);
     throw appError;
   });
 }

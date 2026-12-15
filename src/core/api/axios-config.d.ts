@@ -11,6 +11,10 @@ declare module 'axios' {
     silent?: boolean;
     /** Internal: marks the single retry after a successful refresh. */
     _retried?: boolean;
+    /** Internal: marks the single retry after a successful step-up; it never asks for another. */
+    _steppedUp?: boolean;
+    /** Internal: how many step-ups had completed when the request was sent. */
+    _stepUpEpoch?: number;
     /** Internal: how many session refreshes had completed when the request was sent. */
     _refreshEpoch?: number;
   }

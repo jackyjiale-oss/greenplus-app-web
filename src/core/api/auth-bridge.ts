@@ -1,5 +1,7 @@
 import type { InternalAxiosRequestConfig } from 'axios';
 
+import type { AppError } from './errors';
+
 /**
  * How the HTTP layer talks to the auth layer without importing it (core/auth imports core/api).
  * The auth layer registers an adapter for the active strategy when its provider mounts.
@@ -13,11 +15,19 @@ export interface HttpAuthAdapter {
    */
   refresh: () => Promise<void>;
   /**
-   * Called when a request is still unauthorised after refreshing, or when the refresh was refused or
-   * failed for a reason other than connectivity (offline, timeout, cancelled) or a 5xx: those keep
-   * the session, and the request fails with that error instead.
+   * Called with the 401 that ended the session: a dead-session answer (`auth.session_replaced`,
+   * `auth.session_not_active`, which is never refreshed), a request still unauthorised after refreshing,
+   * or a refresh that was refused or failed for a reason other than connectivity (offline, timeout,
+   * cancelled), a 5xx, a 408 or a 429: those keep the session, and the request fails with that error.
+   * May be called more than once for one ending (concurrent requests); later calls must do nothing.
    */
-  onSessionExpired: () => void;
+  onSessionExpired: (cause: AppError) => void;
+  /**
+   * Asks the user to prove their identity again after a 403 `auth.step_up_required`. Resolves once the
+   * step-up succeeded (the request is then retried once) and rejects when the user cancels it (the
+   * request fails with the original 403). Without it, the 403 just fails.
+   */
+  stepUp?: () => Promise<void>;
 }
 
 let adapter: HttpAuthAdapter | null = null;
