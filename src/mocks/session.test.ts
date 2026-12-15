@@ -12,6 +12,6 @@ describe('requireStepUp', () => {
 
     session.stepUpUntil = Date.now() + 60_000;
     expect(requireStepUp(session)).toBeNull();
-    expect(mockDb.sessions).toHaveLength(1);
+    expect(mockDb.sessions.filter((other) => other.app === 'portal')).toHaveLength(1);
   });
 });

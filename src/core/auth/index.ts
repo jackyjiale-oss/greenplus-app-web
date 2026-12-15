@@ -13,4 +13,5 @@ export type {
   MfaMethod,
   StepUpInput,
 } from './types';
+export { forgetTrustedDevice } from './token-store';
 export { useAuth } from './use-auth';

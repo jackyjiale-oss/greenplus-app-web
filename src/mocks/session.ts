@@ -22,8 +22,81 @@ export function newRefreshToken(): string {
 
 export const expiresIn = (ms: number): string => new Date(Date.now() + ms).toISOString();
 
+const SEEDED_SESSIONS = [
+  {
+    deviceName: 'Safari on iPhone',
+    ipAddress: '203.0.113.24',
+    userAgent:
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1',
+    ageDays: 3,
+  },
+  {
+    deviceName: 'Firefox on macOS',
+    ipAddress: '198.51.100.7',
+    userAgent:
+      'Mozilla/5.0 (Macintosh; Intel Mac OS X 14.5; rv:128.0) Gecko/20100101 Firefox/128.0',
+    ageDays: 6,
+  },
+] as const;
+
+/** A short device name from a user agent, as the API derives one. */
+export function deviceNameOf(userAgent: string | null): string {
+  if (!userAgent) return 'Unknown device';
+  const browser = userAgent.includes('Edg/')
+    ? 'Edge'
+    : userAgent.includes('Firefox/')
+      ? 'Firefox'
+      : userAgent.includes('Chrome/')
+        ? 'Chrome'
+        : userAgent.includes('Safari/')
+          ? 'Safari'
+          : 'Browser';
+  const os = userAgent.includes('Windows')
+    ? 'Windows'
+    : userAgent.includes('Mac OS X')
+      ? 'macOS'
+      : userAgent.includes('Android')
+        ? 'Android'
+        : userAgent.includes('Linux')
+          ? 'Linux'
+          : null;
+  return os ? `${browser} on ${os}` : browser;
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Gives a demo user two other active sessions (not bound to the portal, so a portal sign-in never replaces
+ * them), once, so the Sessions list has rows to revoke. They come after the user's own session in the list.
+ */
+function seedOtherSessions(userId: string): void {
+  const marker = `session-seed-${userId}-`;
+  if (mockDb.sessions.some((s) => s.id.startsWith(marker))) return;
+  SEEDED_SESSIONS.forEach((seed, index) => {
+    const created = Date.now() - seed.ageDays * DAY_MS;
+    mockDb.sessions.push({
+      id: `${marker}${String(index + 1)}`,
+      userId,
+      accessToken: `seed-access.${userId}.${String(index + 1)}`,
+      refreshToken: `seed-refresh.${userId}.${String(index + 1)}`,
+      status: 'active',
+      stepUpUntil: 0,
+      app: null,
+      deviceName: seed.deviceName,
+      ipAddress: seed.ipAddress,
+      userAgent: seed.userAgent,
+      createdAt: new Date(created).toISOString(),
+      lastSeenAt: new Date(Date.now() - (index + 1) * 5 * 60 * 60 * 1000).toISOString(),
+      expiresAt: new Date(created + 14 * DAY_MS).toISOString(),
+    });
+  });
+}
+
 /** Starts a session. For the portal, the user's other active portal sessions become `replaced`. */
-export function startMockSession(userId: string, { app }: { app: 'portal' | null }): MockSession {
+export function startMockSession(
+  userId: string,
+  { app, userAgent = null }: { app: 'portal' | null; userAgent?: string | null },
+): MockSession {
   if (app === 'portal') {
     for (const other of mockDb.sessions) {
       if (other.userId === userId && other.app === 'portal' && other.status === 'active') {
@@ -39,8 +112,15 @@ export function startMockSession(userId: string, { app }: { app: 'portal' | null
     status: 'active',
     stepUpUntil: 0,
     app,
+    deviceName: deviceNameOf(userAgent),
+    ipAddress: '192.0.2.10',
+    userAgent,
+    createdAt: new Date().toISOString(),
+    lastSeenAt: new Date().toISOString(),
+    expiresAt: expiresIn(REFRESH_TOKEN_MS),
   };
   mockDb.sessions.push(session);
+  seedOtherSessions(userId);
   return session;
 }
 

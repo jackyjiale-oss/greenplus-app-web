@@ -1,3 +1,4 @@
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
 import { render, screen } from '@/test/render';
@@ -16,5 +17,23 @@ describe('account page', () => {
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(screen.getByRole('tab', { name: 'Profile' })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Password' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Sessions' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Devices' })).toBeInTheDocument();
+  });
+
+  it('drops the cursor when switching between the Sessions and Devices lists', async () => {
+    const user = userEvent.setup();
+    const { router } = render(<AccountPage signOutTo="/console/login" />, {
+      auth: 'superadmin',
+      route: '/console/account?tab=sessions&pageSize=10&cursor=Mg',
+      path: '/console/account',
+    });
+
+    await user.click(await screen.findByRole('tab', { name: 'Devices' }));
+    expect(await screen.findByText('Chrome on Windows')).toBeInTheDocument();
+    expect(router.state.location.search).toBe('?tab=devices&pageSize=10');
+    await user.click(screen.getByRole('tab', { name: 'Sessions' }));
+    expect(await screen.findByText('This session')).toBeInTheDocument();
+    expect(router.state.location.search).toBe('?tab=sessions&pageSize=10');
   });
 });

@@ -44,4 +44,18 @@ describe('EntityTabs', () => {
     expect(before).toBe('POP');
     expect(router.state.historyAction).toBe('REPLACE');
   });
+
+  it('drops ?cursor= on a tab switch only when resetCursor is set', async () => {
+    const user = userEvent.setup();
+    const kept = render(<EntityTabs tabs={tabs} />, { route: '/x?cursor=abc' });
+    await user.click(screen.getByRole('tab', { name: 'Members' }));
+    expect(kept.router.state.location.search).toBe('?cursor=abc&tab=members');
+    kept.unmount();
+
+    const reset = render(<EntityTabs tabs={tabs} resetCursor />, {
+      route: '/x?cursor=abc&pageSize=10',
+    });
+    await user.click(screen.getByRole('tab', { name: 'Members' }));
+    expect(reset.router.state.location.search).toBe('?pageSize=10&tab=members');
+  });
 });

@@ -2,7 +2,9 @@
   "tabs": {
     "profile": "Profile",
     "password": "Password",
-    "security": "Security"
+    "security": "Security",
+    "sessions": "Sessions",
+    "devices": "Devices"
   },
   "profile": {
     "displayName": "Display name",
@@ -71,6 +73,55 @@
       "description": "Each code works once if you lose your authenticator app. They won't be shown again.",
       "label": "Recovery codes",
       "done": "I've saved these codes"
+    }
+  },
+  "list": {
+    "backToFirstPage": "Back to the first page",
+    "unknown": "Unknown"
+  },
+  "sessions": {
+    "title": "Active sessions",
+    "description": "Where your account is signed in. Revoke any session you do not recognise.",
+    "label": "Active sessions",
+    "columns": {
+      "device": "Device",
+      "ip": "IP address",
+      "lastSeen": "Last seen",
+      "expires": "Expires"
+    },
+    "current": "This session",
+    "revoke": {
+      "button": "Revoke",
+      "label": "Revoke the session on {{name}}",
+      "title": "Revoke this session?",
+      "description": "The device will be signed out the next time it contacts the server.",
+      "confirm": "Revoke",
+      "done": "Session revoked."
+    },
+    "signOutAll": {
+      "button": "Sign out everywhere",
+      "title": "Sign out everywhere?",
+      "description": "Every session, including this one, ends. You will need to sign in again on each device.",
+      "confirm": "Sign out everywhere"
+    }
+  },
+  "devices": {
+    "title": "Trusted devices",
+    "description": "Browsers that skip the verification code when you sign in. Forget a device to be asked for a code there again.",
+    "label": "Trusted devices",
+    "columns": {
+      "device": "Device",
+      "lastUsed": "Last used",
+      "expires": "Expires"
+    },
+    "neverUsed": "Never used",
+    "forget": {
+      "button": "Forget",
+      "label": "Forget {{name}}",
+      "title": "Forget this device?",
+      "description": "A forgotten device is asked for a verification code at its next sign-in. This browser cannot tell which entry is its own, so it forgets its own trusted status too: your next sign-in here will ask for a code.",
+      "confirm": "Forget device",
+      "done": "Device forgotten."
     }
   }
 }

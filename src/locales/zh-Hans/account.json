@@ -2,7 +2,9 @@
   "tabs": {
     "profile": "个人资料",
     "password": "密码",
-    "security": "安全"
+    "security": "安全",
+    "sessions": "会话",
+    "devices": "设备"
   },
   "profile": {
     "displayName": "显示名称",
@@ -71,6 +73,55 @@
       "description": "如果丢失验证器应用，每个恢复码可使用一次。它们不会再次显示。",
       "label": "恢复码",
       "done": "我已保存这些恢复码"
+    }
+  },
+  "list": {
+    "backToFirstPage": "返回第一页",
+    "unknown": "未知"
+  },
+  "sessions": {
+    "title": "活跃会话",
+    "description": "您的账户当前登录的位置。请撤销任何您不认识的会话。",
+    "label": "活跃会话",
+    "columns": {
+      "device": "设备",
+      "ip": "IP 地址",
+      "lastSeen": "最近活动",
+      "expires": "到期时间"
+    },
+    "current": "当前会话",
+    "revoke": {
+      "button": "撤销",
+      "label": "撤销 {{name}} 上的会话",
+      "title": "撤销此会话？",
+      "description": "该设备下次连接服务器时将被退出登录。",
+      "confirm": "撤销",
+      "done": "会话已撤销。"
+    },
+    "signOutAll": {
+      "button": "退出所有设备",
+      "title": "退出所有设备？",
+      "description": "所有会话（包括当前会话）都将结束。您需要在每台设备上重新登录。",
+      "confirm": "退出所有设备"
+    }
+  },
+  "devices": {
+    "title": "受信任的设备",
+    "description": "登录时无需输入验证码的浏览器。忘记设备后，该设备将再次要求验证码。",
+    "label": "受信任的设备",
+    "columns": {
+      "device": "设备",
+      "lastUsed": "最近使用",
+      "expires": "到期时间"
+    },
+    "neverUsed": "从未使用",
+    "forget": {
+      "button": "忘记",
+      "label": "忘记 {{name}}",
+      "title": "忘记此设备？",
+      "description": "被忘记的设备在下次登录时会要求输入验证码。此浏览器无法判断哪一项是自己，因此也会忘记自身的受信任状态：您下次在此登录时将被要求输入验证码。",
+      "confirm": "忘记设备",
+      "done": "设备已忘记。"
     }
   }
 }

@@ -2,7 +2,9 @@
   "tabs": {
     "profile": "Profil",
     "password": "Kata laluan",
-    "security": "Keselamatan"
+    "security": "Keselamatan",
+    "sessions": "Sesi",
+    "devices": "Peranti"
   },
   "profile": {
     "displayName": "Nama paparan",
@@ -71,6 +73,55 @@
       "description": "Setiap kod boleh digunakan sekali jika anda kehilangan aplikasi pengesah. Kod ini tidak akan dipaparkan lagi.",
       "label": "Kod pemulihan",
       "done": "Saya telah menyimpan kod ini"
+    }
+  },
+  "list": {
+    "backToFirstPage": "Kembali ke halaman pertama",
+    "unknown": "Tidak diketahui"
+  },
+  "sessions": {
+    "title": "Sesi aktif",
+    "description": "Tempat akaun anda dilog masuk. Batalkan mana-mana sesi yang anda tidak kenali.",
+    "label": "Sesi aktif",
+    "columns": {
+      "device": "Peranti",
+      "ip": "Alamat IP",
+      "lastSeen": "Dilihat kali terakhir",
+      "expires": "Tamat tempoh"
+    },
+    "current": "Sesi ini",
+    "revoke": {
+      "button": "Batalkan",
+      "label": "Batalkan sesi pada {{name}}",
+      "title": "Batalkan sesi ini?",
+      "description": "Peranti itu akan dilog keluar apabila ia menghubungi pelayan seterusnya.",
+      "confirm": "Batalkan",
+      "done": "Sesi dibatalkan."
+    },
+    "signOutAll": {
+      "button": "Log keluar di mana-mana",
+      "title": "Log keluar di mana-mana?",
+      "description": "Semua sesi, termasuk yang ini, akan tamat. Anda perlu log masuk semula pada setiap peranti.",
+      "confirm": "Log keluar di mana-mana"
+    }
+  },
+  "devices": {
+    "title": "Peranti dipercayai",
+    "description": "Pelayar yang melangkau kod pengesahan semasa anda log masuk. Lupakan peranti supaya kod diminta semula di situ.",
+    "label": "Peranti dipercayai",
+    "columns": {
+      "device": "Peranti",
+      "lastUsed": "Digunakan kali terakhir",
+      "expires": "Tamat tempoh"
+    },
+    "neverUsed": "Tidak pernah digunakan",
+    "forget": {
+      "button": "Lupakan",
+      "label": "Lupakan {{name}}",
+      "title": "Lupakan peranti ini?",
+      "description": "Peranti yang dilupakan akan diminta kod pengesahan pada log masuk seterusnya. Pelayar ini tidak dapat mengenal pasti entri miliknya, jadi ia turut melupakan status dipercayainya: log masuk seterusnya di sini akan meminta kod.",
+      "confirm": "Lupakan peranti",
+      "done": "Peranti dilupakan."
     }
   }
 }

@@ -85,3 +85,8 @@ export function saveTrustedDeviceToken(token: string, expiresAt: string | null |
     Number.isFinite(expiry) ? { ttlMs: Math.max(expiry - Date.now(), 0) } : undefined,
   );
 }
+
+/** Forgets the trusted-device token, so the next sign-in in this browser asks for MFA again. */
+export function forgetTrustedDevice(): void {
+  localStore.remove(STORAGE_KEYS.trustedDevice);
+}

@@ -18,6 +18,25 @@ export interface MockSession {
   stepUpUntil: number;
   /** The client app the session is bound to: one active session per user and app. */
   app: 'portal' | null;
+  /** What the sessions list shows (GET /auth/sessions). */
+  deviceName: string;
+  ipAddress: string | null;
+  userAgent: string | null;
+  createdAt: string;
+  lastSeenAt: string;
+  expiresAt: string;
+}
+
+/** A device that skips MFA at sign-in; `token` is what the browser keeps (never listed). */
+export interface MockTrustedDevice {
+  id: string;
+  userId: string;
+  token: string;
+  deviceName: string;
+  userAgent: string | null;
+  createdAt: string;
+  expiresAt: string;
+  lastUsedAt: string | null;
 }
 
 /** The editable profile fields of a user; `version` feeds the ETag (`"me-<version>"`). */
@@ -34,8 +53,8 @@ interface MockDb {
   usedRefreshTokens: Record<string, string>;
   companies: MockCompany[];
   memberships: MockMembership[];
-  /** Trusted-device tokens issued by `mfa/verify` with `rememberDevice`. */
-  trustedDevices: string[];
+  /** Trusted devices: one seeded for superadmin, the rest issued by `mfa/verify` with `rememberDevice`. */
+  trustedDevices: MockTrustedDevice[];
   /** Profile edits by user id; absent until a user's first PUT. */
   profiles: Record<string, MockProfile>;
   /** MFA methods by user id (superadmin starts with one confirmed authenticator app). */
@@ -56,6 +75,20 @@ const initialMfaMethods = (): Record<string, MfaMethodResponse[]> => ({
   ],
 });
 
+const initialTrustedDevices = (): MockTrustedDevice[] => [
+  {
+    id: 'device-seed-1',
+    userId: MOCK_USER_IDS.superadmin,
+    token: `trusted.${MOCK_USER_IDS.superadmin}`,
+    deviceName: 'Chrome on Windows',
+    userAgent:
+      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+    createdAt: '2026-11-20T09:00:00.000Z',
+    expiresAt: '2027-12-20T09:00:00.000Z',
+    lastUsedAt: '2026-12-10T08:30:00.000Z',
+  },
+];
+
 /**
  * In-memory state of the mock backend. It lives as long as the page (a full reload resets it, and the
  * stored refresh token is then rejected) and is reset after every test (src/test/setup.ts calls resetMockDb).
@@ -65,7 +98,7 @@ export const mockDb: MockDb = {
   usedRefreshTokens: {},
   companies: [...MOCK_COMPANIES],
   memberships: [...MOCK_MEMBERSHIPS],
-  trustedDevices: [],
+  trustedDevices: initialTrustedDevices(),
   profiles: {},
   mfaMethods: initialMfaMethods(),
 };
@@ -75,7 +108,7 @@ export function resetMockDb(): void {
   mockDb.usedRefreshTokens = {};
   mockDb.companies = [...MOCK_COMPANIES];
   mockDb.memberships = [...MOCK_MEMBERSHIPS];
-  mockDb.trustedDevices = [];
+  mockDb.trustedDevices = initialTrustedDevices();
   mockDb.profiles = {};
   mockDb.mfaMethods = initialMfaMethods();
 }

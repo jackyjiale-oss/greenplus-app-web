@@ -3,6 +3,8 @@ import { z } from 'zod';
 
 import type {
   LoginResult,
+  SessionResponse,
+  TrustedDeviceResponse,
   MeResponse,
   MfaMethodsResponse,
   MfaVerifyResponse,
@@ -12,7 +14,8 @@ import type {
 } from '@/api/generated/model';
 
 import { apiUrl } from '../api-url';
-import { mockDb, type MockProfile, type MockSession } from '../db';
+import { cursorPage } from '../cursor';
+import { mockDb, type MockProfile, type MockSession, type MockTrustedDevice } from '../db';
 import {
   DEMO_MFA_CODE,
   DEMO_PASSWORD,
@@ -23,6 +26,7 @@ import {
 import { problem } from '../problem';
 import {
   ACCESS_TOKEN_MS,
+  deviceNameOf,
   expiresIn,
   inactiveSessionProblem,
   newAccessToken,
@@ -89,6 +93,30 @@ const findUser = (id: string): MockUser | undefined => MOCK_USERS.find((user) =>
 const appOf = (request: Request): 'portal' | null =>
   request.headers.get('x-client-app') === 'portal' ? 'portal' : null;
 
+const userAgentOf = (request: Request): string | null => request.headers.get('user-agent');
+
+const TRUSTED_DEVICE_MS = 30 * 24 * 60 * 60 * 1000;
+
+const toSessionResponse = (session: MockSession, current: MockSession): SessionResponse => ({
+  id: session.id,
+  deviceName: session.deviceName,
+  ipAddress: session.ipAddress,
+  userAgent: session.userAgent,
+  createdAt: session.createdAt,
+  lastSeenAt: session.lastSeenAt,
+  expiresAt: session.expiresAt,
+  isCurrent: session.id === current.id,
+});
+
+const toTrustedDeviceResponse = (device: MockTrustedDevice): TrustedDeviceResponse => ({
+  id: device.id,
+  deviceName: device.deviceName,
+  userAgent: device.userAgent,
+  createdAt: device.createdAt,
+  expiresAt: device.expiresAt,
+  lastUsedAt: device.lastUsedAt,
+});
+
 const tokenFields = (session: MockSession) => ({
   accessToken: session.accessToken,
   accessTokenExpiresAt: expiresIn(ACCESS_TOKEN_MS),
@@ -137,10 +165,10 @@ export const authHandlers = [
     );
     if (!user) return problem(401, 'auth.invalid_credentials', 'Email or password is wrong.');
 
-    const trusted =
-      body.data.trustedDeviceToken === `trusted.${user.id}` &&
-      mockDb.trustedDevices.includes(body.data.trustedDeviceToken);
-    if (user.mfaEnabled && !trusted) {
+    const trustedDevice = mockDb.trustedDevices.find(
+      (device) => device.userId === user.id && device.token === body.data.trustedDeviceToken,
+    );
+    if (user.mfaEnabled && !trustedDevice) {
       const challenge: LoginResult = {
         mfaRequired: true,
         accessToken: null,
@@ -155,7 +183,11 @@ export const authHandlers = [
       return HttpResponse.json(challenge);
     }
 
-    const session = startMockSession(user.id, { app: appOf(request) });
+    if (trustedDevice) trustedDevice.lastUsedAt = new Date().toISOString();
+    const session = startMockSession(user.id, {
+      app: appOf(request),
+      userAgent: userAgentOf(request),
+    });
     const result: LoginResult = {
       mfaRequired: false,
       ...tokenFields(session),
@@ -178,18 +210,29 @@ export const authHandlers = [
       return problem(401, 'auth.invalid_mfa_code', 'The code is wrong.');
     }
 
-    const session = startMockSession(user.id, { app: appOf(request) });
+    const userAgent = userAgentOf(request);
+    const session = startMockSession(user.id, { app: appOf(request), userAgent });
     let trustedDeviceToken: string | null = null;
     if (body.data.rememberDevice) {
-      trustedDeviceToken = `trusted.${user.id}`;
-      if (!mockDb.trustedDevices.includes(trustedDeviceToken)) {
-        mockDb.trustedDevices.push(trustedDeviceToken);
+      const token = `trusted.${user.id}`;
+      trustedDeviceToken = token;
+      if (!mockDb.trustedDevices.some((device) => device.token === token)) {
+        mockDb.trustedDevices.push({
+          id: `device-${session.id}`,
+          userId: user.id,
+          token,
+          deviceName: deviceNameOf(userAgent),
+          userAgent,
+          createdAt: new Date().toISOString(),
+          expiresAt: expiresIn(TRUSTED_DEVICE_MS),
+          lastUsedAt: null,
+        });
       }
     }
     const result: MfaVerifyResponse = {
       ...tokenFields(session),
       trustedDeviceToken,
-      trustedDeviceExpiresAt: trustedDeviceToken ? expiresIn(30 * 24 * 60 * 60 * 1000) : null,
+      trustedDeviceExpiresAt: trustedDeviceToken ? expiresIn(TRUSTED_DEVICE_MS) : null,
     };
     return HttpResponse.json(result);
   }),
@@ -263,6 +306,52 @@ export const authHandlers = [
     const session = requireSession(request);
     if (session instanceof Response) return session;
     session.status = 'revoked';
+    return new HttpResponse(null, { status: 204 });
+  }),
+
+  http.get(apiUrl('/auth/sessions'), async ({ request }) => {
+    await delay();
+    const session = requireSession(request);
+    if (session instanceof Response) return session;
+    const own = mockDb.sessions
+      .filter((other) => other.userId === session.userId && other.status === 'active')
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+      .map((other) => toSessionResponse(other, session));
+    return HttpResponse.json(cursorPage(own, new URL(request.url)));
+  }),
+
+  http.delete(apiUrl('/auth/sessions/:id'), async ({ request, params }) => {
+    await delay();
+    const session = requireSession(request);
+    if (session instanceof Response) return session;
+    const target = mockDb.sessions.find(
+      (other) =>
+        other.id === params.id && other.userId === session.userId && other.status === 'active',
+    );
+    if (!target) return problem(404, 'http.404', 'Not found.');
+    target.status = 'revoked';
+    return new HttpResponse(null, { status: 204 });
+  }),
+
+  http.get(apiUrl('/auth/trusted-devices'), async ({ request }) => {
+    await delay();
+    const session = requireSession(request);
+    if (session instanceof Response) return session;
+    const own = mockDb.trustedDevices
+      .filter((device) => device.userId === session.userId)
+      .map(toTrustedDeviceResponse);
+    return HttpResponse.json(cursorPage(own, new URL(request.url)));
+  }),
+
+  http.delete(apiUrl('/auth/trusted-devices/:id'), async ({ request, params }) => {
+    await delay();
+    const session = requireSession(request);
+    if (session instanceof Response) return session;
+    const index = mockDb.trustedDevices.findIndex(
+      (device) => device.id === params.id && device.userId === session.userId,
+    );
+    if (index < 0) return problem(404, 'http.404', 'Not found.');
+    mockDb.trustedDevices.splice(index, 1);
     return new HttpResponse(null, { status: 204 });
   }),
 

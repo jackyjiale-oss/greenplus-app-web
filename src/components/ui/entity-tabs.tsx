@@ -15,13 +15,18 @@ export interface EntityTabsProps {
   tabs: EntityTab[];
   /** The tab shown when `?tab=` is missing or unknown (default: the first). */
   defaultTab?: string;
+  /**
+   * Drops `?cursor=` when the tab changes. Set it when several tabs hold cursor-paged lists (`useCursorPagination`):
+   * they share one URL, and a cursor minted by one list means nothing to another.
+   */
+  resetCursor?: boolean;
 }
 
 // Tab ids vary per page, so the shape only says "a string"; the value is validated against the tabs below.
-const shape = { tab: z.string().optional() };
+const shape = { tab: z.string().optional(), cursor: z.string().optional() };
 
 /** Tabs whose selection lives in `?tab=`. Only the active tab's content is mounted. */
-export function EntityTabs({ tabs, defaultTab }: EntityTabsProps) {
+export function EntityTabs({ tabs, defaultTab, resetCursor = false }: EntityTabsProps) {
   const [{ tab }, setUrl] = useUrlState(shape);
   const has = (id: string | undefined) => tabs.some((entry) => entry.id === id);
   const fallback = has(defaultTab) ? defaultTab : tabs[0]?.id;
@@ -31,7 +36,7 @@ export function EntityTabs({ tabs, defaultTab }: EntityTabsProps) {
     <Tabs
       value={active}
       onValueChange={(next) => {
-        setUrl({ tab: next }, { replace: true });
+        setUrl(resetCursor ? { tab: next, cursor: null } : { tab: next }, { replace: true });
       }}
     >
       <TabsList variant="line" className="max-w-full overflow-x-auto">

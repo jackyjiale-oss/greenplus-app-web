@@ -13,7 +13,7 @@ export interface AccountPageProps {
 }
 
 function AccountTabs() {
-  return <EntityTabs tabs={useAccountTabs()} />;
+  return <EntityTabs tabs={useAccountTabs()} resetCursor />;
 }
 
 /** `/console/account` and `/c/:companyId/account`: the signed-in user's own profile and security. */
