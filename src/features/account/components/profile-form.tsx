@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useQuery } from '@tanstack/react-query';
-import { useMemo } from 'react';
+import { type QueryObserverResult, useQuery } from '@tanstack/react-query';
+import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
@@ -28,7 +28,8 @@ import { Spinner } from '@/components/ui/spinner';
 import { isLocale, SUPPORTED_LOCALES } from '@/config/constants';
 import { applyServerErrors, getErrorMessage, toAppError } from '@/core/api';
 import { useAuth } from '@/core/auth';
-import { changeLocale } from '@/core/i18n';
+import { changeLocale, i18n } from '@/core/i18n';
+import { logger } from '@/core/logger';
 import { notify } from '@/core/notify';
 import { useUnsavedChangesWarning } from '@/hooks/use-unsaved-changes-warning';
 
@@ -53,14 +54,24 @@ function valuesOf(profile: ProfileWithEtag['data']): ProfileFormValues {
 /** The profile tab: loads the profile (with its ETag) and renders the editable form. */
 export function ProfileForm() {
   const query = useQuery(profileQueryOptions());
-  return <QueryState query={query}>{(profile) => <ProfileFields profile={profile} />}</QueryState>;
+  return (
+    <QueryState query={query}>
+      {(profile) => <ProfileFields profile={profile} refetch={query.refetch} />}
+    </QueryState>
+  );
 }
 
-function ProfileFields({ profile }: { profile: ProfileWithEtag }) {
+function ProfileFields({
+  profile,
+  refetch,
+}: {
+  profile: ProfileWithEtag;
+  refetch: () => Promise<QueryObserverResult<ProfileWithEtag>>;
+}) {
   const { t } = useTranslation('account');
   const { t: tCommon } = useTranslation();
   const { refreshUser } = useAuth();
-  const query = useQuery(profileQueryOptions());
+  const [etag, setEtag] = useState(profile.etag); // moves only on reload or save, never on a background refetch
   const update = useUpdateProfile();
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileFormSchema),
@@ -73,23 +84,21 @@ function ProfileFields({ profile }: { profile: ProfileWithEtag }) {
   useUnsavedChangesWarning(form.formState.isDirty);
 
   const reload = async () => {
-    const fresh = await query.refetch();
-    if (fresh.data) {
-      form.reset(valuesOf(fresh.data.data));
-      form.clearErrors('root');
+    const fresh = await refetch();
+    if (fresh.isError || !fresh.data) {
+      form.setError('root.server', { type: 'server', message: getErrorMessage(fresh.error) });
+      return;
     }
+    form.reset(valuesOf(fresh.data.data));
+    setEtag(fresh.data.etag);
+    form.clearErrors('root');
   };
 
   const submit = form.handleSubmit(async (values) => {
     form.clearErrors('root');
+    let saved: ProfileWithEtag;
     try {
-      const saved = await update.mutateAsync({ values, etag: profile.etag });
-      form.reset(valuesOf(saved.data));
-      await refreshUser();
-      if (saved.data.locale !== profile.data.locale && isLocale(saved.data.locale)) {
-        await changeLocale(saved.data.locale);
-      }
-      notify.success(t('profile.saved'));
+      saved = await update.mutateAsync({ values, etag });
     } catch (error) {
       const appError = toAppError(error);
       if (appError.status === 412) {
@@ -97,7 +106,20 @@ function ProfileFields({ profile }: { profile: ProfileWithEtag }) {
       } else if (!applyServerErrors(form, appError) || form.formState.errors.root?.server) {
         form.setError('root.server', { type: 'server', message: getErrorMessage(appError) });
       }
+      return;
     }
+    form.reset(valuesOf(saved.data));
+    setEtag(saved.etag);
+    // The save succeeded: a failed follow-up is logged, never shown as a failed save.
+    try {
+      await refreshUser();
+      if (isLocale(saved.data.locale) && saved.data.locale !== i18n.language) {
+        await changeLocale(saved.data.locale);
+      }
+    } catch (error) {
+      logger.warn('Profile saved, but refreshing the session or language failed', { error });
+    }
+    notify.success(t('profile.saved'));
   });
 
   return (

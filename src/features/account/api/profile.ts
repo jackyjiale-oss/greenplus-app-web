@@ -61,6 +61,7 @@ export function useUpdateProfile() {
 export function useChangePassword() {
   return useMutation({
     meta: { silent: true },
+    gcTime: 0, // the variables hold plaintext passwords: do not keep them in the MutationCache
     mutationFn: (values: { currentPassword: string; newPassword: string }) =>
       changePassword(values),
   });
