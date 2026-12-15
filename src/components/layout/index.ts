@@ -7,4 +7,4 @@ export type { NavItem } from './nav-types';
 export { PageHeader, type Crumb } from './page-header';
 export { RouteProgress } from './route-progress';
 export { Sidebar } from './sidebar';
-export { UserMenu } from './user-menu';
+export { UserMenu, type UserMenuProps } from './user-menu';

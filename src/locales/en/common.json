@@ -6,7 +6,8 @@
     "reload": "Reload page",
     "cancel": "Cancel",
     "confirm": "Confirm",
-    "backToDashboard": "Back to dashboard"
+    "backToHome": "Back to home",
+    "goToSignIn": "Go to sign in"
   },
   "status": {
     "loading": "Loading",
@@ -45,7 +46,7 @@
     },
     "notFound": {
       "title": "We couldn't find that page",
-      "description": "Check the address, or go back to the dashboard."
+      "description": "Check the address, or go back to the home page."
     }
   },
   "notifications": {
@@ -80,7 +81,8 @@
     "open": "Open navigation",
     "collapse": "Collapse sidebar",
     "expand": "Expand sidebar",
-    "dashboard": "Dashboard",
+    "home": "Home",
+    "overview": "Overview",
     "users": "Users"
   },
   "a11y": {
@@ -110,7 +112,8 @@
     "cancel": "Cancel"
   },
   "userMenu": {
-    "open": "Open user menu for {{name}}"
+    "open": "Open user menu for {{name}}",
+    "account": "Account"
   },
   "about": {
     "version": "Version {{version}} ({{sha}})"
@@ -121,13 +124,16 @@
     "forgotPassword": "Forgot password",
     "resetPassword": "Set your password",
     "confirmEmail": "Confirm email",
-    "dashboard": "Dashboard",
-    "forbidden": "Access denied",
+    "consoleHome": "Console",
+    "selectCompany": "Choose a company",
+    "overview": "Overview",
+    "account": "Account",
     "notFound": "Page not found"
   },
-  "dashboard": {
-    "welcome": "Welcome back, {{name}}.",
-    "emptyTitle": "Your dashboard is empty",
-    "emptyDescription": "Add widgets for the numbers your team cares about."
+  "consoleHome": {
+    "noAreas": "No areas are available to your account yet."
+  },
+  "companyOverview": {
+    "comingSoon": "Company tools arrive here."
   }
 }

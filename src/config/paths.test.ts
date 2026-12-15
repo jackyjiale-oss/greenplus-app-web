@@ -37,8 +37,6 @@ describe('paths', () => {
       [paths.console.login, paths.console.login()],
       [paths.console.home, paths.console.home()],
       [paths.console.account, paths.console.account()],
-      [paths.dashboard, paths.dashboard()],
-      [paths.forbidden, paths.forbidden()],
     ] as const;
     for (const [builder, built] of cases) {
       expect(

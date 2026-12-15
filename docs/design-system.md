@@ -160,7 +160,7 @@ Beyond `variant`, some primitives expose independent axes. Every axis defaults t
 
 `src/components/ui/icons.ts` is the **only file that imports `lucide-react`**. It re-exports every icon the app uses under a semantic name, so swapping the icon set means editing the right-hand sides of that one file. A custom inline-SVG or image-backed icon goes there too, as a plain component with the same `React.SVGProps<SVGSVGElement>` signature.
 
-**Name by role, not by shape.** An icon that stands for an action or a state gets a domain name (`Delete`, `Edit`, `Export`, `Add`, `Retry`, `Empty`, `Forbidden`, `Offline`, `Warning`, `Success`, `Error`, `Info`, `Dashboard`, `Logo`, `ThemeLight`, `ThemeDark`, `ThemeSystem`), so changing what "delete" looks like is a one-line edit. A purely geometric or directional icon keeps its geometric name (`ChevronDown`, `ArrowUp`, `More`, `Dot`).
+**Name by role, not by shape.** An icon that stands for an action or a state gets a domain name (`Delete`, `Edit`, `Export`, `Add`, `Retry`, `Empty`, `Forbidden`, `Offline`, `Warning`, `Success`, `Error`, `Info`, `Dashboard`, `Home`, `Company`, `Account`, `Logo`, `ThemeLight`, `ThemeDark`, `ThemeSystem`), so changing what "delete" looks like is a one-line edit. A purely geometric or directional icon keeps its geometric name (`ChevronDown`, `ArrowUp`, `More`, `Dot`).
 
 Incorrect:
 

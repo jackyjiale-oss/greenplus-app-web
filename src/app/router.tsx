@@ -10,10 +10,22 @@ import { RouteError } from './routes/route-error';
 
 const titled = (title: NonNullable<RouteHandle['title']>): RouteHandle => ({ title });
 
+/** The page group of a shell: page errors are caught inside the shell (see PageBoundary). */
+const pageGroup = (children: RouteObject[]): RouteObject => ({
+  // A page's render and suspense errors are caught by PageBoundary (Try again, inside the shell).
+  // `errorElement` handles what only the router sees: a page chunk that fails to load, a thrown
+  // Response, a loader error.
+  element: <PageBoundary />,
+  errorElement: <RouteError />,
+  children,
+});
+
 /**
  * The route tree (spec §7.1). Every page is lazy-loaded; the root shows <PageLoader /> while the first
- * chunk loads, and <RouteProgress /> during later navigations. The page and feature generators
- * (docs/generators.md) insert routes at `plop:routes`.
+ * chunk loads, and <RouteProgress /> during later navigations. The two portals never share a shell:
+ * the staff console under /console, the company admin portal at the root, /select-company and
+ * /c/:companyId. The page and feature generators (docs/generators.md) insert routes at
+ * `plop:routes`, in the console.
  */
 export const routes: RouteObject[] = [
   {
@@ -22,7 +34,7 @@ export const routes: RouteObject[] = [
     errorElement: <RouteError />,
     hydrateFallbackElement: <PageLoader variant="page" />,
     children: [
-      { index: true, element: <Navigate to={paths.dashboard()} replace /> },
+      { index: true, element: <Navigate to={paths.company.selectCompany()} replace /> },
       {
         lazy: () => import('./routes/company/guest-layout'),
         children: [
@@ -61,36 +73,65 @@ export const routes: RouteObject[] = [
             lazy: () => import('./routes/public/confirm-email'),
             handle: titled((i18n) => i18n.t('common:pages.confirmEmail')),
           },
+          {
+            // Outside both portals: the portals' own catch-alls are more specific and win.
+            path: '*',
+            lazy: () => import('./routes/public/not-found'),
+            handle: titled((i18n) => i18n.t('common:pages.notFound')),
+          },
         ],
       },
       {
-        lazy: () => import('./routes/app-layout'),
+        path: paths.company.selectCompany.pattern,
+        lazy: () => import('./routes/company/select-company'),
+        handle: titled((i18n) => i18n.t('common:pages.selectCompany')),
+      },
+      {
+        // The staff console's shell. Pathless, so its pages carry their full /console/… paths.
+        lazy: () => import('./routes/console/layout'),
         children: [
-          {
-            // A page's render and suspense errors are caught by PageBoundary (Try again, inside the
-            // shell). `errorElement` handles what only the router sees: a page chunk that fails to
-            // load, a thrown Response, a loader error.
-            element: <PageBoundary />,
-            errorElement: <RouteError />,
-            children: [
-              {
-                path: paths.dashboard.pattern,
-                lazy: () => import('./routes/dashboard'),
-                handle: titled((i18n) => i18n.t('common:pages.dashboard')),
-              },
-              // plop:routes
-              {
-                path: paths.forbidden.pattern,
-                lazy: () => import('./routes/forbidden'),
-                handle: titled((i18n) => i18n.t('common:pages.forbidden')),
-              },
-              {
-                path: '*',
-                lazy: () => import('./routes/not-found'),
-                handle: titled((i18n) => i18n.t('common:pages.notFound')),
-              },
-            ],
-          },
+          pageGroup([
+            {
+              path: paths.console.home.pattern,
+              lazy: () => import('./routes/console/home'),
+              handle: titled((i18n) => i18n.t('common:pages.consoleHome')),
+            },
+            {
+              path: paths.console.account.pattern,
+              lazy: () => import('./routes/console/account'),
+              handle: titled((i18n) => i18n.t('common:pages.account')),
+            },
+            // plop:routes
+            {
+              path: `${paths.console.home.pattern}/*`,
+              lazy: () => import('./routes/console/not-found'),
+              handle: titled((i18n) => i18n.t('common:pages.notFound')),
+            },
+          ]),
+        ],
+      },
+      {
+        // The company admin portal's shell, for one company. Changing :companyId keeps it mounted.
+        path: paths.company.home.pattern,
+        lazy: () => import('./routes/company/layout'),
+        children: [
+          pageGroup([
+            {
+              index: true,
+              lazy: () => import('./routes/company/overview'),
+              handle: titled((i18n) => i18n.t('common:pages.overview')),
+            },
+            {
+              path: paths.company.account.pattern,
+              lazy: () => import('./routes/company/account'),
+              handle: titled((i18n) => i18n.t('common:pages.account')),
+            },
+            {
+              path: '*',
+              lazy: () => import('./routes/company/not-found'),
+              handle: titled((i18n) => i18n.t('common:pages.notFound')),
+            },
+          ]),
         ],
       },
     ],

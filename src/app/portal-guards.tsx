@@ -121,10 +121,16 @@ export function RequirePortalGuest({ portal, children }: PortalGuardProps) {
 
 /** Inside `/c/:companyId`: the company must be one the user administers. */
 export function RequireCompanyMembership({ children }: { children?: ReactNode }) {
+  const { t } = useTranslation('auth');
   const { companyId } = useParams();
   const { access, isPending, error, retry } = usePortalAccess();
   if (access?.companies.some((c) => c.id === companyId)) return children ?? <Outlet />;
   if (isPending) return <PageLoader variant="page" />;
   if (error) return <ErrorState error={error} onRetry={retry} headingLevel={1} />;
-  return <ForbiddenState headingLevel={1} />;
+  return (
+    <ForbiddenState
+      headingLevel={1}
+      backTo={{ to: portals.company.homePath(), label: t('picker.title') }}
+    />
+  );
 }

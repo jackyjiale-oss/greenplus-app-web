@@ -5,6 +5,7 @@ import { http as mock, HttpResponse } from 'msw';
 import { createMemoryRouter, type RouteObject, RouterProvider } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { MyCompanyResponse } from '@/api/generated/model';
 import { env } from '@/config/env';
 import { paths } from '@/config/paths';
 import { http } from '@/core/api';
@@ -26,19 +27,42 @@ function renderApp(url: string, tree: RouteObject[] = routes) {
   return router;
 }
 
+async function signInAs(email: string) {
+  const user = userEvent.setup();
+  await user.type(await screen.findByLabelText('Email'), email);
+  await user.type(screen.getByLabelText('Password'), DEMO_PASSWORD);
+  await user.click(screen.getByRole('button', { name: 'Sign in' }));
+}
+
+const ONE_COMPANY: MyCompanyResponse[] = [
+  {
+    companyId: 'company-a',
+    code: 'ACME',
+    name: 'Acme Sdn Bhd',
+    memberType: 'CompanyAdmin',
+    isActive: true,
+  },
+];
+
 describe('app routes', () => {
+  it('/ sends a signed-out visitor to /login', async () => {
+    const router = renderApp('/');
+
+    expect(await screen.findByLabelText('Email')).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/login');
+  });
+
   it('sends visitors to login, then back to the page they asked for', async () => {
-    const user = userEvent.setup();
-    const router = renderApp('/dashboard');
+    const router = renderApp('/c/company-a');
 
-    await user.type(await screen.findByLabelText('Email'), DEMO_EMAILS.companyadmin);
-    await user.type(screen.getByLabelText('Password'), DEMO_PASSWORD);
-    await user.click(screen.getByRole('button', { name: 'Sign in' }));
+    await signInAs(DEMO_EMAILS.companyadmin);
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Dashboard' })).toBeInTheDocument();
-    expect(router.state.location.pathname).toBe('/dashboard');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Acme Sdn Bhd' }),
+    ).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/c/company-a');
     await waitFor(() => {
-      expect(document.title).toBe(`Dashboard · ${env.VITE_APP_NAME}`);
+      expect(document.title).toBe(`Overview · ${env.VITE_APP_NAME}`);
     });
   });
 
@@ -48,46 +72,138 @@ describe('app routes', () => {
   ])(
     'keeps the user on this site after signing in, even with %s as returnTo',
     async (_name, url) => {
-      const user = userEvent.setup();
       const router = renderApp(url);
 
-      await user.type(await screen.findByLabelText('Email'), DEMO_EMAILS.companyadmin);
-      await user.type(screen.getByLabelText('Password'), DEMO_PASSWORD);
-      await user.click(screen.getByRole('button', { name: 'Sign in' }));
+      await signInAs(DEMO_EMAILS.companyadmin);
 
-      // An unsafe returnTo is dropped for the portal's home (its page arrives with Task 12).
-      await waitFor(() => {
-        expect(router.state.location.pathname).toBe('/select-company');
-      });
+      // An unsafe returnTo is dropped for the portal's home.
+      expect(
+        await screen.findByRole('heading', { level: 1, name: 'Choose a company' }),
+      ).toBeInTheDocument();
+      expect(router.state.location.pathname).toBe('/select-company');
     },
   );
 
-  it('redirects / to the dashboard for signed-in users', async () => {
-    seedMockSession('superadmin');
-    const router = renderApp('/');
-    expect(await screen.findByRole('heading', { level: 1, name: 'Dashboard' })).toBeInTheDocument();
-    expect(router.state.location.pathname).toBe('/dashboard');
+  it('staff at /console sees the console shell and no company switcher', async () => {
+    seedMockSession('staff');
+    renderApp('/console');
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Console' })).toBeInTheDocument();
+    const nav = screen.getByRole('navigation', { name: 'Main navigation' });
+    expect(within(nav).getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.queryByRole('combobox', { name: 'Company' })).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(document.title).toBe(`Console · ${env.VITE_APP_NAME}`);
+    });
   });
 
-  it('shows the 404 page inside the app shell', async () => {
+  it('companyadmin at /select-company sees both companies', async () => {
+    seedMockSession('companyadmin');
+    renderApp('/select-company');
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Choose a company' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Acme Sdn Bhd' })).toHaveAttribute(
+      'href',
+      '/c/company-a',
+    );
+    expect(screen.getByRole('link', { name: 'Beta Trading' })).toHaveAttribute(
+      'href',
+      '/c/company-b',
+    );
+  });
+
+  it('a single-company admin goes straight to its overview', async () => {
+    server.use(
+      mock.get(apiUrl('/cloud-verify/me/companies'), () => HttpResponse.json(ONE_COMPANY)),
+    );
+    seedMockSession('companyadmin');
+    const router = renderApp('/select-company');
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Acme Sdn Bhd' }),
+    ).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/c/company-a');
+    expect(router.state.historyAction).toBe('REPLACE');
+    expect(screen.getByText('Company tools arrive here.')).toBeInTheDocument();
+    // With one company there is nothing to switch to.
+    expect(screen.queryByRole('combobox', { name: 'Company' })).not.toBeInTheDocument();
+  });
+
+  it('the switcher moves /c/company-a/account to /c/company-b/account', async () => {
+    const user = userEvent.setup();
+    seedMockSession('companyadmin');
+    const router = renderApp('/c/company-a/account');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Account' })).toBeInTheDocument();
+    const banner = screen.getByRole('banner');
+    const switcher = screen.getByRole('combobox', { name: 'Company' });
+    expect(switcher).toHaveTextContent('Acme Sdn Bhd');
+
+    await user.click(switcher);
+    await user.click(await screen.findByRole('option', { name: 'Beta Trading' }));
+
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/c/company-b/account');
+    });
+    expect(screen.getByRole('combobox', { name: 'Company' })).toHaveTextContent('Beta Trading');
+    expect(screen.getByRole('heading', { level: 1, name: 'Account' })).toBeInTheDocument();
+    // The shell stays mounted: switching companies does not rebuild the layout.
+    expect(screen.getByRole('banner')).toBe(banner);
+    const nav = screen.getByRole('navigation', { name: 'Main navigation' });
+    expect(within(nav).getByRole('link', { name: 'Overview' })).toHaveAttribute(
+      'href',
+      '/c/company-b',
+    );
+  });
+
+  it('the user menu links to the account page of the portal it is in', async () => {
+    const user = userEvent.setup();
+    seedMockSession('companyadmin');
+    renderApp('/c/company-b');
+    await user.click(
+      await screen.findByRole('button', { name: 'Open user menu for Cara Companyadmin' }),
+    );
+
+    expect(screen.getByRole('menuitem', { name: 'Account' })).toHaveAttribute(
+      'href',
+      '/c/company-b/account',
+    );
+  });
+
+  it('unknown /console/xyz renders not found inside the console shell', async () => {
     seedMockSession('staff');
-    renderApp('/does-not-exist');
+    renderApp('/console/xyz');
+
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Page not found' }),
     ).toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: 'Main navigation' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Back to home' })).toHaveAttribute('href', '/console');
   });
 
-  it('shows the 403 page', async () => {
-    seedMockSession('staff');
-    renderApp('/403');
+  it('an unknown company page renders not found inside the company shell', async () => {
+    seedMockSession('companyadmin');
+    renderApp('/c/company-a/xyz');
+
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Access denied' }),
+      await screen.findByRole('heading', { level: 1, name: 'Page not found' }),
     ).toBeInTheDocument();
-    // The page has its own h1, so the 403 view under it stays a level 2 heading.
+    expect(screen.getByRole('combobox', { name: 'Company' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Back to home' })).toHaveAttribute(
+      'href',
+      '/c/company-a',
+    );
+  });
+
+  it('an unknown top-level path renders not found with a link to sign in', async () => {
+    renderApp('/does-not-exist');
+
     expect(
-      screen.getByRole('heading', { level: 2, name: "You don't have access to this page" }),
+      await screen.findByRole('heading', { level: 1, name: "We couldn't find that page" }),
     ).toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Main navigation' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Go to sign in' })).toHaveAttribute('href', '/login');
   });
 });
 
@@ -95,57 +211,56 @@ describe('focus after navigation (WCAG 2.4.3)', () => {
   it('moves to the main content after a link click', async () => {
     const user = userEvent.setup();
     seedMockSession('staff');
-    renderApp('/does-not-exist');
+    renderApp('/console/does-not-exist');
 
-    await user.click(await screen.findByRole('link', { name: 'Back to dashboard' }));
+    await user.click(await screen.findByRole('link', { name: 'Back to home' }));
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Dashboard' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Console' })).toBeInTheDocument();
     expect(screen.getByRole('main')).toHaveFocus();
   });
 
   it('moves to the main content after a programmatic navigation', async () => {
     seedMockSession('superadmin');
-    const router = renderApp('/dashboard');
-    expect(await screen.findByRole('heading', { level: 1, name: 'Dashboard' })).toBeInTheDocument();
+    const router = renderApp('/console');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Console' })).toBeInTheDocument();
 
-    await act(() => router.navigate('/403'));
+    await act(() => router.navigate('/console/account'));
 
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Access denied' }),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Account' })).toBeInTheDocument();
     expect(screen.getByRole('main')).toHaveFocus();
   });
 
   it('leaves focus alone on the first load', async () => {
     seedMockSession('superadmin');
-    renderApp('/dashboard');
-    expect(await screen.findByRole('heading', { level: 1, name: 'Dashboard' })).toBeInTheDocument();
+    renderApp('/console');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Console' })).toBeInTheDocument();
     expect(document.body).toHaveFocus();
   });
 
   it('leaves focus alone on a redirect, so "Skip to main content" stays the first Tab stop', async () => {
-    seedMockSession('superadmin');
+    seedMockSession('companyadmin');
     const router = renderApp('/');
-    expect(await screen.findByRole('heading', { level: 1, name: 'Dashboard' })).toBeInTheDocument();
-    expect(router.state.location.pathname).toBe('/dashboard');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Choose a company' }),
+    ).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/select-company');
     expect(document.body).toHaveFocus();
   });
 
   it('leaves focus alone when signing in redirects to the page the user wanted', async () => {
-    const user = userEvent.setup();
-    renderApp('/dashboard');
+    renderApp('/c/company-a');
 
-    await user.type(await screen.findByLabelText('Email'), DEMO_EMAILS.companyadmin);
-    await user.type(screen.getByLabelText('Password'), DEMO_PASSWORD);
-    await user.click(screen.getByRole('button', { name: 'Sign in' }));
+    await signInAs(DEMO_EMAILS.companyadmin);
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Dashboard' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Acme Sdn Bhd' }),
+    ).toBeInTheDocument();
     expect(screen.getByRole('main')).not.toHaveFocus();
   });
 });
 
 /**
- * The real route tree plus extra pages, added next to the dashboard: the group that `plop:routes`
+ * The real route tree plus extra pages, added next to the console home: the group that `plop:routes`
  * inserts generated pages into. The test fails loudly if that group moves.
  */
 function routesWithPages(pages: RouteObject[]): RouteObject[] {
@@ -154,7 +269,7 @@ function routesWithPages(pages: RouteObject[]): RouteObject[] {
     list.map((route) => {
       const children = route.children;
       if (!children) return route;
-      if (children.some((child) => child.path === paths.dashboard.pattern)) {
+      if (children.some((child) => child.path === paths.console.home.pattern)) {
         insertions += 1;
         return { ...route, children: [...children, ...pages] };
       }
@@ -162,7 +277,7 @@ function routesWithPages(pages: RouteObject[]): RouteObject[] {
     });
   const tree = walk(routes);
   if (insertions !== 1)
-    throw new Error('Expected exactly one route group to hold the dashboard route');
+    throw new Error('Expected exactly one route group to hold the console home route');
   return tree;
 }
 
@@ -183,11 +298,14 @@ function RecoveringPage() {
 }
 
 const pages: RouteObject[] = [
-  { path: '/page-errors/query', Component: QueryPage },
-  { path: '/page-errors/render', Component: RecoveringPage },
-  { path: '/page-errors/lazy', lazy: () => Promise.reject(new Error('Loading chunk failed')) },
+  { path: '/console/page-errors/query', Component: QueryPage },
+  { path: '/console/page-errors/render', Component: RecoveringPage },
   {
-    path: '/page-errors/response',
+    path: '/console/page-errors/lazy',
+    lazy: () => Promise.reject(new Error('Loading chunk failed')),
+  },
+  {
+    path: '/console/page-errors/response',
     loader: () => {
       // eslint-disable-next-line @typescript-eslint/only-throw-error -- React Router loaders throw a Response
       throw new Response('Nothing here', { status: 404, statusText: 'Not Found' });
@@ -195,7 +313,7 @@ const pages: RouteObject[] = [
   },
 ];
 
-describe('errors on a page inside the app shell', () => {
+describe('errors on a page inside the console shell', () => {
   beforeEach(() => {
     healthy = false;
     seedMockSession('superadmin');
@@ -218,7 +336,7 @@ describe('errors on a page inside the app shell', () => {
           : HttpResponse.json({ code: 'SERVER' }, { status: 500 }),
       ),
     );
-    renderPage('/page-errors/query');
+    renderPage('/console/page-errors/query');
 
     const retry = await screen.findByRole('button', { name: 'Try again' });
     expectShell();
@@ -240,7 +358,7 @@ describe('errors on a page inside the app shell', () => {
 
   it('shows the same fallback for a plain render error, and Try again renders the page again', async () => {
     const user = userEvent.setup();
-    renderPage('/page-errors/render');
+    renderPage('/console/page-errors/render');
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Something went wrong');
     expectShell();
@@ -257,28 +375,28 @@ describe('errors on a page inside the app shell', () => {
 
   it('clears the error when the user navigates to another page', async () => {
     const user = userEvent.setup();
-    renderPage('/page-errors/render');
+    renderPage('/console/page-errors/render');
     await screen.findByRole('alert');
 
     const navigation = screen.getByRole('navigation', { name: 'Main navigation' });
-    await user.click(within(navigation).getByRole('link', { name: 'Dashboard' }));
+    await user.click(within(navigation).getByRole('link', { name: 'Home' }));
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Dashboard' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Console' })).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
   it('still moves focus to the main content when the page the user navigated to fails', async () => {
-    const router = renderPage('/dashboard');
-    expect(await screen.findByRole('heading', { level: 1, name: 'Dashboard' })).toBeInTheDocument();
+    const router = renderPage('/console');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Console' })).toBeInTheDocument();
 
-    await act(() => router.navigate('/page-errors/render'));
+    await act(() => router.navigate('/console/page-errors/render'));
 
     expect(await screen.findByRole('alert')).toBeInTheDocument();
     expect(screen.getByRole('main')).toHaveFocus();
   });
 
   it('leaves what only the router sees to RouteError: a chunk that fails to load', async () => {
-    renderPage('/page-errors/lazy');
+    renderPage('/console/page-errors/lazy');
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Something went wrong');
     expectShell();
@@ -290,33 +408,32 @@ describe('errors on a page inside the app shell', () => {
   });
 
   it('leaves what only the router sees to RouteError: a thrown 404 response', async () => {
-    renderPage('/page-errors/response');
+    renderPage('/console/page-errors/response');
 
     expect(
       await screen.findByRole('heading', { level: 1, name: "We couldn't find that page" }),
     ).toBeInTheDocument();
     expectShell();
+    expect(screen.getByRole('link', { name: 'Back to home' })).toHaveAttribute('href', '/console');
   });
 });
 
 describe('signing out from the user menu', () => {
-  it("lands on a clean /login that replaces the page, not on the guard's returnTo redirect", async () => {
+  it('sign out from the console returns to /console/login', async () => {
     const user = userEvent.setup();
     seedMockSession('superadmin');
-    const router = renderApp('/403?x=1');
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Access denied' }),
-    ).toBeInTheDocument();
+    const router = renderApp('/console/account?x=1');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Account' })).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Open user menu for Sara Superadmin' }));
     await user.click(screen.getByRole('menuitem', { name: 'Sign out' }));
 
     expect(await screen.findByLabelText('Email')).toBeInTheDocument();
-    // RequireAuth redirects to /login?returnTo=%2F403%3Fx%3D1 once the session ends; the menu's own
-    // navigation to the bare /login has to win, or the next user would sign in to the previous
+    // RequirePortalAuth redirects to /console/login?returnTo=… once the session ends; the menu's own
+    // navigation to the bare login page has to win, or the next user would sign in to the previous
     // user's last page.
     await waitFor(() => {
-      expect(router.state.location.pathname).toBe('/login');
+      expect(router.state.location.pathname).toBe('/console/login');
       expect(router.state.location.search).toBe('');
     });
     expect(router.state.historyAction).toBe('REPLACE');

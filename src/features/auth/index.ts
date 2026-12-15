@@ -6,3 +6,5 @@ export { useClearLoginNoticeOnLeave, useLoginNoticeStore } from './stores/login-
 export { ConfirmEmailPage } from './components/confirm-email-page';
 export { ForgotPasswordPage } from './components/forgot-password-page';
 export { ResetPasswordPage } from './components/reset-password-page';
+export { CompanyPicker } from './components/company-picker';
+export { CompanySwitcher } from './components/company-switcher';

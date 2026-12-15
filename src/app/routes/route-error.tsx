@@ -1,9 +1,11 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { isRouteErrorResponse, useRouteError } from 'react-router';
+import { isRouteErrorResponse, useLocation, useRouteError } from 'react-router';
 
 import { ErrorState, NotFoundState } from '@/components/feedback';
 import { logger } from '@/core/logger';
+
+import { companyPortal, consolePortal } from '../portals';
 
 /**
  * Route-level error boundary (the router's errorElement). Errors inside a page keep the app shell. What it
@@ -12,13 +14,21 @@ import { logger } from '@/core/logger';
 export function RouteError() {
   const { t } = useTranslation();
   const error = useRouteError();
+  const { pathname } = useLocation();
 
   useEffect(() => {
     logger.error('Route error', { error });
   }, [error]);
 
-  if (isRouteErrorResponse(error) && error.status === 404)
-    return <NotFoundState headingLevel={1} />;
+  if (isRouteErrorResponse(error) && error.status === 404) {
+    const portal = consolePortal.isWithin(pathname) ? consolePortal : companyPortal;
+    return (
+      <NotFoundState
+        headingLevel={1}
+        backTo={{ to: portal.homePath(), label: t('actions.backToHome') }}
+      />
+    );
+  }
   return (
     <div className="p-6">
       <ErrorState

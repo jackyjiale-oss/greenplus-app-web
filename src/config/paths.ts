@@ -37,8 +37,5 @@ export const paths = {
     home: route('/console', () => '/console'),
     account: route('/console/account', () => '/console/account'),
   },
-  // Removed with the old app layout (Task 12).
-  dashboard: route('/dashboard', () => '/dashboard'),
-  forbidden: route('/403', () => '/403'),
   // plop:paths
 };

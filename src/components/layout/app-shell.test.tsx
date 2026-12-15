@@ -1,7 +1,9 @@
 import userEvent, { type UserEvent } from '@testing-library/user-event';
+import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { Dashboard, Package } from '@/components/ui/icons';
+import { env } from '@/config/env';
 import { useUiStore } from '@/stores/ui-store';
 import { act, render, screen, waitFor, within } from '@/test/render';
 
@@ -9,16 +11,21 @@ import { AppShell } from './app-shell';
 import type { NavItem } from './nav-types';
 
 const NAV: NavItem[] = [
-  { labelKey: 'nav.dashboard', icon: Dashboard, to: '/dashboard', end: true },
-  { labelKey: 'nav.users', icon: Package, to: '/users', permission: 'auth.role.manage' },
+  { labelKey: 'nav.home', icon: Dashboard, to: '/console', end: true },
+  { labelKey: 'nav.users', icon: Package, to: '/console/users', permission: 'auth.role.manage' },
 ];
 
-const renderShell = (auth: 'superadmin' | 'staff') =>
+const renderShell = (auth: 'superadmin' | 'staff', headerExtras?: ReactNode) =>
   render(
-    <AppShell navItems={NAV}>
+    <AppShell
+      navItems={NAV}
+      homePath="/console"
+      headerExtras={headerExtras}
+      userMenu={{ signOutTo: '/console/login', accountPath: '/console/account' }}
+    >
       <p>Page content</p>
     </AppShell>,
-    { auth, route: '/dashboard' },
+    { auth, route: '/console' },
   );
 
 describe('AppShell', () => {
@@ -38,10 +45,7 @@ describe('AppShell', () => {
     renderShell('staff');
     const nav = await screen.findByRole('navigation', { name: 'Main navigation' });
 
-    expect(within(nav).getByRole('link', { name: 'Dashboard' })).toHaveAttribute(
-      'aria-current',
-      'page',
-    );
+    expect(within(nav).getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
     expect(within(nav).queryByRole('link', { name: 'Users' })).not.toBeInTheDocument();
   });
 
@@ -56,6 +60,36 @@ describe('AppShell', () => {
       'md:h-svh',
       'md:overflow-y-auto',
     );
+  });
+
+  it('links the logo to the portal home, also when the sidebar is collapsed', async () => {
+    const user = userEvent.setup();
+    renderShell('superadmin');
+    const aside = (await screen.findByRole('navigation', { name: 'Main navigation' })).closest(
+      'aside',
+    );
+    if (!aside) throw new Error('no desktop sidebar');
+
+    expect(within(aside).getByRole('link', { name: env.VITE_APP_NAME })).toHaveAttribute(
+      'href',
+      '/console',
+    );
+    await user.click(screen.getByRole('button', { name: 'Collapse sidebar' }));
+    // Only the icon shows, so the name stays for assistive technology.
+    expect(within(aside).getByRole('link', { name: env.VITE_APP_NAME })).toHaveAttribute(
+      'href',
+      '/console',
+    );
+  });
+
+  it('puts headerExtras in the header, next to the user menu', async () => {
+    renderShell('superadmin', <p>Header extra</p>);
+    const header = await screen.findByRole('banner');
+
+    expect(within(header).getByText('Header extra')).toBeInTheDocument();
+    expect(
+      within(header).getByRole('button', { name: 'Open user menu for Sara Superadmin' }),
+    ).toBeInTheDocument();
   });
 
   it('collapses the desktop sidebar', async () => {
@@ -95,7 +129,7 @@ describe('AppShell mobile navigation', () => {
   });
 
   it.each([
-    ['the current route', 'Dashboard'],
+    ['the current route', 'Home'],
     ['another route', 'Users'],
   ])(
     'closes on a click on the link to %s and leaves focus for the new page',

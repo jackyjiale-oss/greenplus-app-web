@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -11,8 +11,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { SignOut } from '@/components/ui/icons';
-import { paths } from '@/config/paths';
+import { Account, SignOut } from '@/components/ui/icons';
 import { useAuth } from '@/core/auth';
 
 const initialsOf = (name: string) =>
@@ -23,8 +22,15 @@ const initialsOf = (name: string) =>
     .slice(0, 2)
     .toUpperCase();
 
-/** Signed-in user's menu in the header (spec §5.5). */
-export function UserMenu() {
+export interface UserMenuProps {
+  /** Where Sign out lands (replacing the page): the login page of the portal the menu is in. */
+  signOutTo: string;
+  /** The account page of the portal the menu is in. */
+  accountPath: string;
+}
+
+/** Signed-in user's menu in the header: who is signed in, their account, and Sign out (spec §5.5). */
+export function UserMenu({ signOutTo, accountPath }: UserMenuProps) {
   const { t } = useTranslation();
   const { user, logout } = useAuth();
   const navigate = useNavigate();
@@ -50,9 +56,15 @@ export function UserMenu() {
           <span className="truncate text-xs font-normal text-muted-foreground">{user.email}</span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
+        <DropdownMenuItem asChild>
+          <Link to={accountPath}>
+            <Account aria-hidden="true" />
+            {t('userMenu.account')}
+          </Link>
+        </DropdownMenuItem>
         <DropdownMenuItem
           onSelect={() => {
-            void logout().then(() => navigate(paths.company.login(), { replace: true }));
+            void logout().then(() => navigate(signOutTo, { replace: true }));
           }}
         >
           <SignOut aria-hidden="true" />

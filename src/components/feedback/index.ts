@@ -14,4 +14,4 @@ export { ErrorState, type ErrorStateProps } from './error-state';
 export { QueryState, type QueryLike, type QueryStateProps } from './query-state';
 export { AsyncBoundary, type AsyncBoundaryProps } from './async-boundary';
 export { ForbiddenState } from './forbidden-state';
-export { NotFoundState } from './not-found-state';
+export { type BackLink, NotFoundState } from './not-found-state';

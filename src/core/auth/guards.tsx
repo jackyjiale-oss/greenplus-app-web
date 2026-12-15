@@ -35,7 +35,7 @@ export function RequireGuest({ children }: { children?: ReactNode }) {
   if (isAuthenticated)
     return (
       <Navigate
-        to={safeReturnTo(searchParams.get('returnTo'), { fallback: paths.dashboard() })}
+        to={safeReturnTo(searchParams.get('returnTo'), { fallback: paths.home() })}
         replace
       />
     );

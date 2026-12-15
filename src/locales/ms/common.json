@@ -6,7 +6,8 @@
     "reload": "Muat semula halaman",
     "cancel": "Batal",
     "confirm": "Sahkan",
-    "backToDashboard": "Kembali ke papan pemuka"
+    "backToHome": "Kembali ke laman utama",
+    "goToSignIn": "Pergi ke log masuk"
   },
   "status": {
     "loading": "Memuatkan",
@@ -45,7 +46,7 @@
     },
     "notFound": {
       "title": "Kami tidak dapat mencari halaman itu",
-      "description": "Semak alamat, atau kembali ke papan pemuka."
+      "description": "Semak alamat, atau kembali ke laman utama."
     }
   },
   "notifications": {
@@ -80,7 +81,8 @@
     "open": "Buka navigasi",
     "collapse": "Kuncupkan bar sisi",
     "expand": "Kembangkan bar sisi",
-    "dashboard": "Papan pemuka",
+    "home": "Laman utama",
+    "overview": "Gambaran keseluruhan",
     "users": "Pengguna"
   },
   "a11y": {
@@ -110,7 +112,8 @@
     "cancel": "Batal"
   },
   "userMenu": {
-    "open": "Buka menu pengguna untuk {{name}}"
+    "open": "Buka menu pengguna untuk {{name}}",
+    "account": "Akaun"
   },
   "about": {
     "version": "Versi {{version}} ({{sha}})"
@@ -121,13 +124,16 @@
     "forgotPassword": "Lupa kata laluan",
     "resetPassword": "Tetapkan kata laluan anda",
     "confirmEmail": "Sahkan e-mel",
-    "dashboard": "Papan pemuka",
-    "forbidden": "Akses ditolak",
+    "consoleHome": "Konsol",
+    "selectCompany": "Pilih syarikat",
+    "overview": "Gambaran keseluruhan",
+    "account": "Akaun",
     "notFound": "Halaman tidak ditemui"
   },
-  "dashboard": {
-    "welcome": "Selamat kembali, {{name}}.",
-    "emptyTitle": "Papan pemuka anda kosong",
-    "emptyDescription": "Tambah widget untuk angka yang penting bagi pasukan anda."
+  "consoleHome": {
+    "noAreas": "Belum ada bahagian yang tersedia untuk akaun anda."
+  },
+  "companyOverview": {
+    "comingSoon": "Alatan syarikat akan muncul di sini."
   }
 }

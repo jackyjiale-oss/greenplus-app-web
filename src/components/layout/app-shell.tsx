@@ -17,17 +17,27 @@ import { AppFooter } from './app-footer';
 import { Header } from './header';
 import type { NavItem } from './nav-types';
 import { Sidebar } from './sidebar';
+import type { UserMenuProps } from './user-menu';
 
 /** Tailwind's `md` breakpoint (48rem): from here on the sidebar is a fixed column instead of a sheet. */
 const DESKTOP_QUERY = '(min-width: 48rem)';
 
 interface AppShellProps {
   navItems: readonly NavItem[];
+  /** The portal's home: where the sidebar logo leads. */
+  homePath: string;
+  /** Portal-specific controls for the header, e.g. the company switcher. */
+  headerExtras?: ReactNode;
+  /** Where the user menu's Sign out lands and where its Account item leads. */
+  userMenu: UserMenuProps;
   children: ReactNode;
 }
 
-/** Responsive app frame (spec §5.5): the sidebar collapses on desktop and becomes a sheet on mobile. */
-export function AppShell({ navItems, children }: AppShellProps) {
+/**
+ * Responsive app frame (spec §5.5): the sidebar collapses on desktop and becomes a sheet on mobile.
+ * Each portal mounts its own, with its navigation, home, header extras and user-menu targets.
+ */
+export function AppShell({ navItems, homePath, headerExtras, userMenu, children }: AppShellProps) {
   const { t } = useTranslation();
   const collapsed = useSidebarCollapsed();
   const mobileNavOpen = useMobileNavOpen();
@@ -74,7 +84,7 @@ export function AppShell({ navItems, children }: AppShellProps) {
           collapsed ? 'md:w-16' : 'md:w-64',
         )}
       >
-        <Sidebar items={navItems} collapsed={collapsed} collapsible />
+        <Sidebar items={navItems} homePath={homePath} collapsed={collapsed} collapsible />
       </aside>
 
       <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
@@ -92,12 +102,17 @@ export function AppShell({ navItems, children }: AppShellProps) {
             <SheetTitle>{t('nav.label')}</SheetTitle>
             <SheetDescription>{t('nav.description')}</SheetDescription>
           </SheetHeader>
-          <Sidebar items={navItems} collapsed={false} onNavigate={closeWithoutFocus} />
+          <Sidebar
+            items={navItems}
+            homePath={homePath}
+            collapsed={false}
+            onNavigate={closeWithoutFocus}
+          />
         </SheetContent>
       </Sheet>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <Header menuButtonRef={menuButtonRef} />
+        <Header menuButtonRef={menuButtonRef} extras={headerExtras} userMenu={userMenu} />
         <main id="main-content" tabIndex={-1} className="flex-1 p-4 outline-none md:p-6">
           {children}
         </main>

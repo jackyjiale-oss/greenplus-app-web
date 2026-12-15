@@ -1,10 +1,20 @@
 import type { NavItem } from '@/components/layout';
-import { Dashboard } from '@/components/ui/icons';
+import { Dashboard, Home } from '@/components/ui/icons';
 import { paths } from '@/config/paths';
 // plop:nav-imports
 
-/** Sidebar entries, in order (spec §5.5). Items with `permission` are hidden from users without it. */
-export const navigation: NavItem[] = [
-  { labelKey: 'nav.dashboard', icon: Dashboard, to: paths.dashboard(), end: true },
+/**
+ * The staff console's sidebar, in order (spec §5.5). Items with `permission` are hidden from users
+ * without it. The generators add their pages here.
+ */
+export const consoleNavigation: NavItem[] = [
+  { labelKey: 'nav.home', icon: Home, to: paths.console.home(), end: true },
   // plop:nav
 ];
+
+/** The company admin portal's sidebar for one company, in order. */
+export function companyNavigation(companyId: string): NavItem[] {
+  return [
+    { labelKey: 'nav.overview', icon: Dashboard, to: paths.company.home(companyId), end: true },
+  ];
+}

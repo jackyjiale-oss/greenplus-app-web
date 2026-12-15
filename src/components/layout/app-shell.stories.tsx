@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
-import { Dashboard, Package } from '@/components/ui/icons';
+import { Home, Package } from '@/components/ui/icons';
 import { AuthProvider, type AuthStrategy } from '@/core/auth';
 import type { SessionUser } from '@/stores/session-store';
 
@@ -45,10 +45,12 @@ const meta = {
   ],
   args: {
     navItems: [
-      { labelKey: 'nav.dashboard', icon: Dashboard, to: '/', end: true },
+      { labelKey: 'nav.home', icon: Home, to: '/', end: true },
       { labelKey: 'nav.users', icon: Package, to: '/users', permission: 'auth.user.view' },
     ],
-    children: <PageHeader title="Dashboard" description="Page content renders here." />,
+    homePath: '/',
+    userMenu: { signOutTo: '/login', accountPath: '/account' },
+    children: <PageHeader title="Console" description="Page content renders here." />,
   },
 } satisfies Meta<typeof AppShell>;
 
@@ -56,3 +58,10 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
+
+/** A portal control in the header, as the company admin portal puts its company switcher there. */
+export const WithHeaderExtras: Story = {
+  args: {
+    headerExtras: <span className="text-sm text-muted-foreground">Acme Sdn Bhd</span>,
+  },
+};

@@ -302,7 +302,7 @@ export default function (plop) {
             path: 'src/config/paths.ts',
             ...anchored('// plop:paths'),
             template:
-              "  {{camelCase name}}: {\n    list: route('/{{kebabCase name}}', () => '/{{kebabCase name}}'),\n  },\n$1",
+              "  {{camelCase name}}: {\n    list: route('/console/{{kebabCase name}}', () => '/console/{{kebabCase name}}'),\n  },\n$1",
           },
           {
             type: 'modify',
@@ -435,7 +435,7 @@ export default function (plop) {
       path: 'src/config/paths.ts',
       ...anchored('// plop:paths'),
       template:
-        "  {{camelCase name}}: route('/{{kebabCase name}}', () => '/{{kebabCase name}}'),\n$1",
+        "  {{camelCase name}}: route('/console/{{kebabCase name}}', () => '/console/{{kebabCase name}}'),\n$1",
     },
     {
       type: 'modify',

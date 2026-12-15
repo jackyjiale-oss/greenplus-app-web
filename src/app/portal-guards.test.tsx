@@ -227,6 +227,10 @@ describe('portal guards', () => {
         }),
       ).toBeInTheDocument();
       expect(screen.queryByText('Company home')).not.toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'Choose a company' })).toHaveAttribute(
+        'href',
+        '/select-company',
+      );
     });
   });
 

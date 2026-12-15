@@ -7,6 +7,9 @@
 export {
   // Navigation & layout
   LayoutDashboardIcon as Dashboard,
+  HouseIcon as Home,
+  Building2Icon as Company,
+  UserIcon as Account,
   PackageIcon as Package,
   LogOutIcon as SignOut,
   LayersIcon as Logo,

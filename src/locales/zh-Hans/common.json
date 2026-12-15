@@ -6,7 +6,8 @@
     "reload": "重新加载页面",
     "cancel": "取消",
     "confirm": "确认",
-    "backToDashboard": "返回仪表板"
+    "backToHome": "返回首页",
+    "goToSignIn": "前往登录"
   },
   "status": {
     "loading": "加载中",
@@ -45,7 +46,7 @@
     },
     "notFound": {
       "title": "找不到该页面",
-      "description": "请检查地址，或返回仪表板。"
+      "description": "请检查地址，或返回首页。"
     }
   },
   "notifications": {
@@ -80,7 +81,8 @@
     "open": "打开导航",
     "collapse": "收起侧边栏",
     "expand": "展开侧边栏",
-    "dashboard": "仪表板",
+    "home": "首页",
+    "overview": "概览",
     "users": "用户"
   },
   "a11y": {
@@ -110,7 +112,8 @@
     "cancel": "取消"
   },
   "userMenu": {
-    "open": "打开 {{name}} 的用户菜单"
+    "open": "打开 {{name}} 的用户菜单",
+    "account": "账户"
   },
   "about": {
     "version": "版本 {{version}}（{{sha}}）"
@@ -121,13 +124,16 @@
     "forgotPassword": "忘记密码",
     "resetPassword": "设置密码",
     "confirmEmail": "确认电子邮箱",
-    "dashboard": "仪表板",
-    "forbidden": "访问被拒绝",
+    "consoleHome": "控制台",
+    "selectCompany": "选择公司",
+    "overview": "概览",
+    "account": "账户",
     "notFound": "页面未找到"
   },
-  "dashboard": {
-    "welcome": "欢迎回来，{{name}}。",
-    "emptyTitle": "您的仪表板是空的",
-    "emptyDescription": "添加小组件，展示团队关心的数据。"
+  "consoleHome": {
+    "noAreas": "您的账户暂时没有可用的功能区。"
+  },
+  "companyOverview": {
+    "comingSoon": "公司工具将显示在这里。"
   }
 }

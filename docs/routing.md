@@ -4,15 +4,30 @@ React Router v8, in data mode (`createBrowserRouter`). The tree lives in `src/ap
 
 ```
 / (RootLayout: document title, scroll restoration, navigation progress, focus; errorElement)
-├── index → redirect to /dashboard
-├── guest layout (RequireGuest + AuthLayout)
+├── index → redirect to /select-company
+├── company guest layout (RequirePortalGuest(company) + AuthLayout)
 │   └── /login
-└── app layout (RequireAuth + AppShell)
-    └── page group (element: PageBoundary = AsyncBoundary; errorElement: RouteError, inside the shell)
-        ├── /dashboard
-        ├── /403
+├── console guest layout (RequirePortalGuest(console) + AuthLayout)
+│   └── /console/login
+├── public layout (AuthLayout, no guard)
+│   ├── /forgot-password, /reset-password, /confirm-email
+│   └── * → 404 with a link to /login (a path outside both portals)
+├── /select-company (RequirePortalAuth + AuthLayout + RequirePortal(company)) → CompanyPicker
+├── console shell, pathless (RequirePortalAuth + RequirePortal(console) + AppShell)
+│   └── page group (element: PageBoundary = AsyncBoundary; errorElement: RouteError, inside the shell)
+│       ├── /console → ConsoleHome
+│       ├── /console/account
+│       ├── (plop:routes: generated pages)
+│       └── /console/* → 404
+└── /c/:companyId (RequirePortalAuth + RequirePortal(company) + RequireCompanyMembership + AppShell
+    │              with the CompanySwitcher in the header)
+    └── page group (as in the console)
+        ├── index → CompanyOverview
+        ├── /c/:companyId/account
         └── * → 404
 ```
+
+The two portals never share a shell. Each `AppShell` gets its portal's navigation (`consoleNavigation`, or `companyNavigation(companyId)` in `src/app/navigation.ts`), its home (where the sidebar logo leads) and its user-menu targets (the Account page, and the login page that Sign out lands on). The company shell stays mounted when only `:companyId` changes. The `CompanySwitcher` (hidden for a user with one company) keeps the page: `/c/a/account` becomes `/c/b/account`. A page that belongs to the old company (a route with a parameter besides `companyId`, or the 404) goes to the new company's overview instead.
 
 ## Paths: never hard-code a URL
 
@@ -20,7 +35,7 @@ React Router v8, in data mode (`createBrowserRouter`). The tree lives in `src/ap
 import { paths } from '@/config/paths';
 
 <Link to={paths.items.detail(item.id)} />;
-navigate(paths.login(location.pathname));
+navigate(paths.company.login(location.pathname));
 ```
 
 Each builder carries its `.pattern` (e.g. `/items/:itemId`), which only the router uses. `paths.test.ts` checks that every builder matches its pattern.
@@ -35,16 +50,16 @@ The page generator (`pnpm gen page <name> <Title>`, docs/generators.md) does ste
 
 1. Add a builder to `src/config/paths.ts`.
 2. Create `src/app/routes/<name>.tsx` that exports `function Component()`, the lazy-route convention. Keep it thin and delegate to a feature.
-3. Add the route under `// plop:routes` in `router.tsx`, with `lazy: () => import('./routes/<name>')` and `handle: titled((i18n) => i18n.t('…'))` for the translated tab title.
-4. Optionally, add a sidebar entry to `src/app/navigation.ts` (label key, icon, path, required permission).
+3. Add the route under `// plop:routes` in `router.tsx` (the console shell's page group; a company page goes in the `/c/:companyId` group instead), with `lazy: () => import('./routes/<name>')` and `handle: titled((i18n) => i18n.t('…'))` for the translated tab title.
+4. Optionally, add a sidebar entry to `consoleNavigation` (or `companyNavigation`) in `src/app/navigation.ts` (label key, icon, path, required permission). The console home lists the console entries as cards.
 
 ## Guards
 
-| Guard                                               | Effect                                                                                      |
-| --------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `<RequireAuth>`                                     | Signed-out users go to `/login?returnTo=<where they were>` and come back after signing in   |
-| `<RequireGuest>`                                    | Signed-in users are sent from login to `returnTo` (only same-origin paths) or the dashboard |
-| `<RequirePermission permission="auth.user.create">` | Renders the 403 state without the permission (its title is the page's h1)                   |
+| Guard                                               | Effect                                                                                    |
+| --------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `<RequireAuth>`                                     | Signed-out users go to `/login?returnTo=<where they were>` and come back after signing in |
+| `<RequireGuest>`                                    | Signed-in users are sent from login to `returnTo` (only same-origin paths) or `/`         |
+| `<RequirePermission permission="auth.user.create">` | Renders the 403 state without the permission (its title is the page's h1)                 |
 
 Guards wrap an `<Outlet />` by default, or take children. `returnTo` always goes through `safeReturnTo` before anyone navigates to it (docs/security.md); the login page does not navigate by itself, `<RequireGuest>` does it once the session is set.
 

@@ -67,10 +67,10 @@ describe('guards', () => {
           auth: 'superadmin',
           path: '/login',
           route: `/login?returnTo=${returnTo}`,
-          routes: [{ path: '/dashboard', element: <p>Dashboard page</p> }],
+          routes: [{ path: '/', element: <p>Home page</p> }],
         },
       );
-      expect(await screen.findByText('Dashboard page')).toBeInTheDocument();
+      expect(await screen.findByText('Home page')).toBeInTheDocument();
     },
   );
 

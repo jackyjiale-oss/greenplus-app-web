@@ -135,7 +135,6 @@ Then remove the example:
    - `src/config/features.ts`: `itemsExport`. Put a flag of your own in its place: `src/config/features.test.ts` and `src/hooks/use-feature.test.tsx` need one to test the mechanism.
    - `src/app/router.tsx`: the four items routes
    - `src/app/navigation.ts`: the Items entry and its `PackageIcon` import
-   - `src/app/routes/dashboard.tsx`: the "Browse items" link
    - `openapi/openapi.yaml`: the `items` tag, the `/items` paths and the item schemas. Then run `pnpm codegen:api`.
 3. **Permissions:** replace `items.*` in `src/config/permissions.ts` with your feature's permissions. Give the demo users in `src/mocks/fixtures/users.ts` the new ones. Guard the generated route with `<RequirePermission>` and add `permission` to its sidebar entry (the "After generating" list in docs/generators.md).
 4. **Let the tools list the rest:**
