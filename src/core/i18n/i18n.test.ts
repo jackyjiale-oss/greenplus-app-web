@@ -21,6 +21,12 @@ describe('i18n', () => {
     expect(i18n.t('actions.close')).toBe('Tutup');
   });
 
+  it('translates into Simplified Chinese, a locale with a script subtag', async () => {
+    await i18n.changeLanguage('zh-Hans');
+    expect(i18n.resolvedLanguage).toBe('zh-Hans');
+    expect(i18n.t('actions.close')).toBe('关闭');
+  });
+
   it('accepts namespace-prefixed keys', () => {
     expect(i18n.t('common:theme.dark')).toBe('Dark');
   });

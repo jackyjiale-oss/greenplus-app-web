@@ -30,8 +30,10 @@ void i18n.use(initReactI18next).init({
   resources,
   lng: initialLocale,
   fallbackLng: 'en',
+  // Only the bundled codes, matched exactly. A regional tag ('ms-MY') still resolves through its language
+  // part. Not `nonExplicitSupportedLngs`: it checks the language part alone, so 'zh-Hans' (whose part, 'zh',
+  // is not bundled) would never be supported and every Chinese page would fall back to English.
   supportedLngs: [...SUPPORTED_LOCALES],
-  nonExplicitSupportedLngs: true,
   ns: namespaces,
   defaultNS,
   initAsync: false,
