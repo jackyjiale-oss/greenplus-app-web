@@ -1,0 +1,20 @@
+{
+  "required": "此字段为必填项",
+  "invalidType": "请输入有效的值",
+  "tooShort": "至少使用 {{count}} 个字符",
+  "tooLong": "最多使用 {{count}} 个字符",
+  "tooSmall": "必须至少为 {{minimum}}",
+  "tooSmallExclusive": "必须大于 {{minimum}}",
+  "tooBig": "必须不超过 {{maximum}}",
+  "tooBigExclusive": "必须小于 {{maximum}}",
+  "tooFewItems": "至少选择 {{count}} 项",
+  "tooManyItems": "最多选择 {{count}} 项",
+  "email": "请输入有效的电子邮箱地址",
+  "url": "请输入有效的网址",
+  "invalidFormat": "格式无效",
+  "invalidOption": "请选择可用选项之一",
+  "server": {
+    "ALREADY_EXISTS": "此值已被使用",
+    "INVALID": "此值无效"
+  }
+}

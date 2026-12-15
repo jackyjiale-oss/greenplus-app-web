@@ -36,8 +36,8 @@ describe('zod error map', () => {
   });
 
   it('follows the current language', async () => {
-    await i18n.changeLanguage('es');
-    expect(fieldErrors({}).name).toEqual(['Este campo es obligatorio']);
+    await i18n.changeLanguage('ms');
+    expect(fieldErrors({}).name).toEqual(['Medan ini diperlukan']);
   });
 
   it('lets messages written in the schema win', () => {
@@ -54,8 +54,8 @@ describe('zod error map', () => {
       'Must be at least Jan 5, 2026',
     );
 
-    await i18n.changeLanguage('es');
-    expect(messageOf(z.number().gt(5), 5)).toBe('Debe ser mayor que 5');
+    await i18n.changeLanguage('ms');
+    expect(messageOf(z.number().gt(5), 5)).toBe('Mestilah lebih besar daripada 5');
   });
 
   it('fails validation, rather than throwing, when a date bound is not a valid date', () => {

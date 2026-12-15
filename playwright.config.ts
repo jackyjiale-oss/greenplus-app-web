@@ -9,7 +9,7 @@ const baseURL = `http://localhost:${String(PORT)}`;
  * environment wins over the `.env*` files. The mock API stays on.
  */
 const BUILD_ENV = {
-  VITE_APP_NAME: 'React Bedrock',
+  VITE_APP_NAME: 'GreenPlus',
   VITE_API_BASE_URL: '/api',
   VITE_APP_ENV: '',
   VITE_DEFAULT_LOCALE: 'en',

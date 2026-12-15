@@ -2,7 +2,7 @@ import { expect, signIn, test } from './fixtures';
 
 test('navigates with the sidebar and titles every page', async ({ page }) => {
   await signIn(page);
-  await expect(page).toHaveTitle('Dashboard · React Bedrock');
+  await expect(page).toHaveTitle('Dashboard · GreenPlus');
 
   await page
     .getByRole('navigation', { name: 'Main navigation' })
@@ -10,7 +10,7 @@ test('navigates with the sidebar and titles every page', async ({ page }) => {
     .click();
 
   await expect(page.getByRole('heading', { level: 1, name: 'Items' })).toBeVisible();
-  await expect(page).toHaveTitle('Items · React Bedrock');
+  await expect(page).toHaveTitle('Items · GreenPlus');
 });
 
 test('shows the 404 page inside the app shell', async ({ page }) => {

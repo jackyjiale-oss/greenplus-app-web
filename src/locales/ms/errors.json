@@ -1,0 +1,22 @@
+{
+  "generic": {
+    "title": "Sesuatu tidak kena",
+    "description": "Ralat yang tidak dijangka telah berlaku. Sila cuba lagi."
+  },
+  "details": "Butiran teknikal",
+  "codes": {
+    "NETWORK_ERROR": "Anda kelihatan di luar talian. Semak sambungan anda dan cuba lagi.",
+    "TIMEOUT": "Pelayan mengambil masa terlalu lama untuk membalas. Sila cuba lagi.",
+    "CANCELLED": "Permintaan telah dibatalkan.",
+    "UNAUTHORIZED": "Sesi anda telah tamat. Sila log masuk semula.",
+    "INVALID_CREDENTIALS": "E-mel atau kata laluan tidak betul.",
+    "FORBIDDEN": "Anda tidak mempunyai kebenaran untuk melakukannya.",
+    "NOT_FOUND": "Kami tidak dapat mencari apa yang anda cari.",
+    "VALIDATION_ERROR": "Beberapa medan memerlukan perhatian anda.",
+    "CONFLICT": "Ini telah diubah di tempat lain. Muat semula dan cuba lagi.",
+    "RATE_LIMITED": "Terlalu banyak permintaan. Sila tunggu sebentar dan cuba lagi.",
+    "SERVER_ERROR": "Pelayan menghadapi masalah. Sila cuba lagi kemudian.",
+    "UNKNOWN": "Ralat yang tidak dijangka telah berlaku. Sila cuba lagi.",
+    "ITEM_LOCKED": "Item ini dikunci dan tidak boleh dipadam."
+  }
+}

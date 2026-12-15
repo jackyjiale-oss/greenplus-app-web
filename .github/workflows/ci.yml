@@ -93,7 +93,7 @@ jobs:
         with:
           context: .
           load: true
-          tags: react-bedrock:ci
+          tags: greenplus-web:ci
           build-args: |
             APP_VERSION=0.0.0-ci
             GIT_SHA=${{ github.sha }}
@@ -101,4 +101,4 @@ jobs:
           cache-to: type=gha,mode=max,scope=ci
       # The smoke test calls `node`, which is preinstalled on the runner (no setup step needed).
       - name: Smoke test
-        run: bash scripts/docker-smoke-test.sh react-bedrock:ci
+        run: bash scripts/docker-smoke-test.sh greenplus-web:ci

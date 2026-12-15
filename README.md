@@ -1,18 +1,18 @@
-# React Bedrock
+# GreenPlus
 
-A neutral, ready-to-use starter for React + TypeScript single-page apps. Design tokens, a component library, data fetching, authentication, translations, error handling, logging, tests, code generators, Docker and CI are already wired up. Clone it and start on your features.
+The GreenPlus website: two portals (the staff console and the company admin portal) over the `greenplus-app-api` backend. It is built on the React Bedrock starter, which already wires up design tokens, a component library, data fetching, authentication, translations (English, Malay and Simplified Chinese), error handling, logging, tests, code generators, Docker and CI.
 
 ## What's inside
 
-| Area               | Choice                                                                                                                                                                                      |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Language and build | TypeScript 6 (strict), React 19, Vite 8, pnpm 12                                                                                                                                            |
-| UI                 | Tailwind CSS v4 with every design token in one file, shadcn/ui (Radix), lucide icons, Sonner toasts, Storybook                                                                              |
-| Data               | TanStack Query, one Axios client with interceptors, Zod validation, Orval code generation, MSW mocks                                                                                        |
-| State              | TanStack Query for server data, Zustand for UI and session state, the URL for filters and pages                                                                                             |
-| App                | React Router (lazy routes, guards), cookie-session auth with permissions, i18next (English and Spanish), locale-aware formatting, error boundaries, a redacting logger with optional Sentry |
-| Quality            | ESLint (type-aware, with architecture rules), Prettier, Vitest + Testing Library, Playwright + axe, Husky + commitlint                                                                      |
-| Delivery           | Docker (nginx, runtime configuration, one image for every environment), GitHub Actions, Dependabot                                                                                          |
+| Area               | Choice                                                                                                                                                                                                        |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Language and build | TypeScript 6 (strict), React 19, Vite 8, pnpm 12                                                                                                                                                              |
+| UI                 | Tailwind CSS v4 with every design token in one file, shadcn/ui (Radix), lucide icons, Sonner toasts, Storybook                                                                                                |
+| Data               | TanStack Query, one Axios client with interceptors, Zod validation, Orval code generation, MSW mocks                                                                                                          |
+| State              | TanStack Query for server data, Zustand for UI and session state, the URL for filters and pages                                                                                                               |
+| App                | React Router (lazy routes, guards), cookie-session auth with permissions, i18next (English, Malay and Simplified Chinese), locale-aware formatting, error boundaries, a redacting logger with optional Sentry |
+| Quality            | ESLint (type-aware, with architecture rules), Prettier, Vitest + Testing Library, Playwright + axe, Husky + commitlint                                                                                        |
+| Delivery           | Docker (nginx, runtime configuration, one image for every environment), GitHub Actions, Dependabot                                                                                                            |
 
 A complete reference feature, "Items" in `src/features/example`, shows every pattern end to end: list, detail, create, edit and delete.
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Smoke test for the production image (spec §10.4). CI runs it after every image build. Locally:
-#   docker build -t react-bedrock:local . && bash scripts/docker-smoke-test.sh react-bedrock:local
+#   docker build -t greenplus-web:local . && bash scripts/docker-smoke-test.sh greenplus-web:local
 # It starts throwaway containers on ports 18080 and 18081 and checks the runtime contract end to end.
 set -euo pipefail
 # Git Bash on Windows rewrites arguments that look like /paths. Switch that off for docker only: with it off
@@ -8,7 +8,7 @@ set -euo pipefail
 docker() { MSYS_NO_PATHCONV=1 command docker "$@"; }
 cd "$(dirname "$0")/.."
 
-IMAGE="${1:-react-bedrock:local}"
+IMAGE="${1:-greenplus-web:local}"
 NAME="bedrock-smoke-$$"
 BASE="http://127.0.0.1:18080"
 PROXY_BASE="http://127.0.0.1:18081"

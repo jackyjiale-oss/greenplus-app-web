@@ -56,7 +56,8 @@
     "change": "Change language",
     "names": {
       "en": "English",
-      "es": "Español"
+      "ms": "Bahasa Melayu",
+      "zh-Hans": "简体中文"
     }
   },
   "datePicker": {

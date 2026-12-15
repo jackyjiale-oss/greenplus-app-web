@@ -10,7 +10,9 @@ describe('translateKey', () => {
     );
     expect(translateKey('errors:codes.NOT_A_CODE')).toBeUndefined();
 
-    await i18n.changeLanguage('es');
-    expect(translateKey('errors:codes.NOT_FOUND')).toBe('No encontramos lo que buscabas.');
+    await i18n.changeLanguage('ms');
+    expect(translateKey('errors:codes.NOT_FOUND')).toBe(
+      'Kami tidak dapat mencari apa yang anda cari.',
+    );
   });
 });

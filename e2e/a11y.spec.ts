@@ -32,7 +32,7 @@ for (const path of [
   });
 }
 
-test('the items list has no violations in Spanish and in dark mode', async ({
+test('the items list has no violations in Malay and in dark mode', async ({
   page,
   makeAxeBuilder,
 }) => {
@@ -41,9 +41,9 @@ test('the items list has no violations in Spanish and in dark mode', async ({
   await expect(page.getByRole('heading', { level: 1, name: 'Items' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Change language' }).click();
-  await page.getByRole('menuitemradio', { name: 'Español' }).click();
-  await page.getByRole('button', { name: 'Cambiar tema' }).click();
-  await page.getByRole('menuitemradio', { name: 'Oscuro' }).click();
+  await page.getByRole('menuitemradio', { name: 'Bahasa Melayu' }).click();
+  await page.getByRole('button', { name: 'Tukar tema' }).click();
+  await page.getByRole('menuitemradio', { name: 'Gelap' }).click();
   await expect(page.getByRole('menu')).toBeHidden();
   await expect(page.getByRole('link', { name: 'Desk lamp', exact: true })).toBeVisible();
 

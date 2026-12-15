@@ -259,7 +259,7 @@ The showcase is a living proof that the tokens and components in this file cover
 | `Design System/Example Screen` | One full screen built only from tokens and components, with no one-off styling                                                                                 |
 | `Design System/Helpers`        | The helpers the showcase pages use (`ColorPair`, `StateMatrix`, `previewState`)                                                                                |
 
-Run it with `pnpm storybook` (dev server at http://localhost:6006) or `pnpm storybook:build` (a static site in `storybook-static/`). The **Theme** toolbar switches light and dark, and the **Locale** toolbar switches en and es, so every page can be checked in both modes and both languages.
+Run it with `pnpm storybook` (dev server at http://localhost:6006) or `pnpm storybook:build` (a static site in `storybook-static/`). The **Theme** toolbar switches light and dark, and the **Locale** toolbar switches en, ms and zh-Hans, so every page can be checked in both modes and both languages.
 
 The pages are MDX files in `src/stories/*.mdx` with supporting CSF stories next to the components. Their helpers live in `src/components/showcase/`, including a small WCAG contrast function with no dependencies. When you add a token or a variant, add it to the matching page so the showcase stays complete.
 
@@ -268,7 +268,7 @@ The pages are MDX files in `src/stories/*.mdx` with supporting CSF stories next 
 - `pnpm storybook` runs it at http://localhost:6006; `pnpm storybook:build` writes a static site to `storybook-static/`.
 - Every primitive has a story in `src/components/ui/<name>.stories.tsx` that shows all its variants. Add or update the story whenever you add a component or variant.
 - Every story renders inside a `MemoryRouter`, so `Link`, `NavLink` and the layout components work. A component that reads the signed-in user (`AppShell`, through `UserMenu`) needs an `AuthProvider` in its story: `app-shell.stories.tsx` supplies one with a fake strategy that is always signed in.
-- The toolbar switches **Theme** (light/dark) and **Locale** (en/es). The **Accessibility** panel runs axe on the current story.
+- The toolbar switches **Theme** (light/dark) and **Locale** (en/ms/zh-Hans). The **Accessibility** panel runs axe on the current story.
 - Stories are CSF3 (`satisfies Meta<typeof Component>`), titled `UI/<Name>` (or `Feedback/<Name>` for feedback components in `src/components/feedback/`, and `Layout/<Name>` for the app shell and other layout components in `src/components/layout/`). Demo copy in stories may be plain English, because stories are not shipped to users.
 
 ## Async state components (`@/components/feedback`)

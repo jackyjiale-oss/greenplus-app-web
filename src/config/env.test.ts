@@ -14,7 +14,7 @@ describe('parseEnv', () => {
 
     expect(result.ok).toBe(true);
     expect(result.env).toMatchObject({
-      VITE_APP_NAME: 'React Bedrock',
+      VITE_APP_NAME: 'GreenPlus',
       VITE_API_BASE_URL: '/api',
       VITE_APP_ENV: 'development',
       VITE_DEFAULT_LOCALE: 'en',
@@ -46,7 +46,7 @@ describe('parseEnv', () => {
     });
 
     expect(result.ok).toBe(true);
-    expect(result.env.VITE_APP_NAME).toBe('React Bedrock');
+    expect(result.env.VITE_APP_NAME).toBe('GreenPlus');
     expect(result.env.VITE_SENTRY_DSN).toBeUndefined();
   });
 

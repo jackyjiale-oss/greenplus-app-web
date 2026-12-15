@@ -1,5 +1,5 @@
 # Production image (spec §10.4): build once, configure at start-up (docs/docker.md).
-#   docker build -t react-bedrock:local --build-arg APP_VERSION=1.2.3 --build-arg GIT_SHA="$(git rev-parse HEAD)" .
+#   docker build -t greenplus-web:local --build-arg APP_VERSION=1.2.3 --build-arg GIT_SHA="$(git rev-parse HEAD)" .
 # The two Node stages run on the build machine's platform. Their output is static files, so images for other
 # platforms (e.g. linux/arm64) need no emulation.
 
@@ -24,7 +24,7 @@ RUN pnpm build && node scripts/csp-script-hashes.mjs dist/index.html > csp-scrip
 FROM nginxinc/nginx-unprivileged:stable-alpine-slim AS runtime
 ARG APP_VERSION
 ARG GIT_SHA
-LABEL org.opencontainers.image.title="react-bedrock" \
+LABEL org.opencontainers.image.title="greenplus-web" \
       org.opencontainers.image.description="React single-page app served by unprivileged nginx, configured at start-up" \
       org.opencontainers.image.version="${APP_VERSION}" \
       org.opencontainers.image.revision="${GIT_SHA}"

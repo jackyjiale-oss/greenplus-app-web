@@ -40,23 +40,23 @@ describe('the language the app starts in', () => {
   });
 
   it('is the saved choice, ahead of the browser language', async () => {
-    expect(await startLanguage({ saved: 'es', browser: ['en-US'] })).toEqual({
-      language: 'es',
-      formatLocale: 'es',
+    expect(await startLanguage({ saved: 'ms', browser: ['en-US'] })).toEqual({
+      language: 'ms',
+      formatLocale: 'ms',
     });
   });
 
   it('is the browser language when nothing is saved', async () => {
-    expect(await startLanguage({ browser: ['fr-FR', 'es-MX'] })).toEqual({
-      language: 'es',
-      formatLocale: 'es',
+    expect(await startLanguage({ browser: ['fr-FR', 'ms-MY'] })).toEqual({
+      language: 'ms',
+      formatLocale: 'ms',
     });
   });
 
   it('is the single browser language when navigator.languages is not defined', async () => {
-    expect(await startLanguage({ browser: null, single: 'es-MX' })).toEqual({
-      language: 'es',
-      formatLocale: 'es',
+    expect(await startLanguage({ browser: null, single: 'ms-MY' })).toEqual({
+      language: 'ms',
+      formatLocale: 'ms',
     });
   });
 
@@ -68,12 +68,12 @@ describe('the language the app starts in', () => {
   });
 
   it('starts the formatters in the starting language, whatever VITE_DEFAULT_LOCALE is', async () => {
-    const other = env.VITE_DEFAULT_LOCALE === 'es' ? 'en' : 'es';
+    const other = env.VITE_DEFAULT_LOCALE === 'ms' ? 'en' : 'ms';
 
     expect((await startLanguage({ saved: other, browser: ['fr-FR'] })).formatLocale).toBe(other);
   });
 
-  it.each([123, { v: 'es' }, ['es']])(
+  it.each([123, { v: 'ms' }, ['ms']])(
     'ignores a saved value that is not a string (%j)',
     async (saved) => {
       expect((await startLanguage({ saved, browser: ['en-US'] })).language).toBe('en');

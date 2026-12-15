@@ -10,7 +10,7 @@ A React 19 + TypeScript 6 (strict) single-page app, built with Vite 8 and pnpm 1
 - **Data:** TanStack Query v5 for all server state, through one Axios client. Zustand for UI and session state only.
 - **Forms and validation:** React Hook Form + Zod 4.
 - **UI:** Tailwind CSS v4 + shadcn/ui (Radix), styled only through design tokens.
-- **Translations:** i18next (en, es).
+- **Translations:** i18next (en, ms, zh-Hans).
 - **Tooling:** MSW mocks, Vitest + Testing Library, Playwright + axe, Storybook 10, Orval, Plop, Docker + nginx.
 
 ## Map

@@ -1,0 +1,72 @@
+{
+  "list": {
+    "title": "项目",
+    "description": "目录中的所有内容，可搜索和排序。",
+    "searchLabel": "搜索项目",
+    "searchPlaceholder": "按名称或描述搜索…",
+    "statusLabel": "按状态筛选",
+    "allStatuses": "所有状态",
+    "caption": "项目",
+    "refreshing": "正在刷新",
+    "emptyTitle": "还没有项目",
+    "emptyDescription": "创建第一个项目即可开始。",
+    "noResultsTitle": "没有匹配的项目",
+    "noResultsDescription": "请尝试其他搜索，或清除筛选条件。",
+    "clearFilters": "清除筛选"
+  },
+  "fields": {
+    "id": "ID",
+    "name": "名称",
+    "description": "描述",
+    "status": "状态",
+    "price": "价格",
+    "quantity": "数量",
+    "createdAt": "创建时间",
+    "updatedAt": "更新时间",
+    "actions": "操作"
+  },
+  "status": {
+    "draft": "草稿",
+    "active": "启用",
+    "archived": "已归档"
+  },
+  "actions": {
+    "create": "新建项目",
+    "edit": "编辑",
+    "editItem": "编辑 {{name}}",
+    "deleteItem": "删除 {{name}}",
+    "copyId": "复制 ID",
+    "copied": "已复制",
+    "export": "导出 CSV"
+  },
+  "detail": {
+    "title": "项目详情",
+    "notFoundTitle": "未找到项目",
+    "notFoundHeading": "找不到该项目",
+    "notFoundDescription": "它可能已被删除，或链接有误。"
+  },
+  "create": {
+    "title": "新建项目",
+    "submit": "创建项目"
+  },
+  "edit": {
+    "title": "编辑项目",
+    "heading": "编辑 {{name}}",
+    "submit": "保存更改"
+  },
+  "form": {
+    "namePlaceholder": "例如：台灯",
+    "descriptionHint": "选填。最多 500 个字符。",
+    "priceHint": "单位：{{currency}}。"
+  },
+  "delete": {
+    "title": "删除 {{name}}？",
+    "description": "这将永久移除该项目。",
+    "confirm": "删除"
+  },
+  "toast": {
+    "created": "已创建 {{name}}",
+    "updated": "已保存 {{name}}",
+    "deleted": "已删除 {{name}}"
+  }
+}

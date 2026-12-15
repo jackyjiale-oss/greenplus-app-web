@@ -16,9 +16,9 @@ describe('i18n', () => {
     expect(i18n.t('actions.close')).toBe('Close');
   });
 
-  it('translates into Spanish', async () => {
-    await i18n.changeLanguage('es');
-    expect(i18n.t('actions.close')).toBe('Cerrar');
+  it('translates into Malay', async () => {
+    await i18n.changeLanguage('ms');
+    expect(i18n.t('actions.close')).toBe('Tutup');
   });
 
   it('accepts namespace-prefixed keys', () => {
@@ -33,20 +33,20 @@ describe('i18n', () => {
 
 describe('language variants', () => {
   it('resolves a regional language to the bundled one', async () => {
-    await i18n.changeLanguage('es-MX');
-    expect(i18n.t('actions.close')).toBe('Cerrar');
+    await i18n.changeLanguage('ms-MY');
+    expect(i18n.t('actions.close')).toBe('Tutup');
   });
 });
 
 describe('changeLocale', () => {
   it('switches language, persists the choice and syncs the document and formatters', async () => {
-    await changeLocale('es');
+    await changeLocale('ms');
 
-    expect(i18n.language).toBe('es');
-    expect(localStore.get(STORAGE_KEYS.locale)).toBe('es');
-    expect(document.documentElement.lang).toBe('es');
+    expect(i18n.language).toBe('ms');
+    expect(localStore.get(STORAGE_KEYS.locale)).toBe('ms');
+    expect(document.documentElement.lang).toBe('ms');
     expect(document.documentElement.dir).toBe('ltr');
-    expect(getFormatLocale()).toBe('es');
+    expect(getFormatLocale()).toBe('ms');
   });
 });
 
@@ -78,7 +78,7 @@ describe('missing translations', () => {
     onTestFinished(() => {
       i18n.removeResourceBundle('en', 'extra');
     });
-    await i18n.changeLanguage('es');
+    await i18n.changeLanguage('ms');
     const logs = captureLogs();
 
     expect(t('extra:onlyEnglish')).toBe('Only in English');

@@ -10,7 +10,11 @@ import { LanguageSwitcher } from './language-switcher';
 
 // Endonyms: a language is named in itself, in every locale. Typed by Locale, so a new bundled
 // language cannot be added without extending this test.
-const NAMES: Record<Locale, string> = { en: 'English', es: 'Español' };
+const NAMES: Record<Locale, string> = {
+  en: 'English',
+  ms: 'Bahasa Melayu',
+  'zh-Hans': '简体中文',
+};
 
 describe('LanguageSwitcher', () => {
   it('lists every bundled locale by its own name and checks the current one', async () => {
@@ -33,11 +37,11 @@ describe('LanguageSwitcher', () => {
     render(<LanguageSwitcher />);
 
     await user.click(screen.getByRole('button', { name: 'Change language' }));
-    await user.click(await screen.findByRole('menuitemradio', { name: 'Español' }));
+    await user.click(await screen.findByRole('menuitemradio', { name: 'Bahasa Melayu' }));
 
-    expect(i18n.language).toBe('es');
-    expect(localStore.get(STORAGE_KEYS.locale)).toBe('es');
-    expect(screen.getByRole('button', { name: 'Cambiar idioma' })).toBeInTheDocument();
+    expect(i18n.language).toBe('ms');
+    expect(localStore.get(STORAGE_KEYS.locale)).toBe('ms');
+    expect(screen.getByRole('button', { name: 'Tukar bahasa' })).toBeInTheDocument();
   });
 
   it('checks the new language when the menu is opened again', async () => {
@@ -45,10 +49,10 @@ describe('LanguageSwitcher', () => {
     render(<LanguageSwitcher />);
 
     await user.click(screen.getByRole('button', { name: 'Change language' }));
-    await user.click(await screen.findByRole('menuitemradio', { name: 'Español' }));
-    await user.click(screen.getByRole('button', { name: 'Cambiar idioma' }));
+    await user.click(await screen.findByRole('menuitemradio', { name: 'Bahasa Melayu' }));
+    await user.click(screen.getByRole('button', { name: 'Tukar bahasa' }));
 
-    expect(await screen.findByRole('menuitemradio', { name: 'Español' })).toHaveAttribute(
+    expect(await screen.findByRole('menuitemradio', { name: 'Bahasa Melayu' })).toHaveAttribute(
       'aria-checked',
       'true',
     );

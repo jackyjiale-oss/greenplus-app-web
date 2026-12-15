@@ -3,7 +3,8 @@ import { format as formatPattern } from 'date-fns/format';
 import { formatDistance } from 'date-fns/formatDistance';
 import { isValid } from 'date-fns/isValid';
 import { enUS } from 'date-fns/locale/en-US';
-import { es } from 'date-fns/locale/es';
+import { ms } from 'date-fns/locale/ms';
+import { zhCN } from 'date-fns/locale/zh-CN';
 import { parseISO } from 'date-fns/parseISO';
 
 import type { Locale } from '@/config/constants';
@@ -14,7 +15,7 @@ import { getFormatLocale } from './format-locale';
 export { getFormatLocale, setFormatLocale } from './format-locale';
 
 /** One entry per bundled locale. Add the matching date-fns locale when you add a language. */
-const DATE_FNS_LOCALES = { en: enUS, es } satisfies Record<Locale, DateFnsLocale>;
+const DATE_FNS_LOCALES = { en: enUS, ms, 'zh-Hans': zhCN } satisfies Record<Locale, DateFnsLocale>;
 
 /** The date-fns locale for the current UI language (e.g. for the Calendar component). */
 export function getDateFnsLocale(locale: Locale = getFormatLocale()): DateFnsLocale {
@@ -31,7 +32,7 @@ export interface FormatOptions {
 const toDate = (value: DateInput): Date =>
   typeof value === 'string' ? parseISO(value) : new Date(value);
 
-/** Localised medium date: "Jan 5, 2026" / "5 ene 2026". Returns '' for invalid input. */
+/** Localised medium date: "Jan 5, 2026" / "5 Jan 2026". Returns '' for invalid input. */
 export function formatDate(
   value: DateInput,
   { locale = getFormatLocale() }: FormatOptions = {},

@@ -1,0 +1,20 @@
+{
+  "required": "Medan ini diperlukan",
+  "invalidType": "Masukkan nilai yang sah",
+  "tooShort": "Gunakan sekurang-kurangnya {{count}} aksara",
+  "tooLong": "Gunakan paling banyak {{count}} aksara",
+  "tooSmall": "Mestilah sekurang-kurangnya {{minimum}}",
+  "tooSmallExclusive": "Mestilah lebih besar daripada {{minimum}}",
+  "tooBig": "Mestilah paling banyak {{maximum}}",
+  "tooBigExclusive": "Mestilah kurang daripada {{maximum}}",
+  "tooFewItems": "Pilih sekurang-kurangnya {{count}} item",
+  "tooManyItems": "Pilih paling banyak {{count}} item",
+  "email": "Masukkan alamat e-mel yang sah",
+  "url": "Masukkan URL yang sah",
+  "invalidFormat": "Format tidak sah",
+  "invalidOption": "Pilih salah satu pilihan yang tersedia",
+  "server": {
+    "ALREADY_EXISTS": "Nilai ini sudah digunakan",
+    "INVALID": "Nilai ini tidak sah"
+  }
+}

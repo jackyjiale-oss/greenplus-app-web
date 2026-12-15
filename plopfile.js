@@ -8,7 +8,7 @@ const nodeRequire = createRequire(import.meta.url);
 const FEATURE = 'src/features/{{kebabCase name}}';
 const RESOURCES = 'src/core/i18n/resources.ts';
 const TEMPLATES = 'plop/templates/feature';
-/** A folder of src/locales is a locale when it is named like a language code (en, es, pt-BR). */
+/** A folder of src/locales is a locale when it is named like a language code (en, ms, zh-Hans). */
 const LOCALE_CODE = /^[A-Za-z][A-Za-z0-9-]*$/;
 const NO_LOCALES =
   'src/locales has no locale folder: add src/locales/<code>/ (docs/i18n.md, "Adding a language")';

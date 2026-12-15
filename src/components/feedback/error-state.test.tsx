@@ -36,13 +36,13 @@ describe('ErrorState', () => {
     expect(message).not.toHaveTextContent('Something went wrong');
   });
 
-  it('does not repeat its title in the Spanish message either', async () => {
-    await i18n.changeLanguage('es');
+  it('does not repeat its title in the Malay message either', async () => {
+    await i18n.changeLanguage('ms');
     render(<ErrorState error={new Error('Kaboom')} showDetails={false} />);
 
-    expect(screen.getByRole('heading', { name: 'Algo salió mal' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Sesuatu tidak kena' })).toBeInTheDocument();
     expect(
-      screen.getByText('Se produjo un error inesperado. Inténtalo de nuevo.'),
+      screen.getByText('Ralat yang tidak dijangka telah berlaku. Sila cuba lagi.'),
     ).toBeInTheDocument();
   });
 
@@ -97,9 +97,9 @@ describe('ErrorState', () => {
   });
 
   it('is translated', async () => {
-    await i18n.changeLanguage('es');
+    await i18n.changeLanguage('ms');
     render(<ErrorState onRetry={() => undefined} />);
-    expect(screen.getByRole('button', { name: 'Reintentar' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Cuba lagi' })).toBeInTheDocument();
   });
 });
 

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="application-name" content="%VITE_APP_NAME%" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>React Bedrock</title>
+    <title>GreenPlus</title>
     <!-- Runtime config (spec §4): defines window.__APP_CONFIG__ before the app bundle runs. -->
     <script src="/config.js"></script>
     <!--
@@ -19,7 +19,7 @@
         var meta = document.querySelector('meta[name="application-name"]');
         var built = ((meta && meta.getAttribute('content')) || '').trim();
         if (built.charAt(0) === '%') built = '';
-        var name = String(cfg.VITE_APP_NAME || '').trim() || built || 'React Bedrock';
+        var name = String(cfg.VITE_APP_NAME || '').trim() || built || 'GreenPlus';
         var slug = name
           .toLowerCase()
           .replace(/[^a-z0-9]+/g, '-')

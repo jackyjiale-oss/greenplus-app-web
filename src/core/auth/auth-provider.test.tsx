@@ -146,7 +146,7 @@ describe('AuthProvider', () => {
   it('tells the user in their language', async () => {
     const user = userEvent.setup();
     const notice = vi.spyOn(notify, 'warning');
-    await i18n.changeLanguage('es');
+    await i18n.changeLanguage('ms');
     server.use(
       mock.post(apiUrl('/auth/logout'), () =>
         HttpResponse.json({ code: 'SERVER' }, { status: 500 }),
@@ -158,10 +158,10 @@ describe('AuthProvider', () => {
 
     expect(await screen.findByText('Signed out')).toBeInTheDocument();
     expect(notice).toHaveBeenCalledExactlyOnceWith(
-      'Has cerrado la sesión aquí, pero no pudimos comunicarnos con el servidor. Cierra el navegador para terminar la sesión en este equipo.',
+      'Anda telah log keluar di sini, tetapi kami tidak dapat menghubungi pelayan. Tutup pelayar untuk menamatkan sesi pada komputer ini.',
       expect.objectContaining({
         duration: Infinity,
-        action: expect.objectContaining({ label: 'Cerrar' }) as unknown,
+        action: expect.objectContaining({ label: 'Tutup' }) as unknown,
       }),
     );
   });

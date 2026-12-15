@@ -23,7 +23,7 @@ function isHttpUrlOrAbsolutePath(value: string): boolean {
 
 /** Every configuration value, each with a safe default so the app starts with no .env at all. */
 export const envSchema = z.object({
-  VITE_APP_NAME: z.string().min(1).default('React Bedrock'),
+  VITE_APP_NAME: z.string().min(1).default('GreenPlus'),
   VITE_API_BASE_URL: z
     .string()
     .refine(isHttpUrlOrAbsolutePath, {

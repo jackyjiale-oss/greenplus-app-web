@@ -1,0 +1,22 @@
+{
+  "generic": {
+    "title": "出了点问题",
+    "description": "发生了意外错误。请重试。"
+  },
+  "details": "技术详情",
+  "codes": {
+    "NETWORK_ERROR": "您似乎已离线。请检查网络连接后重试。",
+    "TIMEOUT": "服务器响应时间过长。请重试。",
+    "CANCELLED": "请求已取消。",
+    "UNAUTHORIZED": "您的会话已过期。请重新登录。",
+    "INVALID_CREDENTIALS": "电子邮箱或密码不正确。",
+    "FORBIDDEN": "您无权执行此操作。",
+    "NOT_FOUND": "找不到您要查找的内容。",
+    "VALIDATION_ERROR": "部分字段需要您留意。",
+    "CONFLICT": "这已在其他地方被更改。请刷新后重试。",
+    "RATE_LIMITED": "请求过多。请稍候再试。",
+    "SERVER_ERROR": "服务器遇到问题。请稍后再试。",
+    "UNKNOWN": "发生了意外错误。请重试。",
+    "ITEM_LOCKED": "此项目已锁定，无法删除。"
+  }
+}

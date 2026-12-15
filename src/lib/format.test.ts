@@ -24,7 +24,7 @@ describe('format helpers', () => {
 
   it('formats dates and date-times for the requested locale', () => {
     expect(formatDate(ISO, { locale: 'en' })).toBe('Jan 5, 2026');
-    expect(formatDate(ISO, { locale: 'es' })).toBe('5 ene 2026');
+    expect(formatDate(ISO, { locale: 'ms' })).toBe('5 Jan 2026');
     expect(formatDateTime(ISO, { locale: 'en' })).toBe('Jan 5, 2026, 10:00 AM');
   });
 
@@ -38,14 +38,14 @@ describe('format helpers', () => {
     // A date-only string is local midnight, so it round-trips.
     expect(formatISODate('2026-01-05')).toBe('2026-01-05');
     // The UI language does not change it.
-    setFormatLocale('es');
+    setFormatLocale('ms');
     expect(formatISODate(new Date(2026, 0, 5))).toBe('2026-01-05');
   });
 
   it('formats relative time', () => {
     const base = new Date('2026-01-08T10:00:00Z');
     expect(formatRelative(ISO, { base, locale: 'en' })).toBe('3 days ago');
-    expect(formatRelative(ISO, { base, locale: 'es' })).toBe('hace 3 días');
+    expect(formatRelative(ISO, { base, locale: 'ms' })).toBe('3 hari yang lalu');
   });
 
   it('returns an empty string for invalid dates', () => {
@@ -57,7 +57,7 @@ describe('format helpers', () => {
 
   it('formats currency with the configured default currency', () => {
     expect(formatCurrency(1234.5, { locale: 'en', currency: 'USD' })).toBe('$1,234.50');
-    expect(formatCurrency(1234.5, { locale: 'es', currency: 'USD' })).toMatch(/1234,50/);
+    expect(formatCurrency(1234.5, { locale: 'ms', currency: 'USD' })).toMatch(/1,234\.50/);
     // No currency given: VITE_DEFAULT_CURRENCY, whatever a developer's .env.local sets.
     expect(formatCurrency(1234.5, { locale: 'en' })).toBe(
       formatCurrency(1234.5, { locale: 'en', currency: env.VITE_DEFAULT_CURRENCY }),
@@ -73,10 +73,14 @@ describe('format helpers', () => {
   });
 
   it('follows the current UI locale when none is given', () => {
-    setFormatLocale('es');
-    expect(getFormatLocale()).toBe('es');
-    expect(formatDate(ISO)).toBe('5 ene 2026');
-    expect(getDateFnsLocale().code).toBe('es');
+    setFormatLocale('ms');
+    expect(getFormatLocale()).toBe('ms');
+    expect(formatDate(ISO)).toBe('5 Jan 2026');
+    expect(getDateFnsLocale().code).toBe('ms');
+
+    setFormatLocale('zh-CN');
+    expect(getFormatLocale()).toBe('zh-Hans');
+    expect(getDateFnsLocale().code).toBe('zh-CN');
 
     setFormatLocale('xx-unsupported');
     expect(getFormatLocale()).toBe(env.VITE_DEFAULT_LOCALE);

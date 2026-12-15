@@ -1,14 +1,6 @@
-import { isLocale, type Locale } from '@/config/constants';
+import { type Locale, matchLocale } from '@/config/constants';
 
-/**
- * Maps a BCP 47 language tag ('es-MX') to a bundled locale ('es'), or undefined. The tag is not
- * trusted to be a string: the saved choice comes from storage, which anything can write to.
- */
-export function matchLocale(tag: unknown): Locale | undefined {
-  if (typeof tag !== 'string') return undefined;
-  const base = tag.toLowerCase().split('-')[0];
-  return isLocale(base) ? base : undefined;
-}
+export { matchLocale };
 
 export interface DetectLocaleInput {
   /** The user's saved choice (from storage). Not trusted to be a string. */

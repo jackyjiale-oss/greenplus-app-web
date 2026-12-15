@@ -17,7 +17,7 @@ import { Spinner } from './spinner';
 
 describe('built-in labels are translated', () => {
   it('Dialog close button', async () => {
-    await i18n.changeLanguage('es');
+    await i18n.changeLanguage('ms');
     render(
       <Dialog open>
         <DialogContent>
@@ -26,7 +26,7 @@ describe('built-in labels are translated', () => {
         </DialogContent>
       </Dialog>,
     );
-    expect(screen.getByRole('button', { name: 'Cerrar' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Tutup' })).toBeInTheDocument();
   });
 
   it('Pagination landmark, links and ellipsis', () => {

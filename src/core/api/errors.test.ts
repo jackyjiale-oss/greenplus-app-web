@@ -128,8 +128,10 @@ describe('toAppError', () => {
 describe('getErrorMessage', () => {
   it('translates known codes', async () => {
     expect(getErrorMessage(responseError(403, {}))).toBe("You don't have permission to do that.");
-    await i18n.changeLanguage('es');
-    expect(getErrorMessage(responseError(403, {}))).toBe('No tienes permiso para hacer eso.');
+    await i18n.changeLanguage('ms');
+    expect(getErrorMessage(responseError(403, {}))).toBe(
+      'Anda tidak mempunyai kebenaran untuk melakukannya.',
+    );
   });
 
   it('prefers a translation for backend-specific codes, then the server message for 4xx', () => {

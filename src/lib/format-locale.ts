@@ -1,4 +1,4 @@
-import { isLocale, type Locale } from '@/config/constants';
+import { type Locale, matchLocale } from '@/config/constants';
 import { env } from '@/config/env';
 
 /**
@@ -9,8 +9,7 @@ let currentLocale: Locale = env.VITE_DEFAULT_LOCALE;
 
 /** Called by core/i18n whenever the UI language changes. */
 export function setFormatLocale(locale: string): void {
-  const base = locale.toLowerCase().split('-')[0] ?? '';
-  currentLocale = isLocale(base) ? base : env.VITE_DEFAULT_LOCALE;
+  currentLocale = matchLocale(locale) ?? env.VITE_DEFAULT_LOCALE;
 }
 
 export function getFormatLocale(): Locale {

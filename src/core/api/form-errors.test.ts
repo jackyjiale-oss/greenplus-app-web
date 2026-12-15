@@ -60,9 +60,9 @@ describe('applyServerErrors', () => {
     });
 
     it('translates into the current language', async () => {
-      await i18n.changeLanguage('es');
+      await i18n.changeLanguage('ms');
 
-      expect(applyFields({ name: 'ALREADY_EXISTS' })('name')).toBe('Este valor ya está en uso');
+      expect(applyFields({ name: 'ALREADY_EXISTS' })('name')).toBe('Nilai ini sudah digunakan');
     });
   });
 });

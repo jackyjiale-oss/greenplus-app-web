@@ -52,14 +52,14 @@ describe('DatePicker', () => {
   });
 
   it('names the selected day in the current language', async () => {
-    await i18n.changeLanguage('es');
+    await i18n.changeLanguage('ms');
     const user = userEvent.setup();
     render(<DatePicker value={new Date(2026, 0, 5)} onChange={vi.fn()} />);
 
-    await user.click(screen.getByRole('button', { name: /5 ene 2026/ }));
+    await user.click(screen.getByRole('button', { name: /5 Jan 2026/ }));
 
     expect(
-      await screen.findByRole('button', { name: 'lunes, 5 de enero de 2026, seleccionado' }),
+      await screen.findByRole('button', { name: 'Isnin, 5 Januari 2026, dipilih' }),
     ).toBeInTheDocument();
   });
 
@@ -185,11 +185,11 @@ describe('DatePicker', () => {
     });
 
     it('describes the value in the current language', async () => {
-      await i18n.changeLanguage('es');
+      await i18n.changeLanguage('ms');
       render(<Labelled value={new Date(2026, 0, 5)} />);
 
       expect(screen.getByRole('button', { name: /Due date/ })).toHaveAccessibleDescription(
-        '5 ene 2026',
+        '5 Jan 2026',
       );
     });
   });

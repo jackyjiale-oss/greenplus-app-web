@@ -1,0 +1,118 @@
+{
+  "actions": {
+    "close": "Tutup",
+    "more": "Lagi",
+    "retry": "Cuba lagi",
+    "reload": "Muat semula halaman",
+    "cancel": "Batal",
+    "confirm": "Sahkan",
+    "backToDashboard": "Kembali ke papan pemuka"
+  },
+  "status": {
+    "loading": "Memuatkan",
+    "offline": "Anda di luar talian. Perubahan tidak dapat disimpan sehingga sambungan anda pulih.",
+    "navigating": "Memuatkan halaman"
+  },
+  "pagination": {
+    "label": "Penomboran halaman",
+    "previous": "Sebelumnya",
+    "next": "Seterusnya",
+    "previousPage": "Pergi ke halaman sebelumnya",
+    "nextPage": "Pergi ke halaman seterusnya",
+    "morePages": "Lebih banyak halaman",
+    "firstPage": "Pergi ke halaman pertama",
+    "lastPage": "Pergi ke halaman terakhir",
+    "pageOf": "Halaman {{page}} daripada {{pageCount}}",
+    "rowsPerPage": "Baris setiap halaman",
+    "total": "{{count}} jumlah"
+  },
+  "breadcrumb": {
+    "label": "Jejak navigasi"
+  },
+  "theme": {
+    "change": "Tukar tema",
+    "light": "Cerah",
+    "dark": "Gelap",
+    "system": "Sistem"
+  },
+  "states": {
+    "empty": {
+      "title": "Belum ada apa-apa di sini",
+      "description": "Apabila ada sesuatu untuk dipaparkan, ia akan muncul di sini."
+    },
+    "forbidden": {
+      "title": "Anda tidak mempunyai akses ke halaman ini",
+      "description": "Minta pentadbir untuk kebenaran yang anda perlukan."
+    },
+    "notFound": {
+      "title": "Kami tidak dapat mencari halaman itu",
+      "description": "Semak alamat, atau kembali ke papan pemuka."
+    }
+  },
+  "notifications": {
+    "label": "Pemberitahuan"
+  },
+  "language": {
+    "change": "Tukar bahasa",
+    "names": {
+      "en": "English",
+      "ms": "Bahasa Melayu",
+      "zh-Hans": "简体中文"
+    }
+  },
+  "datePicker": {
+    "placeholder": "Pilih tarikh",
+    "dialog": "Pemilih tarikh",
+    "previousMonth": "Pergi ke bulan sebelumnya",
+    "nextMonth": "Pergi ke bulan seterusnya",
+    "navigation": "Navigasi bulan",
+    "today": "Hari ini",
+    "selected": "dipilih"
+  },
+  "unsaved": {
+    "title": "Tinggalkan halaman ini?",
+    "description": "Anda mempunyai perubahan yang belum disimpan. Perubahan itu akan hilang jika anda keluar.",
+    "leave": "Tinggalkan",
+    "stay": "Kekal"
+  },
+  "nav": {
+    "label": "Navigasi utama",
+    "description": "Pautan ke setiap bahagian aplikasi",
+    "open": "Buka navigasi",
+    "collapse": "Kuncupkan bar sisi",
+    "expand": "Kembangkan bar sisi",
+    "dashboard": "Papan pemuka",
+    "items": "Item"
+  },
+  "a11y": {
+    "skipToContent": "Langkau ke kandungan utama"
+  },
+  "auth": {
+    "signOut": "Log keluar",
+    "title": "Log masuk",
+    "description": "Masukkan e-mel dan kata laluan anda untuk meneruskan.",
+    "email": "E-mel",
+    "password": "Kata laluan",
+    "signIn": "Log masuk",
+    "signOutIncomplete": "Anda telah log keluar di sini, tetapi kami tidak dapat menghubungi pelayan. Tutup pelayar untuk menamatkan sesi pada komputer ini.",
+    "demoHint": "Akaun demo API tiruan: {{admin}} (semua kebenaran) atau {{viewer}} (baca sahaja). Kata laluan: {{password}}"
+  },
+  "userMenu": {
+    "open": "Buka menu pengguna untuk {{name}}"
+  },
+  "about": {
+    "version": "Versi {{version}} ({{sha}})"
+  },
+  "pages": {
+    "login": "Log masuk",
+    "dashboard": "Papan pemuka",
+    "forbidden": "Akses ditolak",
+    "notFound": "Halaman tidak ditemui"
+  },
+  "dashboard": {
+    "welcome": "Selamat kembali, {{name}}.",
+    "emptyTitle": "Papan pemuka anda kosong",
+    "emptyDescription": "Tambah widget untuk angka yang penting bagi pasukan anda.",
+    "goToItems": "Semak imbas item"
+  }
+}
