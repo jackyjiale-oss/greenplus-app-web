@@ -52,22 +52,25 @@ export function AuthProvider({ children, strategy = authStrategy }: AuthProvider
     [queryClient],
   );
 
-  useEffect(
-    () =>
-      registerHttpAuth({
-        // Arrows, not `strategy.prepareRequest`: a class-based strategy's methods need their `this`.
-        prepareRequest: (config) => strategy.prepareRequest(config),
-        refresh: () => strategy.refresh(),
-        // Signed in elsewhere is worth telling apart (the login page says so); anything else expired.
-        onSessionExpired: (cause) => {
-          endSession(cause.code === 'auth.session_replaced' ? 'replaced' : 'expired');
-        },
-        // The step-up dialog proves the identity through `strategy.stepUp` (which keeps the new access
-        // token) and then resolves the request; the HTTP layer retries the held requests after it.
-        stepUp: () => stepUpController.request(),
-      }),
-    [strategy, endSession],
-  );
+  useEffect(() => {
+    const unregister = registerHttpAuth({
+      // Arrows, not `strategy.prepareRequest`: a class-based strategy's methods need their `this`.
+      prepareRequest: (config) => strategy.prepareRequest(config),
+      refresh: () => strategy.refresh(),
+      // Signed in elsewhere is worth telling apart (the login page says so); anything else expired.
+      onSessionExpired: (cause) => {
+        endSession(cause.code === 'auth.session_replaced' ? 'replaced' : 'expired');
+      },
+      // The step-up dialog proves the identity through `strategy.stepUp` (which keeps the new access
+      // token) and then resolves the request; the HTTP layer retries the held requests after it.
+      stepUp: () => stepUpController.request(),
+    });
+    return () => {
+      unregister();
+      // Requests held for a step-up fail rather than hang once nobody can answer it (unmount, hot reload).
+      stepUpController.cancel();
+    };
+  }, [strategy, endSession]);
 
   // The in-memory access token belongs to the mounted provider: it goes when the provider unmounts (a
   // test's cleanup, a hot reload), so it cannot leak into the next mount. The refresh token stays and
@@ -160,8 +163,10 @@ export function AuthProvider({ children, strategy = authStrategy }: AuthProvider
     } finally {
       endSession('signed-out');
       // The HTTP layer may have ended the session as expired while the logout waited for a refresh;
-      // the user still asked to sign out, and that is what the next screen should say.
-      if (useSessionStore.getState().endReason !== 'signed-out') {
+      // the user still asked to sign out, and that is what the next screen should say. Never over
+      // `replaced`: "this account signed in somewhere else" is a security signal the user must see.
+      const { endReason } = useSessionStore.getState();
+      if (endReason === 'expired' || endReason === null) {
         useSessionStore.getState().clear('signed-out');
       }
     }

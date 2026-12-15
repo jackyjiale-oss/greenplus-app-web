@@ -25,9 +25,21 @@ export interface HttpAuthAdapter {
   /**
    * Asks the user to prove their identity again after a 403 `auth.step_up_required`. Resolves once the
    * step-up succeeded (the request is then retried once) and rejects when the user cancels it (the
-   * request fails with the original 403). Without it, the 403 just fails.
+   * request fails with the original 403), with a `StepUpCancelledError`. Without it, the 403 just fails.
    */
   stepUp?: () => Promise<void>;
+}
+
+/**
+ * How `stepUp` rejects when the user cancels the step-up (or the session ends meanwhile). The HTTP layer
+ * tells it apart from a step-up that failed for another reason, which it logs as a fault.
+ */
+export class StepUpCancelledError extends Error {
+  override readonly name = 'StepUpCancelledError';
+
+  constructor() {
+    super('The step-up was cancelled.');
+  }
 }
 
 let adapter: HttpAuthAdapter | null = null;

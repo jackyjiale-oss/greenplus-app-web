@@ -13,6 +13,11 @@ declare module 'axios' {
     _retried?: boolean;
     /** Internal: marks the single retry after a successful step-up; it never asks for another. */
     _steppedUp?: boolean;
+    /**
+     * Internal: marks the step-up request itself (`tokenStrategy.stepUp` sets it); its own 403 never waits
+     * for a step-up.
+     */
+    _stepUpRequest?: boolean;
     /** Internal: how many step-ups had completed when the request was sent. */
     _stepUpEpoch?: number;
     /** Internal: how many session refreshes had completed when the request was sent. */

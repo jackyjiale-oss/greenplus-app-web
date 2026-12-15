@@ -33,6 +33,9 @@ const AUTH_CALL = { skipAuthRefresh: true, silent: true };
  */
 const RENEWABLE_AUTH_CALL = { silent: true };
 
+/** The step-up call is flagged, so the HTTP layer never holds its own 403 for another step-up. */
+const STEP_UP_CALL = { ...RENEWABLE_AUTH_CALL, _stepUpRequest: true };
+
 const isPermission = (value: string): value is Permission =>
   (PERMISSIONS as readonly string[]).includes(value);
 
@@ -165,7 +168,7 @@ export const tokenStrategy: AuthStrategy = {
   },
 
   async stepUp(input) {
-    const { data } = await http.post<unknown>('/auth/step-up', input, RENEWABLE_AUTH_CALL);
+    const { data } = await http.post<unknown>('/auth/step-up', input, STEP_UP_CALL);
     setAccessToken(stepUpSchema.parse(data).accessToken);
   },
 

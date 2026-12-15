@@ -48,13 +48,19 @@ interface RecordedOptions {
   url: string | undefined;
   skipAuthRefresh: boolean | undefined;
   silent: boolean | undefined;
+  stepUpRequest: boolean | undefined;
 }
 
 /** What `http` is asked to send while `run` is in progress (the request config, before the auth adapter). */
 async function recordOptions(run: () => Promise<unknown>): Promise<RecordedOptions[]> {
   const seen: RecordedOptions[] = [];
   const id = http.interceptors.request.use((config) => {
-    seen.push({ url: config.url, skipAuthRefresh: config.skipAuthRefresh, silent: config.silent });
+    seen.push({
+      url: config.url,
+      skipAuthRefresh: config.skipAuthRefresh,
+      silent: config.silent,
+      stepUpRequest: config._stepUpRequest,
+    });
     return config;
   });
   try {
@@ -398,9 +404,11 @@ describe('tokenStrategy with an expired access token', () => {
 describe('tokenStrategy request options', () => {
   // Sign-in and refresh must not start a refresh of their own (a 401 is their answer, and the refresh
   // would wait for itself; see HttpAuthAdapter). Logout, step-up and /auth/me do: their 401 only ever
-  // means an expired access token (a wrong step-up credential is a 400).
-  const AUTH_CALL = { skipAuthRefresh: true, silent: true };
-  const RENEWABLE = { skipAuthRefresh: undefined, silent: true };
+  // means an expired access token (a wrong step-up credential is a 400). The step-up is flagged, so its
+  // own 403 never waits for a step-up.
+  const AUTH_CALL = { skipAuthRefresh: true, silent: true, stepUpRequest: undefined };
+  const RENEWABLE = { skipAuthRefresh: undefined, silent: true, stepUpRequest: undefined };
+  const STEP_UP = { skipAuthRefresh: undefined, silent: true, stepUpRequest: true };
 
   const challenge = async () => {
     const outcome = await tokenStrategy.login({
@@ -440,7 +448,7 @@ describe('tokenStrategy request options', () => {
     [
       'stepUp',
       '/auth/step-up',
-      RENEWABLE,
+      STEP_UP,
       async () => {
         await signInAsStaff();
         await tokenStrategy.stepUp({ password: DEMO_PASSWORD });

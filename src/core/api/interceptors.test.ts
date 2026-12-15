@@ -7,7 +7,7 @@ import { createRequestId } from '@/lib/id';
 import { apiUrl } from '@/mocks/api-url';
 import { server } from '@/mocks/server';
 
-import type { HttpAuthAdapter } from './auth-bridge';
+import { type HttpAuthAdapter, StepUpCancelledError } from './auth-bridge';
 import { AppError } from './errors';
 import { installInterceptors } from './interceptors';
 
@@ -634,8 +634,8 @@ describe('installInterceptors: step-up', () => {
 
   it('cancelled step-up rejects with the original error and no toast', async () => {
     stepUpServer();
-    const { instance, notifyError } = setup(
-      adapter({ stepUp: () => Promise.reject(new Error('cancelled')) }),
+    const { instance, notifyError, entries } = setup(
+      adapter({ stepUp: () => Promise.reject(new StepUpCancelledError()) }),
     );
 
     await expect(instance.get('/sensitive')).rejects.toMatchObject({
@@ -645,13 +645,44 @@ describe('installInterceptors: step-up', () => {
     });
 
     expect(notifyError).not.toHaveBeenCalled();
+    expect(entries.find((entry) => entry.message === 'HTTP step-up cancelled')).toMatchObject({
+      level: 'debug',
+      context: { code: 'auth.step_up_required', url: '/sensitive' },
+    });
+    expect(entries.filter((entry) => entry.level === 'warn' || entry.level === 'error')).toEqual(
+      [],
+    );
+  });
+
+  it('logs a step-up that failed for another reason at warn, and still throws the original 403', async () => {
+    stepUpServer();
+    const { instance, notifyError, entries } = setup(
+      adapter({ stepUp: () => Promise.reject(new TypeError('dialog bug')) }),
+    );
+
+    await expect(instance.get('/sensitive')).rejects.toMatchObject({
+      code: 'auth.step_up_required',
+      status: 403,
+    });
+
+    expect(notifyError).not.toHaveBeenCalled();
+    expect(entries.filter((entry) => entry.level === 'warn')).toMatchObject([
+      {
+        message: 'HTTP step-up failed',
+        context: {
+          code: 'auth.step_up_required',
+          url: '/sensitive',
+          stepUpError: { name: 'AppError', cause: { name: 'TypeError', message: 'dialog bug' } },
+        },
+      },
+    ]);
   });
 
   it('asks again after a cancelled step-up, for the next request', async () => {
     const state = stepUpServer();
     const stepUp = vi
       .fn<() => Promise<void>>()
-      .mockRejectedValueOnce(new Error('cancelled'))
+      .mockRejectedValueOnce(new StepUpCancelledError())
       .mockImplementationOnce(() => {
         state.steppedUp = true;
         return Promise.resolve();
@@ -696,6 +727,18 @@ describe('installInterceptors: step-up', () => {
       expect(stepUp).not.toHaveBeenCalled();
     },
   );
+
+  it('never holds a request flagged as the step-up, whatever its URL', async () => {
+    server.use(mock.post(apiUrl('/v2/reauth'), () => problemBody(403, 'auth.step_up_required')));
+    const stepUp = vi.fn(() => Promise.resolve());
+    const { instance } = setup(adapter({ stepUp }));
+
+    await expect(
+      instance.post('/v2/reauth', {}, { silent: true, _stepUpRequest: true }),
+    ).rejects.toMatchObject({ code: 'auth.step_up_required' });
+
+    expect(stepUp).not.toHaveBeenCalled();
+  });
 
   it('throws the 403 when no step-up is registered, without a toast', async () => {
     stepUpServer();

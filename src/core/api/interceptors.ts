@@ -2,7 +2,7 @@ import { type AxiosInstance, type InternalAxiosRequestConfig, isAxiosError } fro
 
 import type { Logger } from '@/core/logger';
 
-import type { HttpAuthAdapter } from './auth-bridge';
+import { type HttpAuthAdapter, StepUpCancelledError } from './auth-bridge';
 import { type AppError, toAppError } from './errors';
 
 export interface InterceptorDeps {
@@ -20,7 +20,7 @@ const NOTIFIED_CODES = new Set(['NETWORK_ERROR', 'TIMEOUT']);
 /** The API's 403 that asks for a step-up: it is handled by holding the request, never toasted. */
 const STEP_UP_REQUIRED = 'auth.step_up_required';
 
-/** The request that performs the step-up: its own 403 must never wait for a step-up. */
+/** The step-up endpoint: a second guard, for a step-up request sent without `_stepUpRequest`. */
 const STEP_UP_PATH = 'auth/step-up';
 
 /** Gets a toast (unless the request is `silent`): any 403 but a step-up, offline, a timeout. */
@@ -56,9 +56,12 @@ function withoutQuery(url: string | undefined): string | undefined {
   return end === -1 ? url : url.slice(0, end);
 }
 
-/** Whether the request is the step-up itself (`/auth/step-up` or `auth/step-up`, with any query). */
+/**
+ * Whether the request is the step-up itself: flagged `_stepUpRequest` (the strategy's call), or sent to
+ * `/auth/step-up` (`auth/step-up` too, with any query), as a generated client would.
+ */
 const isStepUpRequest = (config: InternalAxiosRequestConfig) =>
-  withoutQuery(config.url)?.replace(/^\/+/, '') === STEP_UP_PATH;
+  config._stepUpRequest === true || withoutQuery(config.url)?.replace(/^\/+/, '') === STEP_UP_PATH;
 
 /** What every log entry about a request carries. The URL has no query string or fragment. */
 function requestContext(appError: AppError, config: InternalAxiosRequestConfig | undefined) {
@@ -185,9 +188,17 @@ export function installInterceptors(instance: AxiosInstance, deps: InterceptorDe
             });
         }
         await steppingUp;
-      } catch {
-        // Cancelled: the caller gets the 403 it would have had, and no toast (the user chose this).
-        deps.logger.debug('HTTP step-up cancelled', requestContext(appError, config));
+      } catch (stepUpError) {
+        // The caller gets the 403 it would have had, and no toast. Cancelled is the user's choice; any
+        // other rejection is a fault in the step-up, logged summarised (never the raw error).
+        if (stepUpError instanceof StepUpCancelledError) {
+          deps.logger.debug('HTTP step-up cancelled', requestContext(appError, config));
+        } else {
+          deps.logger.warn('HTTP step-up failed', {
+            ...requestContext(appError, config),
+            stepUpError: toAppError(stepUpError),
+          });
+        }
         throw appError;
       }
       deps.logger.debug(

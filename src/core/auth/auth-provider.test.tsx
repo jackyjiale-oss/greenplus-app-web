@@ -444,6 +444,21 @@ describe('AuthProvider: why the session ended', () => {
     expect(await screen.findByText('Ended: replaced')).toBeInTheDocument();
   });
 
+  it('says replaced, not signed-out, when the user signs out of a session already replaced', async () => {
+    const user = userEvent.setup();
+    const notice = vi.spyOn(notify, 'warning');
+    render(<Probe />, { auth: 'staff' });
+    await screen.findByText('Signed in as Sam Staff');
+    signInMock('staff'); // signed in elsewhere while this tab sat idle
+
+    await user.click(screen.getByRole('button', { name: 'Log out' }));
+
+    expect(await screen.findByText('Signed out')).toBeInTheDocument();
+    expect(screen.getByText('Ended: replaced')).toBeInTheDocument();
+    expect(sessionStore.get(STORAGE_KEYS.refreshToken)).toBeNull();
+    expect(notice).not.toHaveBeenCalled();
+  });
+
   it('says replaced after a reload whose stored session was replaced meanwhile', async () => {
     seedMockSession('staff');
     signInMock('staff'); // replaces the stored session before this tab restores it
@@ -499,6 +514,39 @@ describe('AuthProvider: step-up', () => {
     await expect(request).rejects.toMatchObject({ code: 'auth.step_up_required', status: 403 });
     expect(toast).not.toHaveBeenCalled();
     expect(screen.getByText('Signed in as Sara Superadmin')).toBeInTheDocument();
+  });
+
+  it('releases a held request when another request finds the session replaced', async () => {
+    render(<Probe />, { auth: 'superadmin' });
+    await screen.findByText('Signed in as Sara Superadmin');
+    server.use(sensitive());
+
+    const held = http.get('/sensitive');
+    await vi.waitFor(() => {
+      expect(stepUpController.isOpen()).toBe(true);
+    });
+    signInMock('superadmin'); // signed in elsewhere while the step-up dialog is open
+
+    await expect(http.get('/auth/me')).rejects.toMatchObject({ code: 'auth.session_replaced' });
+
+    await expect(held).rejects.toMatchObject({ code: 'auth.step_up_required', status: 403 });
+    expect(stepUpController.isOpen()).toBe(false);
+    expect(await screen.findByText('Ended: replaced')).toBeInTheDocument();
+  });
+
+  it('releases a held request when the provider unmounts', async () => {
+    const { unmount } = render(<Probe />, { auth: 'superadmin' });
+    await screen.findByText('Signed in as Sara Superadmin');
+    server.use(sensitive());
+
+    const held = http.get('/sensitive');
+    await vi.waitFor(() => {
+      expect(stepUpController.isOpen()).toBe(true);
+    });
+    unmount();
+
+    await expect(held).rejects.toMatchObject({ code: 'auth.step_up_required' });
+    expect(stepUpController.isOpen()).toBe(false);
   });
 
   it('releases a held request when the session ends during the step-up', async () => {

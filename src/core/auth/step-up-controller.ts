@@ -7,10 +7,12 @@
  * A plain module, no React: the dialog reads it with `useSyncExternalStore(subscribe, isOpen)`.
  */
 
+import { StepUpCancelledError } from '@/core/api';
+
 interface PendingStepUp {
   promise: Promise<void>;
   resolve: () => void;
-  reject: (reason: Error) => void;
+  reject: (reason: StepUpCancelledError) => void;
 }
 
 let pending: PendingStepUp | null = null;
@@ -38,7 +40,7 @@ export const stepUpController = {
   request(): Promise<void> {
     if (pending) return pending.promise;
     let resolve: () => void = () => undefined;
-    let reject: (reason: Error) => void = () => undefined;
+    let reject: (reason: StepUpCancelledError) => void = () => undefined;
     const promise = new Promise<void>((res, rej) => {
       resolve = res;
       reject = rej;
@@ -55,10 +57,13 @@ export const stepUpController = {
     });
   },
 
-  /** The user gave up, or the session ended: the held requests fail. Does nothing when none is open. */
+  /**
+   * The user gave up, or the session ended: the held requests fail (with `StepUpCancelledError`). Does
+   * nothing when none is open.
+   */
   cancel(): void {
     settle((step) => {
-      step.reject(new Error('The step-up was cancelled.'));
+      step.reject(new StepUpCancelledError());
     });
   },
 

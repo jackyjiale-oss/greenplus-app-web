@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { StepUpCancelledError } from '@/core/api';
+
 import { stepUpController } from './step-up-controller';
 
 afterEach(() => {
@@ -34,7 +36,7 @@ describe('stepUpController', () => {
 
     stepUpController.cancel();
 
-    await expect(pending).rejects.toThrow('The step-up was cancelled.');
+    await expect(pending).rejects.toBeInstanceOf(StepUpCancelledError);
     expect(stepUpController.isOpen()).toBe(false);
   });
 
