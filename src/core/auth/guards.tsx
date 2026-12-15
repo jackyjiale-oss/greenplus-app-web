@@ -8,13 +8,22 @@ import type { Permission } from '@/config/permissions';
 import { safeReturnTo } from './return-to';
 import { useAuth } from './use-auth';
 
-/** Sends signed-out users to login, and back here afterwards (spec §7.1). */
-export function RequireAuth({ children }: { children?: ReactNode }) {
+/**
+ * Sends signed-out users to `loginPath(returnTo)`, and back here afterwards (spec §7.1). The caller
+ * picks the login page, so each portal can have its own.
+ */
+export function RequireAuth({
+  loginPath,
+  children,
+}: {
+  loginPath: (returnTo: string) => string;
+  children?: ReactNode;
+}) {
   const { isAuthenticated } = useAuth();
   const location = useLocation();
   if (!isAuthenticated) {
     const returnTo = `${location.pathname}${location.search}${location.hash}`;
-    return <Navigate to={paths.login(returnTo)} replace />;
+    return <Navigate to={loginPath(returnTo)} replace />;
   }
   return children ?? <Outlet />;
 }
@@ -23,7 +32,13 @@ export function RequireAuth({ children }: { children?: ReactNode }) {
 export function RequireGuest({ children }: { children?: ReactNode }) {
   const { isAuthenticated } = useAuth();
   const [searchParams] = useSearchParams();
-  if (isAuthenticated) return <Navigate to={safeReturnTo(searchParams.get('returnTo'))} replace />;
+  if (isAuthenticated)
+    return (
+      <Navigate
+        to={safeReturnTo(searchParams.get('returnTo'), { fallback: paths.dashboard() })}
+        replace
+      />
+    );
   return children ?? <Outlet />;
 }
 

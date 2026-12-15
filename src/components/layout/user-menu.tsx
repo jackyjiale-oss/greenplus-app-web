@@ -52,7 +52,7 @@ export function UserMenu() {
         <DropdownMenuSeparator />
         <DropdownMenuItem
           onSelect={() => {
-            void logout().then(() => navigate(paths.login(), { replace: true }));
+            void logout().then(() => navigate(paths.company.login(), { replace: true }));
           }}
         >
           <SignOut aria-hidden="true" />

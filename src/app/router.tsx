@@ -27,7 +27,7 @@ export const routes: RouteObject[] = [
         lazy: () => import('./routes/guest-layout'),
         children: [
           {
-            path: paths.login.pattern,
+            path: paths.company.login.pattern,
             lazy: () => import('./routes/login'),
             handle: titled((i18n) => i18n.t('common:pages.login')),
           },

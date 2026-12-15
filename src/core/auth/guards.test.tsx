@@ -1,6 +1,7 @@
 import { useLocation } from 'react-router';
 import { describe, expect, it } from 'vitest';
 
+import { paths } from '@/config/paths';
 import { render, screen } from '@/test/render';
 
 import { Can } from './can';
@@ -14,7 +15,7 @@ function LoginProbe() {
 describe('guards', () => {
   it('RequireAuth sends signed-out users to login with a return path', async () => {
     render(
-      <RequireAuth>
+      <RequireAuth loginPath={paths.company.login}>
         <p>Secret</p>
       </RequireAuth>,
       {
@@ -29,7 +30,7 @@ describe('guards', () => {
 
   it('RequireAuth renders its children for signed-in users', async () => {
     render(
-      <RequireAuth>
+      <RequireAuth loginPath={paths.company.login}>
         <p>Secret</p>
       </RequireAuth>,
       { auth: 'staff' },
