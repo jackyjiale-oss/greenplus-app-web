@@ -1,0 +1,117 @@
+{
+  "actions": {
+    "close": "Close",
+    "more": "More",
+    "retry": "Try again",
+    "reload": "Reload page",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "backToDashboard": "Back to dashboard"
+  },
+  "status": {
+    "loading": "Loading",
+    "offline": "You are offline. Changes can't be saved until your connection is back.",
+    "navigating": "Loading page"
+  },
+  "pagination": {
+    "label": "Pagination",
+    "previous": "Previous",
+    "next": "Next",
+    "previousPage": "Go to previous page",
+    "nextPage": "Go to next page",
+    "morePages": "More pages",
+    "firstPage": "Go to first page",
+    "lastPage": "Go to last page",
+    "pageOf": "Page {{page}} of {{pageCount}}",
+    "rowsPerPage": "Rows per page",
+    "total": "{{count}} total"
+  },
+  "breadcrumb": {
+    "label": "Breadcrumb"
+  },
+  "theme": {
+    "change": "Change theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "states": {
+    "empty": {
+      "title": "Nothing here yet",
+      "description": "When there is something to show, it will appear here."
+    },
+    "forbidden": {
+      "title": "You don't have access to this page",
+      "description": "Ask an administrator for the permission you need."
+    },
+    "notFound": {
+      "title": "We couldn't find that page",
+      "description": "Check the address, or go back to the dashboard."
+    }
+  },
+  "notifications": {
+    "label": "Notifications"
+  },
+  "language": {
+    "change": "Change language",
+    "names": {
+      "en": "English",
+      "es": "Español"
+    }
+  },
+  "datePicker": {
+    "placeholder": "Pick a date",
+    "dialog": "Date picker",
+    "previousMonth": "Go to previous month",
+    "nextMonth": "Go to next month",
+    "navigation": "Month navigation",
+    "today": "Today",
+    "selected": "selected"
+  },
+  "unsaved": {
+    "title": "Leave this page?",
+    "description": "You have unsaved changes. They will be lost if you leave.",
+    "leave": "Leave",
+    "stay": "Stay"
+  },
+  "nav": {
+    "label": "Main navigation",
+    "description": "Links to every section of the app",
+    "open": "Open navigation",
+    "collapse": "Collapse sidebar",
+    "expand": "Expand sidebar",
+    "dashboard": "Dashboard",
+    "items": "Items"
+  },
+  "a11y": {
+    "skipToContent": "Skip to main content"
+  },
+  "auth": {
+    "signOut": "Sign out",
+    "title": "Sign in",
+    "description": "Enter your email and password to continue.",
+    "email": "Email",
+    "password": "Password",
+    "signIn": "Sign in",
+    "signOutIncomplete": "You're signed out here, but we couldn't reach the server. Close the browser to end the session on this computer.",
+    "demoHint": "Mock API demo accounts: {{admin}} (every permission) or {{viewer}} (read-only). Password: {{password}}"
+  },
+  "userMenu": {
+    "open": "Open user menu for {{name}}"
+  },
+  "about": {
+    "version": "Version {{version}} ({{sha}})"
+  },
+  "pages": {
+    "login": "Sign in",
+    "dashboard": "Dashboard",
+    "forbidden": "Access denied",
+    "notFound": "Page not found"
+  },
+  "dashboard": {
+    "welcome": "Welcome back, {{name}}.",
+    "emptyTitle": "Your dashboard is empty",
+    "emptyDescription": "Add widgets for the numbers your team cares about.",
+    "goToItems": "Browse items"
+  }
+}

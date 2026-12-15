@@ -1,0 +1,225 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import './tokens.css';
+
+/*
+ * Tailwind scans every file it does not know to be ignored for class names. The docs and scripts
+ * quote banned utilities (raw palette colours, z-index numbers, pixel values) as examples: keep
+ * them out of the scan, or those classes end up in the production CSS.
+ */
+@source not '../../docs';
+@source not '../../scripts';
+
+/* Class-based dark mode: <html class="dark">, set before first paint by index.html. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Map design tokens to Tailwind utilities. References only: all values live in tokens.css. */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-overlay: var(--overlay);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --radius-xs: calc(var(--radius) * 0.2);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+
+  --default-transition-duration: var(--duration-normal);
+
+  /* The bare `border`, `border-x`, `divide-x` … utilities read this theme variable. */
+  --default-border-width: var(--border-width);
+}
+
+/* Tailwind has no z-index or duration theme namespace, so the token layers become utilities here. */
+@utility z-sticky {
+  z-index: var(--z-sticky);
+}
+@utility z-dropdown {
+  z-index: var(--z-dropdown);
+}
+@utility z-modal {
+  z-index: var(--z-modal);
+}
+@utility z-toast {
+  z-index: var(--z-toast);
+}
+@utility duration-fast {
+  --tw-duration: var(--duration-fast);
+  transition-duration: var(--duration-fast);
+}
+@utility duration-normal {
+  --tw-duration: var(--duration-normal);
+  transition-duration: var(--duration-normal);
+}
+@utility duration-slow {
+  --tw-duration: var(--duration-slow);
+  transition-duration: var(--duration-slow);
+}
+
+/* ----------------------------------------------------------------------------
+ * Motion layer (Phase 4). All timing/easing/distance comes from tokens.css.
+ * Reduced motion: the global prefers-reduced-motion block below zeroes
+ * animation/transition durations and animation delays, so these presets
+ * resolve immediately to their final state. Translate-based motion will
+ * additionally collapse once --move-* is zeroed under reduced motion (added
+ * by a follow-up task in this phase). Author so the un-animated state is the
+ * final state.
+ * Keyframes are named enter-rise/exit-rise because tw-animate-css already
+ * defines global `enter`/`exit` keyframes for animate-in/animate-out.
+ * -------------------------------------------------------------------------- */
+@keyframes enter-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--move-sm));
+  }
+}
+@keyframes exit-rise {
+  to {
+    opacity: 0;
+    transform: translateY(var(--move-sm));
+  }
+}
+
+/* Smoothly transition transform/colour/shadow changes (hover, active, …). */
+@utility interactive {
+  transition-property: transform, box-shadow, background-color, border-color, color;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-standard);
+}
+
+/* Press feedback: pair with `interactive`. */
+@utility press {
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+/* Hover lift: pair with `interactive`. Travels one --move-sm. */
+@utility hover-lift {
+  &:hover {
+    transform: translateY(calc(-1 * var(--move-sm)));
+  }
+}
+
+/* One-shot entrance / exit presets. */
+@utility enter {
+  animation: enter-rise var(--duration-normal) var(--ease-entrance) both;
+}
+@utility exit {
+  animation: exit-rise var(--duration-fast) var(--ease-exit) both;
+}
+
+/* Staggered children (bounded to 8). Put `enter` on the children; step via --stagger. */
+@utility stagger {
+  & > *:nth-child(1) {
+    animation-delay: 0ms;
+  }
+  & > *:nth-child(2) {
+    animation-delay: calc(1 * var(--stagger, 50ms));
+  }
+  & > *:nth-child(3) {
+    animation-delay: calc(2 * var(--stagger, 50ms));
+  }
+  & > *:nth-child(4) {
+    animation-delay: calc(3 * var(--stagger, 50ms));
+  }
+  & > *:nth-child(5) {
+    animation-delay: calc(4 * var(--stagger, 50ms));
+  }
+  & > *:nth-child(6) {
+    animation-delay: calc(5 * var(--stagger, 50ms));
+  }
+  & > *:nth-child(7) {
+    animation-delay: calc(6 * var(--stagger, 50ms));
+  }
+  & > *:nth-child(8) {
+    animation-delay: calc(7 * var(--stagger, 50ms));
+  }
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* Loading sheen for skeleton surfaces. Token colours; token-derived duration. */
+@utility shimmer {
+  background-image: linear-gradient(90deg, var(--muted) 0%, var(--accent) 50%, var(--muted) 100%);
+  background-size: 200% 100%;
+  animation: shimmer calc(var(--duration-slow) * 4) linear infinite;
+}
+
+/* Fade + rise as the element scrolls into view. Progressive enhancement:
+ * only where scroll-driven animations are supported AND motion is allowed;
+ * everywhere else the element is simply visible (resting state). */
+@utility scroll-fade {
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      opacity: 0;
+      animation: enter-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+    }
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
