@@ -7,6 +7,7 @@ import { useSessionStore } from '@/stores/session-store';
 import { act, renderHook, waitFor } from '@/test/render';
 
 import { useLogin } from './generated/endpoints/auth/auth';
+import { useListMyCompanies } from './generated/endpoints/cloud-verification/cloud-verification';
 
 describe('Orval-generated client', () => {
   it('keeps a signed-in session when a generated login is refused, like the hand-written strategy', async () => {
@@ -39,5 +40,24 @@ describe('Orval-generated client', () => {
     // One request: the 401 is the answer to the password, not an expired session to refresh.
     expect(calls).toEqual({ login: 1, refresh: 0 });
     expect(useSessionStore.getState().status).toBe('authenticated');
+  });
+
+  it("fetches the signed-in user's companies from the path without the /api/v1 prefix", async () => {
+    const companies = [
+      {
+        companyId: '11111111-1111-1111-1111-111111111111',
+        code: 'ACME',
+        name: 'Acme',
+        memberType: 'CompanyAdmin',
+        isActive: true,
+      },
+    ];
+    server.use(mock.get(apiUrl('/cloud-verify/me/companies'), () => HttpResponse.json(companies)));
+
+    const { result } = renderHook(() => useListMyCompanies(), { auth: 'superadmin' });
+
+    await waitFor(() => {
+      expect(result.current.data).toEqual(companies);
+    });
   });
 });

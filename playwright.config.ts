@@ -10,7 +10,7 @@ const baseURL = `http://localhost:${String(PORT)}`;
  */
 const BUILD_ENV = {
   VITE_APP_NAME: 'GreenPlus',
-  VITE_API_BASE_URL: '/api',
+  VITE_API_BASE_URL: '/api/v1',
   VITE_APP_ENV: '',
   VITE_DEFAULT_LOCALE: 'en',
   VITE_DEFAULT_CURRENCY: 'USD',

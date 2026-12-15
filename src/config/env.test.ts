@@ -15,7 +15,7 @@ describe('parseEnv', () => {
     expect(result.ok).toBe(true);
     expect(result.env).toMatchObject({
       VITE_APP_NAME: 'GreenPlus',
-      VITE_API_BASE_URL: '/api',
+      VITE_API_BASE_URL: '/api/v1',
       VITE_APP_ENV: 'development',
       VITE_DEFAULT_LOCALE: 'en',
       VITE_DEFAULT_CURRENCY: 'USD',

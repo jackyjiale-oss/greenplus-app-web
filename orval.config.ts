@@ -7,7 +7,10 @@ import { defineConfig } from 'orval';
  */
 export default defineConfig({
   api: {
-    input: { target: './openapi/openapi.yaml' },
+    input: {
+      target: './openapi/openapi.json',
+      override: { transformer: './openapi/strip-base-path.cjs' },
+    },
     output: {
       mode: 'tags-split',
       target: './src/api/generated/endpoints',
@@ -22,18 +25,23 @@ export default defineConfig({
         query: { useSuspenseQuery: true, signal: true },
         // The auth endpoints skip the 401 refresh flow and the global toasts, exactly as
         // src/core/auth/cookie-strategy.ts does. Without this, a refused password would refresh the
-        // session and then end it. A real spec needs the same entries under its own operationIds.
+        // session and then end it. The keys are the API's operationIds.
         operations: {
-          login: { requestOptions: { skipAuthRefresh: true, silent: true } },
-          logout: { requestOptions: { skipAuthRefresh: true, silent: true } },
-          refreshSession: { requestOptions: { skipAuthRefresh: true, silent: true } },
-          getCurrentUser: { requestOptions: { silent: true } },
+          Login: { requestOptions: { skipAuthRefresh: true, silent: true } },
+          Logout: { requestOptions: { skipAuthRefresh: true, silent: true } },
+          RefreshToken: { requestOptions: { skipAuthRefresh: true, silent: true } },
+          VerifyMfa: { requestOptions: { skipAuthRefresh: true, silent: true } },
+          StepUp: { requestOptions: { skipAuthRefresh: true, silent: true } },
+          GetCurrentUser: { requestOptions: { silent: true } },
         },
       },
     },
   },
   apiZod: {
-    input: { target: './openapi/openapi.yaml' },
+    input: {
+      target: './openapi/openapi.json',
+      override: { transformer: './openapi/strip-base-path.cjs' },
+    },
     output: {
       mode: 'tags-split',
       target: './src/api/generated/zod',

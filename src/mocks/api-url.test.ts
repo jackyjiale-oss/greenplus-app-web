@@ -4,7 +4,7 @@ import { apiUrl } from './api-url';
 
 describe('apiUrl', () => {
   it('resolves API paths against VITE_API_BASE_URL and the page origin', () => {
-    expect(apiUrl('/items')).toBe('http://localhost:3000/api/items');
-    expect(apiUrl('items/:id')).toBe('http://localhost:3000/api/items/:id');
+    expect(apiUrl('/items')).toBe('http://localhost:3000/api/v1/items');
+    expect(apiUrl('items/:id')).toBe('http://localhost:3000/api/v1/items/:id');
   });
 });

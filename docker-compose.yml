@@ -18,7 +18,7 @@ services:
     environment:
       # Written to /config.js at start: PUBLIC, visible to every browser. Empty = the app's own default.
       VITE_APP_NAME: ${VITE_APP_NAME:-GreenPlus}
-      VITE_API_BASE_URL: ${VITE_API_BASE_URL:-/api}
+      VITE_API_BASE_URL: ${VITE_API_BASE_URL:-/api/v1}
       VITE_APP_ENV: ${VITE_APP_ENV:-}
       VITE_DEFAULT_LOCALE: ${VITE_DEFAULT_LOCALE:-en}
       VITE_DEFAULT_CURRENCY: ${VITE_DEFAULT_CURRENCY:-USD}

@@ -29,7 +29,7 @@ export const envSchema = z.object({
     .refine(isHttpUrlOrAbsolutePath, {
       error: 'Must be an http(s) URL or a path starting with "/"',
     })
-    .default('/api'),
+    .default('/api/v1'),
   VITE_APP_ENV: z.enum(APP_ENVIRONMENTS).optional(),
   VITE_DEFAULT_LOCALE: z.enum(SUPPORTED_LOCALES).default('en'),
   VITE_DEFAULT_CURRENCY: z

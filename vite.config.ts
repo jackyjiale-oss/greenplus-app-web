@@ -72,7 +72,7 @@ export default defineConfig(({ mode }) => {
       env: {
         // Tests must not depend on a developer's VITE_API_BASE_URL: an absolute one makes every request
         // cross-origin, and jsdom then sends CORS preflights that the MSW handlers do not answer.
-        VITE_API_BASE_URL: '/api',
+        VITE_API_BASE_URL: '/api/v1',
         // Nor on their VITE_LOG_LEVEL: above `debug` the logger drops entries before it de-duplicates
         // them, so a test of the de-duplication would pass without testing anything.
         VITE_LOG_LEVEL: 'debug',

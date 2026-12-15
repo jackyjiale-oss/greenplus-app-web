@@ -22,6 +22,7 @@
     "lint:fix": "eslint . --fix && prettier --write .",
     "format": "prettier --write .",
     "ui:add": "node scripts/ui-add.mjs",
+    "api:sync": "node scripts/api-sync.mjs",
     "codegen:api": "orval --config ./orval.config.ts",
     "gen": "plop",
     "storybook": "storybook dev -p 6006 --no-open",
