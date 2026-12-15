@@ -26,3 +26,14 @@ useGsap(() => gsap.from('.box', { y: 16, opacity: 0, stagger: 0.05 }), { scope: 
 Feature flags are turned on with `VITE_FEATURE_FLAGS="consoleCsvExport,otherFlag"` (build time or container start). Outside React, for instance in a route definition, call `isFeatureEnabled(flag)` from `@/config/features`. To read flags from somewhere else (a remote flag service), call `setFeatureFlagSource(source)` from `@/config/features` before the app renders, in `main.tsx`: components that are already mounted do not switch to a new source until they re-render (a live source notifies them through its `subscribe`). `createEnvFlagSource` can only turn flags on, so a flag whose default is `true` cannot be turned off through `VITE_FEATURE_FLAGS`, and a name it does not know is ignored.
 
 `useUrlState`, `usePagination` and `useUnsavedChangesWarning` are in `src/hooks/` too. They depend on the router, so they are documented in docs/routing.md.
+
+### `useCursorPagination`
+
+`useCursorPagination({ defaultSort? })` (`@/hooks/use-cursor-pagination`) is the cursor-paged counterpart of `usePagination`, for the API's lists. It syncs `?cursor=&pageSize=&sort=` (`pageSize` is one of `PAGE_SIZE_OPTIONS`, otherwise `DEFAULT_PAGE_SIZE`) and returns:
+
+- `params`: `{ pageSize, cursor?, sort?, includeTotalCount: true }`, memoised, to spread into a generated list call and to put in the query key (`[..., params]`).
+- `goTo(cursor)`: pushes a history entry, so Back walks the pages; `goTo(null)` returns to the first page.
+- `setPageSize(size)` and `setSort(sort)`: change it and drop the cursor. The sort string is the API's format and is opaque to the hook.
+- `reset()`: drop the cursor; call it when filters or search change.
+
+Render the result with `CursorTable` (docs/design-system.md).

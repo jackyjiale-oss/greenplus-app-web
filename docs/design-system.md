@@ -338,3 +338,34 @@ function ItemsTable() {
 `QueryState` supplies the loading, empty and error states (including **Try again**); a failed query must never fall through to the table's "Nothing here yet". Omit `sorting` to disable sorting, or `pagination` to hide the pager. The table keeps `pageIndex` when the sort changes, so reset it in your `onChange` if the sort should return to page 1. For small static tables, use the plain `Table` primitive.
 
 Pager buttons that cannot be used are marked `aria-disabled` rather than disabled, so a keyboard user who reaches the last page keeps focus there. They stay in the tab order and do nothing, so a list with a single page has four inert tab stops: that is the trade-off of the `aria-disabled` pattern. Only their content is dimmed (not the button itself), so the border and the focus ring keep full strength.
+
+### CursorTable
+
+`CursorTable` (`@/components/ui/cursor-table`) is a `DataTable` for the API's cursor pages (`CursorPage<T>`, from `@/core/api`): the same rendering, with Previous and Next buttons instead of page numbers, a "{{count}} total" line when the API counted, and a "Rows per page" select. Pair it with `useCursorPagination()` (docs/hooks.md), which owns `?cursor=&pageSize=&sort=`:
+
+```tsx
+const pagination = useCursorPagination({ defaultSort: 'name' });
+const query = useQuery({
+  queryKey: ['members', companyId, pagination.params],
+  queryFn: () => listMembers(companyId, pagination.params).then(toCursorPage),
+  placeholderData: keepPreviousData,
+});
+
+<QueryState query={query}>
+  {(page) => (
+    <CursorTable
+      label={t('members:title')}
+      columns={columns}
+      page={page}
+      pagination={pagination}
+      isFetching={query.isFetching}
+    />
+  )}
+</QueryState>;
+```
+
+- `placeholderData: keepPreviousData` is the caller's job. The previous page then stays on screen while the next loads, dimmed and with `aria-busy` on the region (`isFetching`), and clicks on the pager are ignored until it arrives.
+- Previous and Next are real `<button>`s, `disabled` when `previousCursor` or `nextCursor` is null. Focus stays on the pressed button; if that button becomes disabled (the first or last page), focus moves to the table region (a labelled `<section>`), never to the page.
+- Pages push history, so the browser Back button walks back through them. A page size change drops the cursor.
+- Sorting is the caller's: `setSort` takes the API's sort string (`"name"`, `"-createdAt"`) and the column headers are not wired to it.
+- With `page` undefined the table shows its skeleton; `label` names the region and the table caption.
