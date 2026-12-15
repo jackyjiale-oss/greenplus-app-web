@@ -9,10 +9,9 @@ import { env } from '@/config/env';
 import { paths } from '@/config/paths';
 import { http } from '@/core/api';
 import { apiUrl } from '@/mocks/api-url';
-import { mockDb } from '@/mocks/db';
-import { DEMO_PASSWORD, MOCK_USER_IDS } from '@/mocks/fixtures/users';
+import { DEMO_PASSWORD } from '@/mocks/fixtures/users';
 import { server } from '@/mocks/server';
-import { createTestQueryClient } from '@/test/render';
+import { createTestQueryClient, seedMockSession } from '@/test/render';
 
 import { AppProviders } from './providers';
 import { routes } from './router';
@@ -64,14 +63,14 @@ describe('app routes', () => {
   );
 
   it('redirects / to the dashboard for signed-in users', async () => {
-    mockDb.sessionUserId = MOCK_USER_IDS.superadmin;
+    seedMockSession('superadmin');
     const router = renderApp('/');
     expect(await screen.findByRole('heading', { level: 1, name: 'Dashboard' })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/dashboard');
   });
 
   it('shows the 404 page inside the app shell', async () => {
-    mockDb.sessionUserId = MOCK_USER_IDS.staff;
+    seedMockSession('staff');
     renderApp('/does-not-exist');
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Page not found' }),
@@ -80,7 +79,7 @@ describe('app routes', () => {
   });
 
   it('shows the 403 page', async () => {
-    mockDb.sessionUserId = MOCK_USER_IDS.staff;
+    seedMockSession('staff');
     renderApp('/403');
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Access denied' }),
@@ -95,7 +94,7 @@ describe('app routes', () => {
 describe('focus after navigation (WCAG 2.4.3)', () => {
   it('moves to the main content after a link click', async () => {
     const user = userEvent.setup();
-    mockDb.sessionUserId = MOCK_USER_IDS.staff;
+    seedMockSession('staff');
     renderApp('/does-not-exist');
 
     await user.click(await screen.findByRole('link', { name: 'Back to dashboard' }));
@@ -105,7 +104,7 @@ describe('focus after navigation (WCAG 2.4.3)', () => {
   });
 
   it('moves to the main content after a programmatic navigation', async () => {
-    mockDb.sessionUserId = MOCK_USER_IDS.superadmin;
+    seedMockSession('superadmin');
     const router = renderApp('/dashboard');
     expect(await screen.findByRole('heading', { level: 1, name: 'Dashboard' })).toBeInTheDocument();
 
@@ -118,14 +117,14 @@ describe('focus after navigation (WCAG 2.4.3)', () => {
   });
 
   it('leaves focus alone on the first load', async () => {
-    mockDb.sessionUserId = MOCK_USER_IDS.superadmin;
+    seedMockSession('superadmin');
     renderApp('/dashboard');
     expect(await screen.findByRole('heading', { level: 1, name: 'Dashboard' })).toBeInTheDocument();
     expect(document.body).toHaveFocus();
   });
 
   it('leaves focus alone on a redirect, so "Skip to main content" stays the first Tab stop', async () => {
-    mockDb.sessionUserId = MOCK_USER_IDS.superadmin;
+    seedMockSession('superadmin');
     const router = renderApp('/');
     expect(await screen.findByRole('heading', { level: 1, name: 'Dashboard' })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/dashboard');
@@ -199,7 +198,7 @@ const pages: RouteObject[] = [
 describe('errors on a page inside the app shell', () => {
   beforeEach(() => {
     healthy = false;
-    mockDb.sessionUserId = MOCK_USER_IDS.superadmin;
+    seedMockSession('superadmin');
     // React and React Router print every error a boundary catches.
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
   });
@@ -303,7 +302,7 @@ describe('errors on a page inside the app shell', () => {
 describe('signing out from the user menu', () => {
   it("lands on a clean /login that replaces the page, not on the guard's returnTo redirect", async () => {
     const user = userEvent.setup();
-    mockDb.sessionUserId = MOCK_USER_IDS.superadmin;
+    seedMockSession('superadmin');
     const router = renderApp('/403?x=1');
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Access denied' }),

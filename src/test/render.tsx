@@ -11,8 +11,9 @@ import { createMemoryRouter, type RouteObject, RouterProvider } from 'react-rout
 import { createQueryClient } from '@/core/api';
 import { AuthProvider } from '@/core/auth';
 import { ConfirmProvider } from '@/core/notify';
-import { mockDb } from '@/mocks/db';
-import { MOCK_USER_IDS, type MockUserKey } from '@/mocks/fixtures/users';
+import { sessionStore, STORAGE_KEYS } from '@/core/storage';
+import type { MockUserKey } from '@/mocks/fixtures/users';
+import { signInMock } from '@/mocks/session';
 
 export {
   act,
@@ -22,6 +23,14 @@ export {
   waitForElementToBeRemoved,
   within,
 } from '@testing-library/react';
+
+/**
+ * Signs a mock user in and stores the session's refresh token, as the app does after a real sign-in, so the
+ * token strategy can restore the session. Use it in tests that mount the app without the `auth` option.
+ */
+export function seedMockSession(key: MockUserKey): void {
+  sessionStore.set(STORAGE_KEYS.refreshToken, signInMock(key).refreshToken);
+}
 
 /** The app's QueryClient configuration, with retries off and no garbage collection during a test. */
 export function createTestQueryClient(): QueryClient {
@@ -64,7 +73,7 @@ function setup({
   routes = [],
   auth,
 }: TestOptions) {
-  if (auth && auth !== 'anonymous') mockDb.sessionUserId = MOCK_USER_IDS[auth];
+  if (auth && auth !== 'anonymous') seedMockSession(auth);
   const router = createMemoryRouter([{ path, element: <UiOutlet /> }, ...routes], {
     initialEntries: [route],
   });

@@ -3,10 +3,9 @@ import { describe, expect, it } from 'vitest';
 
 import { http } from '@/core/api';
 import { apiUrl } from '@/mocks/api-url';
-import { mockDb } from '@/mocks/db';
 import { DEMO_EMAILS, DEMO_PASSWORD, MOCK_USER_IDS } from '@/mocks/fixtures/users';
-import { MOCK_SESSION_COOKIE } from '@/mocks/handlers/auth';
 import { server } from '@/mocks/server';
+import { signInMock } from '@/mocks/session';
 
 import { cookieSessionStrategy } from './cookie-strategy';
 
@@ -33,7 +32,7 @@ describe('cookieSessionStrategy', () => {
   });
 
   it('returns the signed-in user', async () => {
-    mockDb.sessionUserId = MOCK_USER_IDS.staff;
+    signInMock('staff');
     await expect(cookieSessionStrategy.fetchCurrentUser()).resolves.toMatchObject({
       id: 'user-staff',
       permissions: expect.arrayContaining(['auth.user.view']) as unknown,
@@ -87,19 +86,19 @@ async function recordRequests(run: () => Promise<unknown>): Promise<RecordedRequ
 describe('cookieSessionStrategy: the session lifecycle', () => {
   it('expires the session cookie on logout, so nobody is signed in afterwards', async () => {
     await cookieSessionStrategy.login({ email: DEMO_EMAILS.superadmin, password: DEMO_PASSWORD });
-    expect(document.cookie).toContain(`${MOCK_SESSION_COOKIE}=${MOCK_USER_IDS.superadmin}`);
+    expect(document.cookie).toContain(`mock_session=${MOCK_USER_IDS.superadmin}`);
     await expect(cookieSessionStrategy.fetchCurrentUser()).resolves.toMatchObject({
       id: MOCK_USER_IDS.superadmin,
     });
 
     await cookieSessionStrategy.logout();
 
-    expect(document.cookie).not.toContain(MOCK_SESSION_COOKIE);
+    expect(document.cookie).not.toContain('mock_session');
     await expect(cookieSessionStrategy.fetchCurrentUser()).resolves.toBeNull();
   });
 
   it('refreshes the session while somebody is signed in', async () => {
-    mockDb.sessionUserId = MOCK_USER_IDS.staff;
+    signInMock('staff');
     await expect(cookieSessionStrategy.refresh()).resolves.toBeUndefined();
   });
 
@@ -122,7 +121,7 @@ describe('cookieSessionStrategy: calls that must not start a refresh of their ow
     ['logout', '/auth/logout', () => cookieSessionStrategy.logout()],
     ['refresh', '/auth/refresh', () => cookieSessionStrategy.refresh()],
   ])('sends %s with skipAuthRefresh and silent', async (_name, url, run) => {
-    mockDb.sessionUserId = MOCK_USER_IDS.staff; // so that refresh succeeds
+    signInMock('staff'); // so that refresh succeeds
 
     const requests = await recordRequests(run);
 

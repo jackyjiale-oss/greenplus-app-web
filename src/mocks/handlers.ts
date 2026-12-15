@@ -1,6 +1,7 @@
 import type { HttpHandler } from 'msw';
 
 import { authHandlers } from './handlers/auth';
+import { myCompaniesHandlers } from './handlers/my-companies';
 // plop:handlers-imports
 
 /**
@@ -9,5 +10,6 @@ import { authHandlers } from './handlers/auth';
  */
 export const handlers: HttpHandler[] = [
   ...authHandlers,
+  ...myCompaniesHandlers,
   // plop:handlers
 ];

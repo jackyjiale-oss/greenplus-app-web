@@ -3,6 +3,10 @@ import type { SessionUser } from '@/stores/session-store';
 
 export interface MockUser extends SessionUser {
   password: string;
+  /** The API roles the user holds (`GET /auth/me` returns them). */
+  roles: string[];
+  /** Whether signing in needs an MFA code (demo code 123456). */
+  mfaEnabled: boolean;
 }
 
 /** Password of every demo account. Mock API only; the login page shows it when mocks are on. */
@@ -49,6 +53,8 @@ export const MOCK_USERS: readonly MockUser[] = [
     name: 'Sara Superadmin',
     email: DEMO_EMAILS.superadmin,
     password: DEMO_PASSWORD,
+    roles: ['SuperAdmin'],
+    mfaEnabled: true,
     permissions: [...PERMISSIONS],
   },
   {
@@ -56,6 +62,8 @@ export const MOCK_USERS: readonly MockUser[] = [
     name: 'Sam Staff',
     email: DEMO_EMAILS.staff,
     password: DEMO_PASSWORD,
+    roles: ['Admin'],
+    mfaEnabled: false,
     permissions: [...ADMIN_ROLE_PERMISSIONS],
   },
   {
@@ -63,6 +71,8 @@ export const MOCK_USERS: readonly MockUser[] = [
     name: 'Cara Companyadmin',
     email: DEMO_EMAILS.companyadmin,
     password: DEMO_PASSWORD,
+    roles: ['User'],
+    mfaEnabled: false,
     permissions: [],
   },
   {
@@ -70,6 +80,8 @@ export const MOCK_USERS: readonly MockUser[] = [
     name: 'Uma User',
     email: DEMO_EMAILS.user,
     password: DEMO_PASSWORD,
+    roles: ['User'],
+    mfaEnabled: false,
     permissions: [],
   },
 ];

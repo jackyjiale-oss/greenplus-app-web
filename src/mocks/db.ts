@@ -1,11 +1,58 @@
+import {
+  MOCK_COMPANIES,
+  MOCK_MEMBERSHIPS,
+  type MockCompany,
+  type MockMembership,
+} from './fixtures/companies';
+
+export interface MockSession {
+  id: string;
+  userId: string;
+  accessToken: string;
+  refreshToken: string;
+  status: 'active' | 'replaced' | 'revoked';
+  /** Epoch milliseconds until which the session counts as freshly re-authenticated. */
+  stepUpUntil: number;
+}
+
+/** The editable profile fields of a user; `version` feeds the ETag (`"me-<version>"`). */
+export interface MockProfile {
+  displayName: string;
+  locale: string;
+  timeZone: string;
+  version: number;
+}
+
+interface MockDb {
+  sessions: MockSession[];
+  /** Refresh tokens that were rotated away, mapped to the id of their session (reuse revokes it). */
+  usedRefreshTokens: Record<string, string>;
+  companies: MockCompany[];
+  memberships: MockMembership[];
+  /** Trusted-device tokens issued by `mfa/verify` with `rememberDevice`. */
+  trustedDevices: string[];
+  /** Profile edits by user id; absent until a user's first PUT. */
+  profiles: Record<string, MockProfile>;
+}
+
 /**
- * In-memory state of the mock backend. It resets on page reload (the browser keeps the session through
- * the mock cookie) and after every test (src/test/setup.ts calls resetMockDb).
+ * In-memory state of the mock backend. It lives as long as the page (a full reload resets it, and the
+ * stored refresh token is then rejected) and is reset after every test (src/test/setup.ts calls resetMockDb).
  */
-export const mockDb: { sessionUserId: string | null } = {
-  sessionUserId: null,
+export const mockDb: MockDb = {
+  sessions: [],
+  usedRefreshTokens: {},
+  companies: [...MOCK_COMPANIES],
+  memberships: [...MOCK_MEMBERSHIPS],
+  trustedDevices: [],
+  profiles: {},
 };
 
 export function resetMockDb(): void {
-  mockDb.sessionUserId = null;
+  mockDb.sessions = [];
+  mockDb.usedRefreshTokens = {};
+  mockDb.companies = [...MOCK_COMPANIES];
+  mockDb.memberships = [...MOCK_MEMBERSHIPS];
+  mockDb.trustedDevices = [];
+  mockDb.profiles = {};
 }
