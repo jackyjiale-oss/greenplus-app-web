@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { useForm } from 'react-hook-form';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { i18n } from '@/core/i18n';
 
@@ -9,12 +9,14 @@ import { applyServerErrors } from './form-errors';
 
 describe('applyServerErrors', () => {
   it('maps server field errors onto the form and reports whether any applied', () => {
-    const { result } = renderHook(() => useForm<{ name: string; email: string }>());
+    const { result } = renderHook(() =>
+      useForm<{ name: string; email: string }>({ defaultValues: { name: '', email: '' } }),
+    );
     const error = new AppError({
       code: 'VALIDATION_ERROR',
       message: 'Invalid',
       status: 422,
-      details: { fields: { name: 'Already taken' } },
+      fieldErrors: { name: ['Already taken'] },
     });
 
     let applied = false;
@@ -30,14 +32,55 @@ describe('applyServerErrors', () => {
     expect(applyServerErrors(result.current, new Error('boom'))).toBe(false);
   });
 
+  it('maps PascalCase server fields onto camelCase form fields', () => {
+    const { result } = renderHook(() =>
+      useForm<{ email: string }>({ defaultValues: { email: '' } }),
+    );
+    const error = new AppError({
+      code: 'validation.failed',
+      message: 'Invalid',
+      status: 400,
+      fieldErrors: { Email: ['Taken'] },
+    });
+    act(() => {
+      applyServerErrors(result.current, error);
+    });
+    expect(result.current.getFieldState('email').error?.message).toBe('Taken');
+  });
+
+  it('unknown field becomes root.server', () => {
+    const { result } = renderHook(() =>
+      useForm<{ email: string }>({ defaultValues: { email: '' } }),
+    );
+    const setError = vi.spyOn(result.current, 'setError');
+    const error = new AppError({
+      code: 'validation.failed',
+      message: 'Invalid',
+      status: 400,
+      fieldErrors: { Nope: ['Bad'] },
+    });
+
+    const applied = applyServerErrors(result.current, error);
+
+    expect(applied).toBe(true);
+    expect(setError).toHaveBeenCalledExactlyOnceWith('root.server', {
+      type: 'server',
+      message: 'Bad',
+    });
+  });
+
   describe('with the validation:server namespace', () => {
     const applyFields = (fields: Record<string, string>) => {
-      const { result } = renderHook(() => useForm<Record<string, string>>());
+      const { result } = renderHook(() =>
+        useForm<Record<string, string>>({
+          defaultValues: { name: '', email: '', nick: '', unknown: '' },
+        }),
+      );
       const error = new AppError({
         code: 'VALIDATION_ERROR',
         message: 'Invalid',
         status: 422,
-        details: { fields },
+        fieldErrors: Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, [v]])),
       });
       act(() => {
         applyServerErrors(result.current, error);

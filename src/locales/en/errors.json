@@ -16,6 +16,11 @@
     "CONFLICT": "This was changed elsewhere. Refresh and try again.",
     "RATE_LIMITED": "Too many requests. Please wait a moment and try again.",
     "SERVER_ERROR": "The server ran into a problem. Please try again later.",
-    "UNKNOWN": "An unexpected error occurred. Please try again."
-  }
+    "UNKNOWN": "An unexpected error occurred. Please try again.",
+    "auth": {
+      "invalid_credentials": "Wrong email or password."
+    }
+  },
+  "rateLimited": "Too many attempts. Try again in {{seconds}} seconds.",
+  "stale": "This was changed elsewhere. Reload to see the latest version, then try again."
 }

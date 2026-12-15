@@ -12,12 +12,12 @@ const config = (): InternalAxiosRequestConfig => ({
   headers: new AxiosHeaders({ 'X-Request-Id': 'req-1' }),
 });
 
-function responseError(status: number, data: unknown) {
+function responseError(status: number, data: unknown, headers: Record<string, string> = {}) {
   return new AxiosError('Request failed', 'ERR_BAD_REQUEST', config(), undefined, {
     status,
     statusText: '',
     data,
-    headers: {},
+    headers,
     config: config(),
   });
 }
@@ -28,26 +28,84 @@ describe('toAppError', () => {
     expect(toAppError(error)).toBe(error);
   });
 
-  it('reads the backend error body', () => {
+  it('parses a ProblemDetails body', () => {
     const error = toAppError(
-      responseError(422, {
-        code: 'VALIDATION_ERROR',
-        message: 'Check the form',
-        details: { fields: { name: 'Taken' } },
+      responseError(403, {
+        status: 403,
+        code: 'cloudverify.not_company_admin',
+        detail: 'Not allowed',
+        traceId: 't-1',
+        errors: { Email: ['Taken'] },
       }),
     );
     expect(error).toMatchObject({
       name: 'AppError',
-      code: 'VALIDATION_ERROR',
-      status: 422,
-      userMessage: 'Check the form',
-      details: { fields: { name: 'Taken' } },
+      code: 'cloudverify.not_company_admin',
+      status: 403,
+      userMessage: 'Not allowed',
+      traceId: 't-1',
       requestId: 'req-1',
     });
+    expect(error.fieldErrors?.Email?.[0]).toBe('Taken');
+  });
+
+  it('reads Retry-After seconds', () => {
+    const error = toAppError(responseError(429, {}, { 'retry-after': '12' }));
+    expect(error.retryAfterSeconds).toBe(12);
+    expect(getErrorMessage(error)).toContain('12');
+  });
+
+  it('reads a Retry-After HTTP date relative to now, never negative', () => {
+    const future = new Date(Date.now() + 30_000).toUTCString();
+    const seconds = toAppError(responseError(429, {}, { 'Retry-After': future })).retryAfterSeconds;
+    expect(seconds).toBeGreaterThanOrEqual(28);
+    expect(seconds).toBeLessThanOrEqual(30);
+    const past = new Date(Date.now() - 60_000).toUTCString();
+    expect(toAppError(responseError(429, {}, { 'retry-after': past })).retryAfterSeconds).toBe(0);
+    expect(toAppError(responseError(429, {}, { 'retry-after': 'soon' })).retryAfterSeconds).toBe(
+      undefined,
+    );
+  });
+
+  it('rounds a fractional wait up and falls back without a Retry-After', () => {
+    const fractional = new AppError({
+      code: 'http.429',
+      message: 'x',
+      status: 429,
+      retryAfterSeconds: 1.2,
+    });
+    expect(getErrorMessage(fractional)).toBe('Too many attempts. Try again in 2 seconds.');
+    expect(getErrorMessage(responseError(429, {}))).toBe(
+      'Too many requests. Please wait a moment and try again.',
+    );
+  });
+
+  it('stale 412 message', () => {
+    expect(getErrorMessage(responseError(412, { code: 'http.412' }))).toBe(i18n.t('errors:stale'));
+  });
+
+  it('HTML 502 body', () => {
+    const error = toAppError(responseError(502, '<html>'));
+    expect(error.code).toBe('SERVER_ERROR');
+    expect(getErrorMessage(error)).toBe('The server ran into a problem. Please try again later.');
+  });
+
+  it('empty 500 body', () => {
+    const error = toAppError(responseError(500, ''));
+    expect(error.code).toBe('SERVER_ERROR');
+    expect(getErrorMessage(error)).toBe('The server ran into a problem. Please try again later.');
+  });
+
+  it('translated code wins over detail', () => {
+    expect(
+      getErrorMessage(
+        responseError(401, { code: 'auth.invalid_credentials', detail: 'Server wording' }),
+      ),
+    ).toBe('Wrong email or password.');
   });
 
   it.each([400, 404, 422, 499])('keeps the body message of a %i as the user message', (status) => {
-    const error = toAppError(responseError(status, { message: 'Check the form' }));
+    const error = toAppError(responseError(status, { detail: 'Check the form' }));
 
     expect(error.userMessage).toBe('Check the form');
   });
@@ -56,7 +114,7 @@ describe('toAppError', () => {
     'keeps the body message of a %i out of the user message (it is for logs only)',
     (status) => {
       const error = toAppError(
-        responseError(status, { code: 'DB_DOWN', message: 'pg: connection refused' }),
+        responseError(status, { code: 'DB_DOWN', detail: 'pg: connection refused' }),
       );
 
       expect(error.userMessage).toBeUndefined();
@@ -136,32 +194,37 @@ describe('getErrorMessage', () => {
 
   it('prefers a translation for backend-specific codes, then the server message for 4xx', () => {
     expect(
-      getErrorMessage(responseError(409, { code: 'ACCOUNT_FROZEN', message: 'Account is frozen' })),
+      getErrorMessage(responseError(409, { code: 'ACCOUNT_FROZEN', detail: 'Account is frozen' })),
     ).toBe('Account is frozen');
   });
 
   it('never shows raw server messages for 5xx', () => {
     expect(
-      getErrorMessage(responseError(500, { code: 'DB_DOWN', message: 'pg: connection refused' })),
+      getErrorMessage(responseError(500, { code: 'DB_DOWN', detail: 'pg: connection refused' })),
     ).toBe('The server ran into a problem. Please try again later.');
   });
 
-  it.each(['constructor', 'toString', '__proto__'])(
-    'does not treat the server code %s as a translation key',
-    (code) => {
-      expect(getErrorMessage(responseError(400, { code, message: 'Bad input' }))).toBe('Bad input');
-    },
-  );
+  it.each([
+    'constructor',
+    'toString',
+    '__proto__',
+    'constructor.name',
+    'constructor.prototype',
+    'hasOwnProperty.length',
+    'x.__proto__',
+  ])('does not treat the server code %s as a translation key', (code) => {
+    expect(getErrorMessage(responseError(400, { code, detail: 'Bad input' }))).toBe('Bad input');
+  });
 });
 
 describe('getFieldErrors', () => {
-  it('flattens details.fields, taking the first message of arrays', () => {
+  it('takes the first message of each field', () => {
     const error = toAppError(
       responseError(422, {
-        details: { fields: { name: ['Taken', 'Too short'], email: 'Invalid', age: 3 } },
+        errors: { Name: ['Taken', 'Too short'], Email: ['Invalid'], Empty: [] },
       }),
     );
-    expect(getFieldErrors(error)).toEqual({ name: 'Taken', email: 'Invalid' });
+    expect(getFieldErrors(error)).toEqual({ Name: 'Taken', Email: 'Invalid' });
     expect(getFieldErrors(new Error('x'))).toEqual({});
   });
 });

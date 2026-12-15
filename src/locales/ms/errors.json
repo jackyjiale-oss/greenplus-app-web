@@ -16,6 +16,11 @@
     "CONFLICT": "Ini telah diubah di tempat lain. Muat semula dan cuba lagi.",
     "RATE_LIMITED": "Terlalu banyak permintaan. Sila tunggu sebentar dan cuba lagi.",
     "SERVER_ERROR": "Pelayan menghadapi masalah. Sila cuba lagi kemudian.",
-    "UNKNOWN": "Ralat yang tidak dijangka telah berlaku. Sila cuba lagi."
-  }
+    "UNKNOWN": "Ralat yang tidak dijangka telah berlaku. Sila cuba lagi.",
+    "auth": {
+      "invalid_credentials": "E-mel atau kata laluan salah."
+    }
+  },
+  "rateLimited": "Terlalu banyak percubaan. Cuba lagi dalam {{seconds}} saat.",
+  "stale": "Ini telah diubah di tempat lain. Muat semula untuk melihat versi terkini, kemudian cuba lagi."
 }

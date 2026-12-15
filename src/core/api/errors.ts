@@ -4,6 +4,8 @@ import { z } from 'zod';
 import { i18n, translateKey } from '@/core/i18n';
 import { safeString } from '@/lib/safe-string';
 
+import { headerOf } from './request-helpers';
+
 export const ERROR_CODES = [
   'NETWORK_ERROR',
   'TIMEOUT',
@@ -25,8 +27,15 @@ export interface AppErrorInit {
   message: string;
   /** HTTP status, or 0 when there was no response (network error, timeout, cancellation). */
   status: number;
-  details?: Record<string, unknown>;
   requestId?: string;
+  /** The API's trace id, to quote to support. */
+  traceId?: string;
+  /** Values for the code's message template. */
+  params?: Record<string, unknown>;
+  /** Validation messages by field, as the API names the fields. */
+  fieldErrors?: Record<string, string[]>;
+  /** Seconds to wait before retrying, from `Retry-After` (429 and 503). */
+  retryAfterSeconds?: number;
   /** A message from a 4xx response, assumed user-facing and localised via Accept-Language. */
   userMessage?: string;
   cause?: unknown;
@@ -37,16 +46,33 @@ export class AppError extends Error {
   override readonly name = 'AppError';
   readonly code: string;
   readonly status: number;
-  readonly details?: Record<string, unknown>;
   readonly requestId?: string;
+  readonly traceId?: string;
+  readonly params?: Record<string, unknown>;
+  readonly fieldErrors?: Record<string, string[]>;
+  readonly retryAfterSeconds?: number;
   readonly userMessage?: string;
 
-  constructor({ code, message, status, details, requestId, userMessage, cause }: AppErrorInit) {
+  constructor({
+    code,
+    message,
+    status,
+    requestId,
+    traceId,
+    params,
+    fieldErrors,
+    retryAfterSeconds,
+    userMessage,
+    cause,
+  }: AppErrorInit) {
     super(message, { cause });
     this.code = code;
     this.status = status;
-    this.details = details;
     this.requestId = requestId;
+    this.traceId = traceId;
+    this.params = params;
+    this.fieldErrors = fieldErrors;
+    this.retryAfterSeconds = retryAfterSeconds;
     this.userMessage = userMessage;
   }
 }
@@ -60,11 +86,16 @@ export function isAppError(value: unknown): value is AppError {
   }
 }
 
-/** The error body the template assumes: `{ code?, message?, details? }`. Adapt HERE if your backend differs. */
+/** The API's error body: RFC 9457 ProblemDetails plus `code`, `params`, `traceId` and `errors`. Adapt HERE if it changes. */
 const errorBodySchema = z.object({
+  type: z.string().optional(),
+  title: z.string().optional(),
+  status: z.number().optional(),
+  detail: z.string().optional(),
   code: z.string().optional(),
-  message: z.string().optional(),
-  details: z.record(z.string(), z.unknown()).optional(),
+  params: z.record(z.string(), z.unknown()).optional(),
+  traceId: z.string().optional(),
+  errors: z.record(z.string(), z.array(z.string())).optional(),
 });
 
 function codeForStatus(status: number): KnownErrorCode {
@@ -79,18 +110,28 @@ function codeForStatus(status: number): KnownErrorCode {
 }
 
 /**
- * Backend codes are UPPER_SNAKE_CASE. The code comes from the server, so only a code of that shape is
- * ever used inside a translation key: `constructor`, `toString` or `__proto__` would otherwise resolve
- * to inherited properties instead of translations.
+ * Codes are either the template's UPPER_SNAKE_CASE (`NOT_FOUND`) or the API's dotted lower-case form
+ * (`auth.invalid_credentials`, `http.401`). The code comes from the server, so only a code of one of
+ * these shapes is ever used inside a translation key: `constructor`, `toString` or `__proto__` would
+ * otherwise resolve to inherited properties instead of translations.
  */
-export const CODE_PATTERN = /^[A-Z][A-Z0-9_]*$/;
+export const CODE_PATTERN = /^(?:[A-Z][A-Z0-9_]*|[a-z][a-z0-9_]*(?:\.[a-z0-9_]+)+)$/;
 
 const asString = (value: unknown) =>
   typeof value === 'string' && value !== '' ? value : undefined;
 
+/** `Retry-After` is whole seconds or an HTTP date; either becomes seconds from now (never negative). */
+function retryAfterOf(headers: unknown): number | undefined {
+  const raw = headerOf(headers, 'retry-after')?.trim();
+  if (!raw) return undefined;
+  if (/^\d+$/.test(raw)) return Number(raw);
+  const at = Date.parse(raw);
+  return Number.isNaN(at) ? undefined : Math.max(0, Math.ceil((at - Date.now()) / 1000));
+}
+
 function requestIdOf(error: AxiosError): string | undefined {
   return (
-    asString(error.response?.headers['x-request-id']) ??
+    headerOf(error.response?.headers, 'x-request-id') ??
     asString(error.config?.headers.get('X-Request-Id'))
   );
 }
@@ -140,12 +181,15 @@ function classify(error: unknown): AppError {
     const body = parsed.success ? parsed.data : {};
     return new AppError({
       code: body.code ?? codeForStatus(status),
-      message: body.message ?? error.message,
+      message: body.detail ?? body.title ?? error.message,
       status,
-      details: body.details,
       requestId,
+      traceId: body.traceId,
+      params: body.params,
+      fieldErrors: body.errors,
+      retryAfterSeconds: retryAfterOf(error.response.headers),
       // A 5xx body is the server's technical text (`pg: connection refused`): logs only, never users.
-      userMessage: status < 500 ? body.message : undefined,
+      userMessage: status < 500 ? body.detail : undefined,
       cause: error,
     });
   }
@@ -154,14 +198,22 @@ function classify(error: unknown): AppError {
 }
 
 /**
- * A translated, user-friendly message for any error (spec §6.1):
- * 1. a translation for the error code (`errors:codes.<CODE>`, UPPER_SNAKE_CASE; add keys for backend-specific codes),
- * 2. otherwise the server's own message for a 4xx response (reached only when the body's code has no
- *    translation: a missing code is derived from the status),
- * 3. otherwise a generic translated message. 5xx server messages are never shown.
+ * A translated, user-friendly message for any error (spec §6.1), the first of:
+ * 1. status 429: `errors:rateLimited` with the seconds to wait (`errors:codes.RATE_LIMITED` without a `Retry-After`),
+ * 2. status 412: `errors:stale`,
+ * 3. a translation for the error code (`errors:codes.<code>`; add keys for backend-specific codes),
+ * 4. the server's own `detail` for a 4xx response (reached only when the code has no translation),
+ * 5. a generic translated message. 5xx server messages are never shown.
  */
 export function getErrorMessage(error: unknown): string {
   const appError = toAppError(error);
+  if (appError.status === 429) {
+    if (appError.retryAfterSeconds === undefined) return i18n.t('errors:codes.RATE_LIMITED');
+    return i18n.t('errors:rateLimited', {
+      seconds: Math.max(0, Math.ceil(appError.retryAfterSeconds)),
+    });
+  }
+  if (appError.status === 412) return i18n.t('errors:stale');
   const forCode = CODE_PATTERN.test(appError.code)
     ? translateKey(`errors:codes.${appError.code}`)
     : undefined;
@@ -171,14 +223,12 @@ export function getErrorMessage(error: unknown): string {
   return i18n.t(appError.status >= 500 ? 'errors:codes.SERVER_ERROR' : 'errors:codes.UNKNOWN');
 }
 
-/** Field-level validation messages, from `details.fields` (adapt here for other backend shapes). */
+/** The first message of each field's validation errors, keyed as the API names the fields. */
 export function getFieldErrors(error: unknown): Record<string, string> {
   if (!isAppError(error)) return {};
-  const fields = error.details?.fields;
-  if (typeof fields !== 'object' || fields === null) return {};
   return Object.fromEntries(
-    Object.entries(fields).flatMap(([name, value]: [string, unknown]) => {
-      const message: unknown = Array.isArray(value) ? value[0] : value;
+    Object.entries(error.fieldErrors ?? {}).flatMap(([name, messages]) => {
+      const message = messages[0];
       return typeof message === 'string' && message !== '' ? [[name, message] as const] : [];
     }),
   );

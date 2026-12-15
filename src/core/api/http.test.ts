@@ -30,7 +30,7 @@ describe('http', () => {
   it('rejects with a normalised AppError', async () => {
     server.use(
       mock.get(apiUrl('/missing'), () =>
-        HttpResponse.json({ code: 'NOT_FOUND', message: 'No such item' }, { status: 404 }),
+        HttpResponse.json({ code: 'NOT_FOUND', detail: 'No such item' }, { status: 404 }),
       ),
     );
 
