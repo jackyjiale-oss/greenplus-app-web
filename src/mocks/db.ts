@@ -1,9 +1,12 @@
+import type { MfaMethodResponse } from '@/api/generated/model';
+
 import {
   MOCK_COMPANIES,
   MOCK_MEMBERSHIPS,
   type MockCompany,
   type MockMembership,
 } from './fixtures/companies';
+import { MOCK_USER_IDS } from './fixtures/users';
 
 export interface MockSession {
   id: string;
@@ -35,7 +38,23 @@ interface MockDb {
   trustedDevices: string[];
   /** Profile edits by user id; absent until a user's first PUT. */
   profiles: Record<string, MockProfile>;
+  /** MFA methods by user id (superadmin starts with one confirmed authenticator app). */
+  mfaMethods: Record<string, MfaMethodResponse[]>;
 }
+
+const initialMfaMethods = (): Record<string, MfaMethodResponse[]> => ({
+  [MOCK_USER_IDS.superadmin]: [
+    {
+      id: 'mfa-seed-totp',
+      type: 'Totp',
+      label: 'Authenticator app',
+      confirmed: true,
+      createdAt: '2026-01-05T08:00:00.000Z',
+      confirmedAt: '2026-01-05T08:02:00.000Z',
+      lastUsedAt: '2026-12-01T09:30:00.000Z',
+    },
+  ],
+});
 
 /**
  * In-memory state of the mock backend. It lives as long as the page (a full reload resets it, and the
@@ -48,6 +67,7 @@ export const mockDb: MockDb = {
   memberships: [...MOCK_MEMBERSHIPS],
   trustedDevices: [],
   profiles: {},
+  mfaMethods: initialMfaMethods(),
 };
 
 export function resetMockDb(): void {
@@ -57,4 +77,5 @@ export function resetMockDb(): void {
   mockDb.memberships = [...MOCK_MEMBERSHIPS];
   mockDb.trustedDevices = [];
   mockDb.profiles = {};
+  mockDb.mfaMethods = initialMfaMethods();
 }

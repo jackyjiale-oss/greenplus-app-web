@@ -4,8 +4,11 @@ import { z } from 'zod';
 import type {
   LoginResult,
   MeResponse,
+  MfaMethodsResponse,
   MfaVerifyResponse,
+  RecoveryCodesResponse,
   StepUpResponse,
+  TotpSetupResponse,
 } from '@/api/generated/model';
 
 import { apiUrl } from '../api-url';
@@ -26,6 +29,7 @@ import {
   newRefreshToken,
   REFRESH_TOKEN_MS,
   requireSession,
+  requireStepUp,
   startMockSession,
   STEP_UP_MS,
 } from '../session';
@@ -59,6 +63,25 @@ const profileSchema = z.object({
 });
 const changePasswordSchema = z.object({ currentPassword: z.string(), newPassword: z.string() });
 const tokenSchema = z.looseObject({ token: z.string() });
+
+const setUpTotpSchema = z.object({ label: z.string().nullish() });
+const confirmTotpSchema = z.object({ code: z.string() });
+
+const MOCK_TOTP_SECRET = 'JBSWY3DPEHPK3PXP';
+const RECOVERY_CODE_COUNT = 10;
+const RECOVERY_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+let mfaCounter = 0;
+
+/** Ten codes shaped `XXXX-XXXX`, different on every call. */
+function newRecoveryCodes(): string[] {
+  const group = () =>
+    Array.from(
+      { length: 4 },
+      () => RECOVERY_ALPHABET[Math.floor(Math.random() * RECOVERY_ALPHABET.length)],
+    ).join('');
+  return Array.from({ length: RECOVERY_CODE_COUNT }, () => `${group()}-${group()}`);
+}
 
 const findUser = (id: string): MockUser | undefined => MOCK_USERS.find((user) => user.id === id);
 
@@ -276,6 +299,96 @@ export const authHandlers = [
       accessTokenExpiresAt: expiresIn(ACCESS_TOKEN_MS),
       stepUpExpiresAt: new Date(session.stepUpUntil).toISOString(),
     };
+    return HttpResponse.json(result);
+  }),
+
+  http.get(apiUrl('/auth/mfa/methods'), async ({ request }) => {
+    await delay();
+    const session = requireSession(request);
+    if (session instanceof Response) return session;
+    const methods = mockDb.mfaMethods[session.userId] ?? [];
+    const confirmed = methods.some((method) => method.confirmed);
+    const result: MfaMethodsResponse = {
+      enabled: confirmed,
+      recoveryCodesRemaining: confirmed ? RECOVERY_CODE_COUNT : 0,
+      methods,
+    };
+    return HttpResponse.json(result);
+  }),
+
+  http.post(apiUrl('/auth/mfa/totp/setup'), async ({ request }) => {
+    await delay();
+    const session = requireSession(request);
+    if (session instanceof Response) return session;
+    const stepUp = requireStepUp(session);
+    if (stepUp) return stepUp;
+    const user = findUser(session.userId);
+    if (!user) return problem(401, 'http.401', 'Unauthorized');
+    const body = setUpTotpSchema.safeParse(await request.json().catch(() => ({})));
+
+    const id = `mfa-${++mfaCounter}`;
+    mockDb.mfaMethods[user.id] = [
+      ...(mockDb.mfaMethods[user.id] ?? []),
+      {
+        id,
+        type: 'Totp',
+        label: body.success && body.data.label ? body.data.label : 'Authenticator app',
+        confirmed: false,
+        createdAt: new Date().toISOString(),
+        confirmedAt: null,
+        lastUsedAt: null,
+      },
+    ];
+    const result: TotpSetupResponse = {
+      methodId: id,
+      secret: MOCK_TOTP_SECRET,
+      otpAuthUri: `otpauth://totp/GreenPlus:${user.email}?secret=${MOCK_TOTP_SECRET}&issuer=GreenPlus`,
+    };
+    return HttpResponse.json(result);
+  }),
+
+  http.post(apiUrl('/auth/mfa/totp/confirm'), async ({ request }) => {
+    await delay();
+    const session = requireSession(request);
+    if (session instanceof Response) return session;
+    const body = confirmTotpSchema.safeParse(await request.json().catch(() => null));
+    if (!body.success) return invalidRequest();
+    const methods = mockDb.mfaMethods[session.userId] ?? [];
+    const pending = methods.find((method) => !method.confirmed);
+    if (!pending) return problem(400, 'auth.mfa_setup_not_started', 'Start the setup first.');
+    if (body.data.code !== MFA_CODE) {
+      return problem(400, 'auth.invalid_mfa_code', 'The code is wrong.');
+    }
+    mockDb.mfaMethods[session.userId] = methods.map((method) =>
+      method.id === pending.id
+        ? { ...method, confirmed: true, confirmedAt: new Date().toISOString() }
+        : method,
+    );
+    const result: RecoveryCodesResponse = { recoveryCodes: newRecoveryCodes() };
+    return HttpResponse.json(result);
+  }),
+
+  http.delete(apiUrl('/auth/mfa/methods/:id'), async ({ request, params }) => {
+    await delay();
+    const session = requireSession(request);
+    if (session instanceof Response) return session;
+    const stepUp = requireStepUp(session);
+    if (stepUp) return stepUp;
+    const methods = mockDb.mfaMethods[session.userId] ?? [];
+    if (!methods.some((method) => method.id === params.id)) {
+      return problem(404, 'http.404', 'Not found.');
+    }
+    mockDb.mfaMethods[session.userId] = methods.filter((method) => method.id !== params.id);
+    return new HttpResponse(null, { status: 204 });
+  }),
+
+  http.post(apiUrl('/auth/mfa/recovery-codes/regenerate'), async ({ request }) => {
+    await delay();
+    const session = requireSession(request);
+    if (session instanceof Response) return session;
+    const stepUp = requireStepUp(session);
+    if (stepUp) return stepUp;
+    const result: RecoveryCodesResponse = { recoveryCodes: newRecoveryCodes() };
     return HttpResponse.json(result);
   }),
 

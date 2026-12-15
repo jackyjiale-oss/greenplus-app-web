@@ -1,7 +1,8 @@
 {
   "tabs": {
     "profile": "个人资料",
-    "password": "密码"
+    "password": "密码",
+    "security": "安全"
   },
   "profile": {
     "displayName": "显示名称",
@@ -21,5 +22,55 @@
     "mismatch": "两次输入的密码不一致。",
     "submit": "更改密码",
     "changed": "密码已更改。"
+  },
+  "security": {
+    "title": "两步验证",
+    "description": "每次登录时，使用验证器应用中的验证码来保护您的账户。",
+    "none": "尚未设置验证器应用。",
+    "type": {
+      "totp": "验证器应用"
+    },
+    "status": {
+      "confirmed": "已确认",
+      "unconfirmed": "未确认"
+    },
+    "lastUsed": "上次使用：{{when}}",
+    "neverUsed": "从未使用",
+    "recoveryRemaining_one": "还剩 {{count}} 个恢复码。",
+    "recoveryRemaining_other": "还剩 {{count}} 个恢复码。",
+    "setUp": "设置验证器应用",
+    "setup": {
+      "title": "设置验证器应用",
+      "description": "用验证器应用扫描二维码，然后输入应用显示的 6 位验证码。",
+      "qrLabel": "验证器应用的二维码",
+      "manualKey": "无法扫描？请在应用中输入此密钥",
+      "copyKey": "复制密钥",
+      "copy": "复制",
+      "copied": "已复制",
+      "copyFailed": "无法复制。请选中密钥并自行复制。",
+      "code": "6 位验证码",
+      "cancel": "取消",
+      "confirm": "验证并开启"
+    },
+    "remove": {
+      "button": "移除",
+      "label": "移除{{name}}",
+      "title": "移除此验证方式？",
+      "description": "登录时将不再需要它提供的验证码。",
+      "descriptionUnconfirmed": "此设置从未完成。要移除吗？",
+      "confirm": "移除"
+    },
+    "regenerate": {
+      "button": "重新生成恢复码",
+      "title": "重新生成恢复码？",
+      "description": "当前的恢复码将失效。您会得到一组新的恢复码，请妥善保存。",
+      "confirm": "重新生成"
+    },
+    "recovery": {
+      "title": "保存您的恢复码",
+      "description": "如果丢失验证器应用，每个恢复码可使用一次。它们不会再次显示。",
+      "label": "恢复码",
+      "done": "我已保存这些恢复码"
+    }
   }
 }

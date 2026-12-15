@@ -1,7 +1,8 @@
 {
   "tabs": {
     "profile": "Profile",
-    "password": "Password"
+    "password": "Password",
+    "security": "Security"
   },
   "profile": {
     "displayName": "Display name",
@@ -21,5 +22,55 @@
     "mismatch": "The passwords do not match.",
     "submit": "Change password",
     "changed": "Password changed."
+  },
+  "security": {
+    "title": "Two-step verification",
+    "description": "Protect your account with a code from an authenticator app each time you sign in.",
+    "none": "No authenticator app is set up.",
+    "type": {
+      "totp": "Authenticator app"
+    },
+    "status": {
+      "confirmed": "Confirmed",
+      "unconfirmed": "Not confirmed"
+    },
+    "lastUsed": "Last used {{when}}",
+    "neverUsed": "Never used",
+    "recoveryRemaining_one": "{{count}} recovery code left.",
+    "recoveryRemaining_other": "{{count}} recovery codes left.",
+    "setUp": "Set up authenticator app",
+    "setup": {
+      "title": "Set up an authenticator app",
+      "description": "Scan the QR code with your authenticator app, then enter the 6-digit code it shows.",
+      "qrLabel": "QR code for your authenticator app",
+      "manualKey": "Can't scan? Enter this key in your app",
+      "copyKey": "Copy the key",
+      "copy": "Copy",
+      "copied": "Copied",
+      "copyFailed": "Couldn't copy. Select the key and copy it yourself.",
+      "code": "6-digit code",
+      "cancel": "Cancel",
+      "confirm": "Verify and turn on"
+    },
+    "remove": {
+      "button": "Remove",
+      "label": "Remove {{name}}",
+      "title": "Remove this method?",
+      "description": "You will no longer be asked for a code from it when you sign in.",
+      "descriptionUnconfirmed": "This setup was never finished. Remove it?",
+      "confirm": "Remove"
+    },
+    "regenerate": {
+      "button": "Regenerate recovery codes",
+      "title": "Regenerate recovery codes?",
+      "description": "Your current recovery codes stop working. You will get a new set to save.",
+      "confirm": "Regenerate"
+    },
+    "recovery": {
+      "title": "Save your recovery codes",
+      "description": "Each code works once if you lose your authenticator app. They won't be shown again.",
+      "label": "Recovery codes",
+      "done": "I've saved these codes"
+    }
   }
 }

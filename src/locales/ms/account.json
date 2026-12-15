@@ -1,7 +1,8 @@
 {
   "tabs": {
     "profile": "Profil",
-    "password": "Kata laluan"
+    "password": "Kata laluan",
+    "security": "Keselamatan"
   },
   "profile": {
     "displayName": "Nama paparan",
@@ -21,5 +22,55 @@
     "mismatch": "Kata laluan tidak sepadan.",
     "submit": "Tukar kata laluan",
     "changed": "Kata laluan telah ditukar."
+  },
+  "security": {
+    "title": "Pengesahan dua langkah",
+    "description": "Lindungi akaun anda dengan kod daripada aplikasi pengesah setiap kali anda log masuk.",
+    "none": "Tiada aplikasi pengesah disediakan.",
+    "type": {
+      "totp": "Aplikasi pengesah"
+    },
+    "status": {
+      "confirmed": "Disahkan",
+      "unconfirmed": "Belum disahkan"
+    },
+    "lastUsed": "Kali terakhir digunakan {{when}}",
+    "neverUsed": "Belum pernah digunakan",
+    "recoveryRemaining_one": "{{count}} kod pemulihan berbaki.",
+    "recoveryRemaining_other": "{{count}} kod pemulihan berbaki.",
+    "setUp": "Sediakan aplikasi pengesah",
+    "setup": {
+      "title": "Sediakan aplikasi pengesah",
+      "description": "Imbas kod QR dengan aplikasi pengesah anda, kemudian masukkan kod 6 digit yang dipaparkan.",
+      "qrLabel": "Kod QR untuk aplikasi pengesah anda",
+      "manualKey": "Tidak dapat mengimbas? Masukkan kunci ini dalam aplikasi anda",
+      "copyKey": "Salin kunci",
+      "copy": "Salin",
+      "copied": "Disalin",
+      "copyFailed": "Tidak dapat menyalin. Pilih kunci dan salin sendiri.",
+      "code": "Kod 6 digit",
+      "cancel": "Batal",
+      "confirm": "Sahkan dan hidupkan"
+    },
+    "remove": {
+      "button": "Alih keluar",
+      "label": "Alih keluar {{name}}",
+      "title": "Alih keluar kaedah ini?",
+      "description": "Anda tidak lagi akan diminta kod daripadanya semasa log masuk.",
+      "descriptionUnconfirmed": "Penyediaan ini tidak pernah diselesaikan. Alih keluar?",
+      "confirm": "Alih keluar"
+    },
+    "regenerate": {
+      "button": "Jana semula kod pemulihan",
+      "title": "Jana semula kod pemulihan?",
+      "description": "Kod pemulihan semasa anda tidak lagi berfungsi. Anda akan mendapat set baharu untuk disimpan.",
+      "confirm": "Jana semula"
+    },
+    "recovery": {
+      "title": "Simpan kod pemulihan anda",
+      "description": "Setiap kod boleh digunakan sekali jika anda kehilangan aplikasi pengesah. Kod ini tidak akan dipaparkan lagi.",
+      "label": "Kod pemulihan",
+      "done": "Saya telah menyimpan kod ini"
+    }
   }
 }
