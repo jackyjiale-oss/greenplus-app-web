@@ -118,6 +118,9 @@
   "pages": {
     "login": "Log masuk",
     "consoleLogin": "Log masuk kakitangan",
+    "forgotPassword": "Lupa kata laluan",
+    "resetPassword": "Tetapkan kata laluan anda",
+    "confirmEmail": "Sahkan e-mel",
     "dashboard": "Papan pemuka",
     "forbidden": "Akses ditolak",
     "notFound": "Halaman tidak ditemui"

@@ -118,6 +118,9 @@
   "pages": {
     "login": "登录",
     "consoleLogin": "员工登录",
+    "forgotPassword": "忘记密码",
+    "resetPassword": "设置密码",
+    "confirmEmail": "确认电子邮箱",
     "dashboard": "仪表板",
     "forbidden": "访问被拒绝",
     "notFound": "页面未找到"

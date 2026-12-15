@@ -44,6 +44,26 @@ export const routes: RouteObject[] = [
         ],
       },
       {
+        lazy: () => import('./routes/public/layout'),
+        children: [
+          {
+            path: paths.public.forgotPassword.pattern,
+            lazy: () => import('./routes/public/forgot-password'),
+            handle: titled((i18n) => i18n.t('common:pages.forgotPassword')),
+          },
+          {
+            path: paths.public.resetPassword.pattern,
+            lazy: () => import('./routes/public/reset-password'),
+            handle: titled((i18n) => i18n.t('common:pages.resetPassword')),
+          },
+          {
+            path: paths.public.confirmEmail.pattern,
+            lazy: () => import('./routes/public/confirm-email'),
+            handle: titled((i18n) => i18n.t('common:pages.confirmEmail')),
+          },
+        ],
+      },
+      {
         lazy: () => import('./routes/app-layout'),
         children: [
           {

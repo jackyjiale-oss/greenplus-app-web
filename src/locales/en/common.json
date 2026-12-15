@@ -118,6 +118,9 @@
   "pages": {
     "login": "Sign in",
     "consoleLogin": "Staff sign-in",
+    "forgotPassword": "Forgot password",
+    "resetPassword": "Set your password",
+    "confirmEmail": "Confirm email",
     "dashboard": "Dashboard",
     "forbidden": "Access denied",
     "notFound": "Page not found"
