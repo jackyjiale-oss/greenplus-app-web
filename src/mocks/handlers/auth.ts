@@ -173,7 +173,9 @@ export const authHandlers = [
     const reusedSessionId = mockDb.usedRefreshTokens[refreshToken];
     if (reusedSessionId) {
       const reused = mockDb.sessions.find((s) => s.id === reusedSessionId);
-      if (reused) reused.status = 'revoked';
+      if (reused?.status === 'active') reused.status = 'revoked';
+      const dead = reused && inactiveSessionProblem(reused);
+      if (dead && reused.status === 'replaced') return dead;
       return problem(401, 'auth.refresh_token_reused', 'This refresh token was already used.');
     }
     const session = mockDb.sessions.find((s) => s.refreshToken === refreshToken);

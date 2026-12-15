@@ -26,7 +26,9 @@ export const expiresIn = (ms: number): string => new Date(Date.now() + ms).toISO
 export function startMockSession(userId: string, { app }: { app: 'portal' | null }): MockSession {
   if (app === 'portal') {
     for (const other of mockDb.sessions) {
-      if (other.userId === userId && other.status === 'active') other.status = 'replaced';
+      if (other.userId === userId && other.app === 'portal' && other.status === 'active') {
+        other.status = 'replaced';
+      }
     }
   }
   const session: MockSession = {
@@ -36,6 +38,7 @@ export function startMockSession(userId: string, { app }: { app: 'portal' | null
     refreshToken: newRefreshToken(),
     status: 'active',
     stepUpUntil: 0,
+    app,
   };
   mockDb.sessions.push(session);
   return session;

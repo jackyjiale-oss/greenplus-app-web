@@ -113,6 +113,24 @@ describe('auth mock handlers', () => {
     expect(me.status).toBe(200);
   });
 
+  it('a session from a login without the header survives a later portal login', async () => {
+    const mobile = (await (
+      await post(
+        '/auth/login',
+        { email: DEMO_EMAILS.staff, password: DEMO_PASSWORD },
+        {
+          'content-type': 'application/json',
+        },
+      )
+    ).json()) as LoginResult;
+    await login(DEMO_EMAILS.staff);
+
+    const me = await fetch(apiUrl('/auth/me'), {
+      headers: { authorization: `Bearer ${mobile.accessToken}` },
+    });
+    expect(me.status).toBe(200);
+  });
+
   it('refresh rotates and rejects reuse', async () => {
     const first = (await (await login(DEMO_EMAILS.staff)).json()) as LoginResult;
 
@@ -183,6 +201,9 @@ describe('auth mock handlers', () => {
     const body = (await ok.json()) as { accessToken: string; stepUpExpiresAt: string };
     expect(ok.status).toBe(200);
     expect(body.accessToken).not.toBe(tokens.accessToken);
+    const ahead = new Date(body.stepUpExpiresAt).getTime() - Date.now();
+    expect(ahead).toBeGreaterThan(9 * 60 * 1000);
+    expect(ahead).toBeLessThanOrEqual(10 * 60 * 1000);
   });
 
   it('logout revokes the session', async () => {

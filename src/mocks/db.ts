@@ -13,6 +13,8 @@ export interface MockSession {
   status: 'active' | 'replaced' | 'revoked';
   /** Epoch milliseconds until which the session counts as freshly re-authenticated. */
   stepUpUntil: number;
+  /** The client app the session is bound to: one active session per user and app. */
+  app: 'portal' | null;
 }
 
 /** The editable profile fields of a user; `version` feeds the ETag (`"me-<version>"`). */
