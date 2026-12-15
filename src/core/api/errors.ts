@@ -87,15 +87,29 @@ export function isAppError(value: unknown): value is AppError {
 }
 
 /** The API's error body: RFC 9457 ProblemDetails plus `code`, `params`, `traceId` and `errors`. Adapt HERE if it changes. */
+const lenient = <T extends z.ZodType>(schema: T) => schema.optional().catch(undefined);
+
+/** Keeps the fields whose value is an array, and in it only the strings; drops everything else. */
+const fieldErrorsSchema = z.record(z.string(), z.unknown()).transform((record) => {
+  const kept = Object.entries(record).flatMap(([name, value]) => {
+    const messages = Array.isArray(value)
+      ? value.filter((item): item is string => typeof item === 'string')
+      : [];
+    return messages.length > 0 ? [[name, messages] as const] : [];
+  });
+  return Object.fromEntries(kept);
+});
+
+// Every field is parsed on its own: one field of the wrong type never costs the others.
 const errorBodySchema = z.object({
-  type: z.string().optional(),
-  title: z.string().optional(),
-  status: z.number().optional(),
-  detail: z.string().optional(),
-  code: z.string().optional(),
-  params: z.record(z.string(), z.unknown()).optional(),
-  traceId: z.string().optional(),
-  errors: z.record(z.string(), z.array(z.string())).optional(),
+  type: lenient(z.string()),
+  title: lenient(z.string()),
+  status: lenient(z.unknown()),
+  detail: lenient(z.string()),
+  code: lenient(z.string()),
+  params: lenient(z.record(z.string(), z.unknown())),
+  traceId: lenient(z.string()),
+  errors: lenient(fieldErrorsSchema),
 });
 
 function codeForStatus(status: number): KnownErrorCode {
@@ -210,7 +224,7 @@ export function getErrorMessage(error: unknown): string {
   if (appError.status === 429) {
     if (appError.retryAfterSeconds === undefined) return i18n.t('errors:codes.RATE_LIMITED');
     return i18n.t('errors:rateLimited', {
-      seconds: Math.max(0, Math.ceil(appError.retryAfterSeconds)),
+      seconds: Math.max(1, Math.ceil(appError.retryAfterSeconds)),
     });
   }
   if (appError.status === 412) return i18n.t('errors:stale');

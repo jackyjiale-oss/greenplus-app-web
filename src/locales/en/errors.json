@@ -22,5 +22,5 @@
     }
   },
   "rateLimited": "Too many attempts. Try again in {{seconds}} seconds.",
-  "stale": "This was changed elsewhere. Reload to see the latest version, then try again."
+  "stale": "This record changed since you opened it. Reload to see the latest version."
 }

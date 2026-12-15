@@ -81,7 +81,36 @@ describe('toAppError', () => {
   });
 
   it('stale 412 message', () => {
-    expect(getErrorMessage(responseError(412, { code: 'http.412' }))).toBe(i18n.t('errors:stale'));
+    expect(getErrorMessage(responseError(412, { code: 'http.412' }))).toBe(
+      'This record changed since you opened it. Reload to see the latest version.',
+    );
+  });
+
+  it.each([
+    ['a string status', { status: '403' }],
+    ['a non-array field error', { errors: { Email: 'Taken', Name: ['Short'] } }],
+    ['array params', { params: [] }],
+  ])('keeps code and detail when the body has %s', (_name, extra) => {
+    const error = toAppError(
+      responseError(400, {
+        code: 'validation.failed',
+        detail: 'Check it',
+        traceId: 't-9',
+        ...extra,
+      }),
+    );
+    expect(error).toMatchObject({
+      code: 'validation.failed',
+      userMessage: 'Check it',
+      traceId: 't-9',
+    });
+    if ('errors' in extra) expect(error.fieldErrors).toEqual({ Name: ['Short'] });
+  });
+
+  it('shows at least one second for a zero Retry-After', () => {
+    expect(getErrorMessage(responseError(429, {}, { 'retry-after': '0' }))).toBe(
+      'Too many attempts. Try again in 1 seconds.',
+    );
   });
 
   it('HTML 502 body', () => {
