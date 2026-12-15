@@ -82,7 +82,6 @@ export function TotpSetupDialog({ setup, onConfirmed, onCancel }: TotpSetupDialo
               <Button
                 type="button"
                 variant="outline"
-                aria-label={t('security.setup.copyKey')}
                 onClick={() => {
                   void copy(setup.secret).then((ok) => {
                     setCopyFailed(!ok);

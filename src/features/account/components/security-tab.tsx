@@ -19,6 +19,8 @@ import {
   useSetUpTotp,
 } from '../api/mfa';
 
+const TYPE_LABEL_KEYS = { Totp: 'security.type.totp' } as const;
+
 const STATUS_TONE = { confirmed: 'success', unconfirmed: 'warning' } as const;
 
 /**
@@ -35,6 +37,11 @@ export function SecurityTab() {
   const regenerate = useRegenerateRecoveryCodes();
   const [setup, setSetup] = useState<TotpSetupResponse | null>(null);
   const [recoveryCodes, setRecoveryCodes] = useState<string[] | null>(null);
+
+  const typeLabel = (type: string) =>
+    type in TYPE_LABEL_KEYS
+      ? t(TYPE_LABEL_KEYS[type as keyof typeof TYPE_LABEL_KEYS])
+      : t('security.type.other');
 
   const startSetup = () => {
     setUp.mutate(undefined, { onSuccess: setSetup });
@@ -87,7 +94,7 @@ export function SecurityTab() {
                   >
                     <div className="grid gap-1">
                       <div className="flex items-center gap-2">
-                        <span className="font-medium">{t('security.type.totp')}</span>
+                        <span className="font-medium">{typeLabel(method.type)}</span>
                         <StatusBadge
                           status={method.confirmed ? 'confirmed' : 'unconfirmed'}
                           tone={STATUS_TONE}
@@ -108,7 +115,7 @@ export function SecurityTab() {
                       type="button"
                       variant="outline"
                       disabled={remove.isPending}
-                      aria-label={t('security.remove.label', { name: t('security.type.totp') })}
+                      aria-label={t('security.remove.label', { name: typeLabel(method.type) })}
                       onClick={() => {
                         void removeMethod(method);
                       }}
@@ -149,9 +156,11 @@ export function SecurityTab() {
         <TotpSetupDialog
           setup={setup}
           onCancel={() => {
+            setUp.reset();
             setSetup(null);
           }}
           onConfirmed={(codes) => {
+            setUp.reset();
             setSetup(null);
             setRecoveryCodes(codes);
           }}
@@ -161,6 +170,7 @@ export function SecurityTab() {
         <RecoveryCodesDialog
           codes={recoveryCodes}
           onDone={() => {
+            regenerate.reset();
             setRecoveryCodes(null);
           }}
         />

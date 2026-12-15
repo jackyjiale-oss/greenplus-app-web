@@ -11,15 +11,16 @@ export interface QrCodeProps {
 }
 
 /**
- * A QR code drawn as SVG in the text colour on the page background, so it keeps its contrast in both
- * themes. It is a sensitive value when it carries a secret: the caller keeps it in state, never in a cache.
+ * A QR code: dark modules on a light card in both themes (the `qr-*` tokens do not change in dark mode,
+ * because scanners need that polarity), with a 4-module quiet zone. It is a sensitive value when it
+ * carries a secret: the caller keeps it in state, never in a cache.
  */
 export function QrCode({ value, label, className }: QrCodeProps) {
   return (
     <div
       data-slot="qr-code"
       className={cn(
-        'inline-flex size-48 items-center justify-center rounded-md border bg-background p-3 text-foreground',
+        'inline-flex size-48 items-center justify-center rounded-md border bg-qr-background p-3 text-qr-foreground',
         className,
       )}
     >
@@ -27,6 +28,7 @@ export function QrCode({ value, label, className }: QrCodeProps) {
         value={value}
         role="img"
         aria-label={label}
+        marginSize={4}
         fgColor="currentColor"
         bgColor="transparent"
         className="size-full"

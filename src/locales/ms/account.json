@@ -28,7 +28,8 @@
     "description": "Lindungi akaun anda dengan kod daripada aplikasi pengesah setiap kali anda log masuk.",
     "none": "Tiada aplikasi pengesah disediakan.",
     "type": {
-      "totp": "Aplikasi pengesah"
+      "totp": "Aplikasi pengesah",
+      "other": "Kaedah lain"
     },
     "status": {
       "confirmed": "Disahkan",
@@ -44,7 +45,6 @@
       "description": "Imbas kod QR dengan aplikasi pengesah anda, kemudian masukkan kod 6 digit yang dipaparkan.",
       "qrLabel": "Kod QR untuk aplikasi pengesah anda",
       "manualKey": "Tidak dapat mengimbas? Masukkan kunci ini dalam aplikasi anda",
-      "copyKey": "Salin kunci",
       "copy": "Salin",
       "copied": "Disalin",
       "copyFailed": "Tidak dapat menyalin. Pilih kunci dan salin sendiri.",

@@ -28,7 +28,8 @@
     "description": "Protect your account with a code from an authenticator app each time you sign in.",
     "none": "No authenticator app is set up.",
     "type": {
-      "totp": "Authenticator app"
+      "totp": "Authenticator app",
+      "other": "Other method"
     },
     "status": {
       "confirmed": "Confirmed",
@@ -44,7 +45,6 @@
       "description": "Scan the QR code with your authenticator app, then enter the 6-digit code it shows.",
       "qrLabel": "QR code for your authenticator app",
       "manualKey": "Can't scan? Enter this key in your app",
-      "copyKey": "Copy the key",
       "copy": "Copy",
       "copied": "Copied",
       "copyFailed": "Couldn't copy. Select the key and copy it yourself.",
