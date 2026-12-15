@@ -1,0 +1,25 @@
+{
+  "tabs": {
+    "profile": "个人资料",
+    "password": "密码"
+  },
+  "profile": {
+    "displayName": "显示名称",
+    "email": "电子邮件",
+    "locale": "语言",
+    "timeZone": "时区",
+    "timeZonePlaceholder": "选择时区",
+    "timeZoneHint": "打开列表并输入文字即可跳转到对应时区,例如 Asia/Kuala_Lumpur。",
+    "submit": "保存更改",
+    "saved": "个人资料已保存。",
+    "reload": "重新加载"
+  },
+  "password": {
+    "current": "当前密码",
+    "new": "新密码",
+    "confirm": "确认新密码",
+    "mismatch": "两次输入的密码不一致。",
+    "submit": "更改密码",
+    "changed": "密码已更改。"
+  }
+}

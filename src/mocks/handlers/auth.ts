@@ -57,6 +57,7 @@ const profileSchema = z.object({
   locale: z.string(),
   timeZone: z.string(),
 });
+const changePasswordSchema = z.object({ currentPassword: z.string(), newPassword: z.string() });
 const tokenSchema = z.looseObject({ token: z.string() });
 
 const findUser = (id: string): MockUser | undefined => MOCK_USERS.find((user) => user.id === id);
@@ -276,6 +277,22 @@ export const authHandlers = [
       stepUpExpiresAt: new Date(session.stepUpUntil).toISOString(),
     };
     return HttpResponse.json(result);
+  }),
+
+  http.post(apiUrl('/auth/password/change'), async ({ request }) => {
+    await delay();
+    const session = requireSession(request);
+    if (session instanceof Response) return session;
+    const user = findUser(session.userId);
+    if (!user) return problem(401, 'http.401', 'Unauthorized');
+    const body = changePasswordSchema.safeParse(await request.json().catch(() => null));
+    if (!body.success) return invalidRequest();
+    if (body.data.currentPassword !== user.password) {
+      return problem(400, 'auth.current_password_incorrect', 'The current password is wrong.', {
+        errors: { CurrentPassword: ['The current password is wrong.'] },
+      });
+    }
+    return new HttpResponse(null, { status: 204 });
   }),
 
   http.post(apiUrl('/auth/password/forgot'), async () => {

@@ -68,6 +68,10 @@ Two limits of that delete, which a real feature may want to tighten:
 - With two deletes in flight, a refused earlier delete puts back the lists as they were before it started, which still hold the row deleted later. That row is back on screen, briefly, until the later delete settles; the refetch after every delete puts the cache right.
 - After a delete from the detail page, the observed detail query is only marked stale and stays cached until garbage collection. Browser Back can therefore show the deleted item for one round trip, until the refetch returns 404 and the not-found state replaces it.
 
+### Reads that need an ETag
+
+The generated client's mutator returns only the body, so it drops the response headers. A detail read whose update needs `If-Match` therefore calls `http.get` in a feature query function, validates the body with Zod, and returns `{ data, etag }` with `etagOf(response.headers)`. The update sends `withIfMatch(etag)` through `http.put` and writes the response (and its new ETag) back with `queryClient.setQueryData`. See `src/features/account/api/profile.ts` (query key `['account', 'profile']`).
+
 ## Rendering async state: `QueryState`
 
 Every async view handles loading, empty, error and success. `QueryState` does it for you:

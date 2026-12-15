@@ -1,0 +1,25 @@
+{
+  "tabs": {
+    "profile": "Profil",
+    "password": "Kata laluan"
+  },
+  "profile": {
+    "displayName": "Nama paparan",
+    "email": "E-mel",
+    "locale": "Bahasa",
+    "timeZone": "Zon waktu",
+    "timeZonePlaceholder": "Pilih zon waktu",
+    "timeZoneHint": "Buka senarai dan taip untuk melompat ke zon waktu, contohnya Asia/Kuala_Lumpur.",
+    "submit": "Simpan perubahan",
+    "saved": "Profil disimpan.",
+    "reload": "Muat semula"
+  },
+  "password": {
+    "current": "Kata laluan semasa",
+    "new": "Kata laluan baharu",
+    "confirm": "Sahkan kata laluan baharu",
+    "mismatch": "Kata laluan tidak sepadan.",
+    "submit": "Tukar kata laluan",
+    "changed": "Kata laluan telah ditukar."
+  }
+}

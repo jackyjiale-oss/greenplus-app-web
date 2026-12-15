@@ -1,9 +1,7 @@
-import { useTranslation } from 'react-i18next';
+import { paths } from '@/config/paths';
+import { AccountPage } from '@/features/account';
 
-import { PageHeader } from '@/components/layout';
-
-/** `/console/account`: a placeholder until the account page arrives (Task 15). */
+/** `/console/account`: the signed-in user's own profile and password. */
 export function Component() {
-  const { t } = useTranslation();
-  return <PageHeader title={t('pages.account')} />;
+  return <AccountPage signOutTo={paths.console.login()} />;
 }

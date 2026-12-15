@@ -91,3 +91,11 @@ Guards, `useAuth` and the interceptors use only the interface, so they do not ch
 | staff@example.com        | demo1234 | the API's Admin role (`auth.user.view`, ...) |
 | companyadmin@example.com | demo1234 | none                                         |
 | user@example.com         | demo1234 | none                                         |
+
+## The account area (`src/features/account`)
+
+`/console/account` and `/c/:companyId/account` both render `<AccountPage signOutTo={…} />`, which shows `PageHeader` (the only h1) and `EntityTabs` (`?tab=`). The tabs come from `useAccountTabs()` in `hooks/use-account-tabs.tsx`; a later task adds Security, Sessions and Devices by appending to that list. `signOutTo` is the portal's sign-in path (`paths.console.login()` or `paths.company.login()`); tabs that end the session read it with `useAccountContext()`.
+
+- **Profile.** Reads `GET /auth/me` through `http` (query key `['account', 'profile']`) to keep the `ETag`, and saves with `PUT /auth/me` and `If-Match`. The PUT response and its new ETag replace the cache entry. On success the form calls `refreshUser()` (the header name updates), `changeLocale()` when the language changed, and `notify.success`. A 412 shows the stale message with a "Reload" button that refetches and resets the form. The time zone is a `Select` over `Intl.supportedValuesOf('timeZone')` (the current value only where that is unsupported); type in the open list to jump to a zone.
+- **Password.** `POST /auth/password/change`. A 400 `auth.current_password_incorrect` carries field errors keyed `CurrentPassword`, which `applyServerErrors` puts on the field. A success resets the form. A 403 `auth.step_up_required` is handled by the global step-up dialog, which retries the request.
+- Strings live in the `account` namespace (en, ms, zh-Hans).

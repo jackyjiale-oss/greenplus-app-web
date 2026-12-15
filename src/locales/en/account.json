@@ -1,0 +1,25 @@
+{
+  "tabs": {
+    "profile": "Profile",
+    "password": "Password"
+  },
+  "profile": {
+    "displayName": "Display name",
+    "email": "Email",
+    "locale": "Language",
+    "timeZone": "Time zone",
+    "timeZonePlaceholder": "Select a time zone",
+    "timeZoneHint": "Open the list and type to jump to a time zone, for example Asia/Kuala_Lumpur.",
+    "submit": "Save changes",
+    "saved": "Profile saved.",
+    "reload": "Reload"
+  },
+  "password": {
+    "current": "Current password",
+    "new": "New password",
+    "confirm": "Confirm new password",
+    "mismatch": "The passwords do not match.",
+    "submit": "Change password",
+    "changed": "Password changed."
+  }
+}
