@@ -16,7 +16,6 @@
     "CONFLICT": "Ini telah diubah di tempat lain. Muat semula dan cuba lagi.",
     "RATE_LIMITED": "Terlalu banyak permintaan. Sila tunggu sebentar dan cuba lagi.",
     "SERVER_ERROR": "Pelayan menghadapi masalah. Sila cuba lagi kemudian.",
-    "UNKNOWN": "Ralat yang tidak dijangka telah berlaku. Sila cuba lagi.",
-    "ITEM_LOCKED": "Item ini dikunci dan tidak boleh dipadam."
+    "UNKNOWN": "Ralat yang tidak dijangka telah berlaku. Sila cuba lagi."
   }
 }

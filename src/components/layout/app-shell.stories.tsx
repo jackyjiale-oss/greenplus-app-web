@@ -12,7 +12,7 @@ const demoUser: SessionUser = {
   id: 'demo',
   name: 'Demo User',
   email: 'demo@example.com',
-  permissions: ['items.read'],
+  permissions: ['auth.user.view'],
 };
 
 /** A strategy that is always signed in, so the shell renders without an API. */
@@ -42,7 +42,7 @@ const meta = {
   args: {
     navItems: [
       { labelKey: 'nav.dashboard', icon: Dashboard, to: '/', end: true },
-      { labelKey: 'nav.items', icon: Package, to: '/items', permission: 'items.read' },
+      { labelKey: 'nav.users', icon: Package, to: '/users', permission: 'auth.user.view' },
     ],
     children: <PageHeader title="Dashboard" description="Page content renders here." />,
   },

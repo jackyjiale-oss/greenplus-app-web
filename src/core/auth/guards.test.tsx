@@ -32,7 +32,7 @@ describe('guards', () => {
       <RequireAuth>
         <p>Secret</p>
       </RequireAuth>,
-      { auth: 'viewer' },
+      { auth: 'staff' },
     );
     expect(await screen.findByText('Secret')).toBeInTheDocument();
   });
@@ -43,7 +43,7 @@ describe('guards', () => {
         <p>Login form</p>
       </RequireGuest>,
       {
-        auth: 'admin',
+        auth: 'superadmin',
         path: '/login',
         route: '/login?returnTo=%2Fitems',
         routes: [{ path: '/items', element: <p>Items page</p> }],
@@ -63,7 +63,7 @@ describe('guards', () => {
           <p>Login form</p>
         </RequireGuest>,
         {
-          auth: 'admin',
+          auth: 'superadmin',
           path: '/login',
           route: `/login?returnTo=${returnTo}`,
           routes: [{ path: '/dashboard', element: <p>Dashboard page</p> }],
@@ -75,10 +75,10 @@ describe('guards', () => {
 
   it('RequirePermission shows the 403 state without the permission', async () => {
     render(
-      <RequirePermission permission="items.create">
+      <RequirePermission permission="auth.role.manage">
         <p>Create form</p>
       </RequirePermission>,
-      { auth: 'viewer' },
+      { auth: 'staff' },
     );
     // It stands in for the whole page, so its title is the page's h1.
     expect(
@@ -89,14 +89,14 @@ describe('guards', () => {
   it('Can renders children or the fallback', async () => {
     render(
       <>
-        <Can permission="items.read">
+        <Can permission="auth.user.view">
           <p>Visible</p>
         </Can>
-        <Can permission="items.delete" fallback={<p>Hidden</p>}>
+        <Can permission="auth.role.manage" fallback={<p>Hidden</p>}>
           <p>Delete button</p>
         </Can>
       </>,
-      { auth: 'viewer' },
+      { auth: 'staff' },
     );
     expect(await screen.findByText('Visible')).toBeInTheDocument();
     expect(screen.getByText('Hidden')).toBeInTheDocument();

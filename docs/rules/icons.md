@@ -79,7 +79,7 @@ Incorrect:
 Correct:
 
 ```tsx
-<Icon icon={Offline} size="lg" label={t('status.offline')} className="text-warning" />
+<Icon icon={Offline} size="lg" label={t('status.loading')} className="text-warning" />
 <Icon icon={Dot} size="sm" />
 ```
 

@@ -10,7 +10,6 @@
   },
   "status": {
     "loading": "Loading",
-    "offline": "You are offline. Changes can't be saved until your connection is back.",
     "navigating": "Loading page"
   },
   "pagination": {
@@ -82,7 +81,7 @@
     "collapse": "Collapse sidebar",
     "expand": "Expand sidebar",
     "dashboard": "Dashboard",
-    "items": "Items"
+    "users": "Users"
   },
   "a11y": {
     "skipToContent": "Skip to main content"
@@ -95,7 +94,7 @@
     "password": "Password",
     "signIn": "Sign in",
     "signOutIncomplete": "You're signed out here, but we couldn't reach the server. Close the browser to end the session on this computer.",
-    "demoHint": "Mock API demo accounts: {{admin}} (every permission) or {{viewer}} (read-only). Password: {{password}}"
+    "demoHint": "Mock API demo accounts: {{admin}} (every permission) or {{viewer}} (staff permissions). Password: {{password}}"
   },
   "userMenu": {
     "open": "Open user menu for {{name}}"
@@ -112,7 +111,6 @@
   "dashboard": {
     "welcome": "Welcome back, {{name}}.",
     "emptyTitle": "Your dashboard is empty",
-    "emptyDescription": "Add widgets for the numbers your team cares about.",
-    "goToItems": "Browse items"
+    "emptyDescription": "Add widgets for the numbers your team cares about."
   }
 }

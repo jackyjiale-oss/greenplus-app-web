@@ -97,8 +97,8 @@ export function Component() {
         {env.VITE_ENABLE_MOCKS ? (
           <p className="text-xs text-muted-foreground">
             {t('auth.demoHint', {
-              admin: DEMO_EMAILS.admin,
-              viewer: DEMO_EMAILS.viewer,
+              admin: DEMO_EMAILS.superadmin,
+              viewer: DEMO_EMAILS.staff,
               password: DEMO_PASSWORD,
             })}
           </p>

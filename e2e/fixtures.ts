@@ -6,11 +6,16 @@ import { test as base, expect, type Page } from '@playwright/test';
  * `src/test/e2e-fixtures.guard.test.ts` fails when the two drift apart.
  */
 export const ACCOUNTS = {
-  admin: { email: 'admin@example.com', password: 'demo1234' },
-  viewer: { email: 'viewer@example.com', password: 'demo1234' },
+  superadmin: { email: 'superadmin@example.com', password: 'demo1234' },
+  staff: { email: 'staff@example.com', password: 'demo1234' },
+  companyadmin: { email: 'companyadmin@example.com', password: 'demo1234' },
+  user: { email: 'user@example.com', password: 'demo1234' },
 } as const;
 
-export async function signIn(page: Page, account: keyof typeof ACCOUNTS = 'admin'): Promise<void> {
+export async function signIn(
+  page: Page,
+  account: keyof typeof ACCOUNTS = 'superadmin',
+): Promise<void> {
   await page.goto('/login');
   await page.getByLabel('Email').fill(ACCOUNTS[account].email);
   await page.getByLabel('Password').fill(ACCOUNTS[account].password);

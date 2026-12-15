@@ -10,10 +10,10 @@ import type { NavItem } from './nav-types';
 
 const NAV: NavItem[] = [
   { labelKey: 'nav.dashboard', icon: Dashboard, to: '/dashboard', end: true },
-  { labelKey: 'nav.items', icon: Package, to: '/items', permission: 'items.delete' },
+  { labelKey: 'nav.users', icon: Package, to: '/users', permission: 'auth.role.manage' },
 ];
 
-const renderShell = (auth: 'admin' | 'viewer') =>
+const renderShell = (auth: 'superadmin' | 'staff') =>
   render(
     <AppShell navItems={NAV}>
       <p>Page content</p>
@@ -23,7 +23,7 @@ const renderShell = (auth: 'admin' | 'viewer') =>
 
 describe('AppShell', () => {
   it('renders the page with a skip link, navigation and footer', async () => {
-    renderShell('admin');
+    renderShell('superadmin');
 
     expect(await screen.findByText('Page content')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Skip to main content' })).toHaveAttribute(
@@ -35,18 +35,18 @@ describe('AppShell', () => {
   });
 
   it('hides links the user has no permission for', async () => {
-    renderShell('viewer');
+    renderShell('staff');
     const nav = await screen.findByRole('navigation', { name: 'Main navigation' });
 
     expect(within(nav).getByRole('link', { name: 'Dashboard' })).toHaveAttribute(
       'aria-current',
       'page',
     );
-    expect(within(nav).queryByRole('link', { name: 'Items' })).not.toBeInTheDocument();
+    expect(within(nav).queryByRole('link', { name: 'Users' })).not.toBeInTheDocument();
   });
 
   it('keeps the desktop sidebar in view while the page scrolls', async () => {
-    renderShell('admin');
+    renderShell('superadmin');
     const nav = await screen.findByRole('navigation', { name: 'Main navigation' });
 
     // A sticky column as tall as the viewport (and scrollable itself), so a long page never scrolls it away.
@@ -60,7 +60,7 @@ describe('AppShell', () => {
 
   it('collapses the desktop sidebar', async () => {
     const user = userEvent.setup();
-    renderShell('admin');
+    renderShell('superadmin');
 
     await user.click(await screen.findByRole('button', { name: 'Collapse sidebar' }));
 
@@ -78,7 +78,7 @@ describe('AppShell mobile navigation', () => {
     ['the close button', closeWithButton],
   ])('opens a named dialog and returns focus to the open button on %s', async (_name, close) => {
     const user = userEvent.setup();
-    renderShell('admin');
+    renderShell('superadmin');
     const openButton = await screen.findByRole('button', { name: 'Open navigation' });
 
     await user.click(openButton);
@@ -96,12 +96,12 @@ describe('AppShell mobile navigation', () => {
 
   it.each([
     ['the current route', 'Dashboard'],
-    ['another route', 'Items'],
+    ['another route', 'Users'],
   ])(
     'closes on a click on the link to %s and leaves focus for the new page',
     async (_name, linkName) => {
       const user = userEvent.setup();
-      renderShell('admin');
+      renderShell('superadmin');
       const openButton = await screen.findByRole('button', { name: 'Open navigation' });
 
       await user.click(openButton);
@@ -127,12 +127,12 @@ describe('AppShell mobile navigation', () => {
     };
     document.addEventListener('click', swallowDefault);
     const user = userEvent.setup();
-    renderShell('admin');
+    renderShell('superadmin');
 
     await user.click(await screen.findByRole('button', { name: 'Open navigation' }));
     const dialog = await screen.findByRole('dialog', { name: 'Main navigation' });
     await user.keyboard('{Control>}');
-    await user.click(within(dialog).getByRole('link', { name: 'Items' }));
+    await user.click(within(dialog).getByRole('link', { name: 'Users' }));
     await user.keyboard('{/Control}');
     document.removeEventListener('click', swallowDefault);
 
@@ -158,7 +158,7 @@ describe('AppShell mobile navigation', () => {
       } as unknown as MediaQueryList;
     });
     const user = userEvent.setup();
-    renderShell('admin');
+    renderShell('superadmin');
 
     await user.click(await screen.findByRole('button', { name: 'Open navigation' }));
     expect(await screen.findByRole('dialog', { name: 'Main navigation' })).toBeInTheDocument();

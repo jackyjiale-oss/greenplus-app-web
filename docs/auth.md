@@ -23,8 +23,8 @@ Backend endpoints the template expects (the MSW mocks implement them):
 ```tsx
 const { user, isAuthenticated, hasPermission, login, logout } = useAuth();
 
-<Can permission="items.create">
-  <Button>{t('items:actions.create')}</Button>
+<Can permission="auth.user.create">
+  <Button>{t('actions.create')}</Button>
 </Can>;
 ```
 
@@ -46,7 +46,9 @@ Guards, `useAuth` and the interceptors use only the interface, so they do not ch
 
 ## Demo accounts (mock API only)
 
-| Email              | Password | Permissions          |
-| ------------------ | -------- | -------------------- |
-| admin@example.com  | demo1234 | all item permissions |
-| viewer@example.com | demo1234 | items.read           |
+| Email                    | Password | Permissions                                  |
+| ------------------------ | -------- | -------------------------------------------- |
+| superadmin@example.com   | demo1234 | every permission                             |
+| staff@example.com        | demo1234 | the API's Admin role (`auth.user.view`, ...) |
+| companyadmin@example.com | demo1234 | none                                         |
+| user@example.com         | demo1234 | none                                         |

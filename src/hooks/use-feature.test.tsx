@@ -27,7 +27,7 @@ describe('useFeature', () => {
     };
     setFeatureFlagSource(source);
 
-    const { result } = renderHook(() => useFeature('itemsExport'));
+    const { result } = renderHook(() => useFeature('consoleCsvExport'));
     expect(result.current).toBe(false);
 
     act(() => {

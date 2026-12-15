@@ -2,11 +2,11 @@ import { env } from './env';
 
 /**
  * Every feature flag and its default (spec §7.9).
- * Turn flags on with VITE_FEATURE_FLAGS="itemsExport,otherFlag", at build time or at container start.
+ * Turn flags on with VITE_FEATURE_FLAGS="consoleCsvExport,otherFlag", at build time or at container start.
  */
 export const FEATURE_FLAGS = {
-  /** Shows "Export CSV" on the items list. */
-  itemsExport: false,
+  /** Shows "Export CSV" on the console lists. */
+  consoleCsvExport: false,
 } satisfies Record<string, boolean>;
 
 export type FeatureFlag = keyof typeof FEATURE_FLAGS;

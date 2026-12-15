@@ -43,7 +43,7 @@ export interface TestOptions {
   /** Extra routes, e.g. a login page to assert a redirect. */
   routes?: RouteObject[];
   /**
-   * Wraps the UI in AuthProvider. 'admin' / 'viewer' sign a mock user in first; 'anonymous' starts
+   * Wraps the UI in AuthProvider. 'superadmin' / 'staff' / 'companyadmin' / 'user' sign that mock user in first; 'anonymous' starts
    * signed out. The first frame is then the bootstrap loader, so use `findBy…` queries.
    */
   auth?: MockUserKey | 'anonymous';

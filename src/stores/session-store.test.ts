@@ -7,7 +7,7 @@ const user = {
   id: 'u1',
   name: 'Demo User',
   email: 'demo@example.com',
-  permissions: ['items.read'] as const,
+  permissions: ['auth.user.view'] as const,
 };
 
 describe('session store', () => {
@@ -59,7 +59,7 @@ describe('session store', () => {
       useSessionStore.getState().setUser(user);
     });
     const { result } = renderHook(() => usePermissions());
-    expect(result.current).toEqual(['items.read']);
+    expect(result.current).toEqual(['auth.user.view']);
 
     act(() => {
       useSessionStore.getState().clear();

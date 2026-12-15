@@ -31,7 +31,7 @@ Pick the home for a piece of state with this table:
 
 ## Permissions
 
-`src/config/permissions.ts` lists every permission the UI checks, named `<resource>.<action>` (`items.read`). `SessionUser.permissions` is typed with it, so a typo fails `pnpm typecheck`. The server decides what is really allowed; these only decide what the UI shows.
+`src/config/permissions.ts` lists every permission the UI checks, named `<module>.<resource>.<action>`, the API's own codes (`auth.user.view`). `SessionUser.permissions` is typed with it, so a typo fails `pnpm typecheck`. The server decides what is really allowed; these only decide what the UI shows.
 
 ## Adding a store
 

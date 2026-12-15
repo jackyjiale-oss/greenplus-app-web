@@ -10,7 +10,6 @@
   },
   "status": {
     "loading": "Memuatkan",
-    "offline": "Anda di luar talian. Perubahan tidak dapat disimpan sehingga sambungan anda pulih.",
     "navigating": "Memuatkan halaman"
   },
   "pagination": {
@@ -82,7 +81,7 @@
     "collapse": "Kuncupkan bar sisi",
     "expand": "Kembangkan bar sisi",
     "dashboard": "Papan pemuka",
-    "items": "Item"
+    "users": "Pengguna"
   },
   "a11y": {
     "skipToContent": "Langkau ke kandungan utama"
@@ -95,7 +94,7 @@
     "password": "Kata laluan",
     "signIn": "Log masuk",
     "signOutIncomplete": "Anda telah log keluar di sini, tetapi kami tidak dapat menghubungi pelayan. Tutup pelayar untuk menamatkan sesi pada komputer ini.",
-    "demoHint": "Akaun demo API tiruan: {{admin}} (semua kebenaran) atau {{viewer}} (baca sahaja). Kata laluan: {{password}}"
+    "demoHint": "Akaun demo API tiruan: {{admin}} (semua kebenaran) atau {{viewer}} (kebenaran kakitangan). Kata laluan: {{password}}"
   },
   "userMenu": {
     "open": "Buka menu pengguna untuk {{name}}"
@@ -112,7 +111,6 @@
   "dashboard": {
     "welcome": "Selamat kembali, {{name}}.",
     "emptyTitle": "Papan pemuka anda kosong",
-    "emptyDescription": "Tambah widget untuk angka yang penting bagi pasukan anda.",
-    "goToItems": "Semak imbas item"
+    "emptyDescription": "Tambah widget untuk angka yang penting bagi pasukan anda."
   }
 }

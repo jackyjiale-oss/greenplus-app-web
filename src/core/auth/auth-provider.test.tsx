@@ -22,11 +22,11 @@ function Probe() {
   return (
     <div>
       <p>{isAuthenticated ? `Signed in as ${user?.name ?? ''}` : 'Signed out'}</p>
-      <p>{hasPermission('items.create') ? 'can create' : 'cannot create'}</p>
+      <p>{hasPermission('auth.role.manage') ? 'can create' : 'cannot create'}</p>
       <button
         type="button"
         onClick={() => {
-          void login({ email: DEMO_EMAILS.viewer, password: DEMO_PASSWORD });
+          void login({ email: DEMO_EMAILS.staff, password: DEMO_PASSWORD });
         }}
       >
         Log in as viewer
@@ -45,8 +45,8 @@ function Probe() {
 
 describe('AuthProvider', () => {
   it('restores the session from /auth/me', async () => {
-    render(<Probe />, { auth: 'admin' });
-    expect(await screen.findByText('Signed in as Alex Admin')).toBeInTheDocument();
+    render(<Probe />, { auth: 'superadmin' });
+    expect(await screen.findByText('Signed in as Sara Superadmin')).toBeInTheDocument();
     expect(screen.getByText('can create')).toBeInTheDocument();
   });
 
@@ -55,7 +55,7 @@ describe('AuthProvider', () => {
     const { queryClient } = render(<Probe />, { auth: 'anonymous' });
 
     await user.click(await screen.findByRole('button', { name: 'Log in as viewer' }));
-    expect(await screen.findByText('Signed in as Vic Viewer')).toBeInTheDocument();
+    expect(await screen.findByText('Signed in as Sam Staff')).toBeInTheDocument();
     expect(screen.getByText('cannot create')).toBeInTheDocument();
 
     queryClient.setQueryData(['private'], 'secret');
@@ -68,8 +68,8 @@ describe('AuthProvider', () => {
   });
 
   it('ends the session when a refresh after a 401 fails', async () => {
-    render(<Probe />, { auth: 'admin' });
-    await screen.findByText('Signed in as Alex Admin');
+    render(<Probe />, { auth: 'superadmin' });
+    await screen.findByText('Signed in as Sara Superadmin');
     server.use(
       mock.get(apiUrl('/secure'), () => new HttpResponse(null, { status: 401 })),
       mock.post(apiUrl('/auth/refresh'), () => new HttpResponse(null, { status: 401 })),
@@ -81,8 +81,8 @@ describe('AuthProvider', () => {
   });
 
   it('ends the session once when several concurrent requests are refused together', async () => {
-    const { queryClient } = render(<Probe />, { auth: 'admin' });
-    await screen.findByText('Signed in as Alex Admin');
+    const { queryClient } = render(<Probe />, { auth: 'superadmin' });
+    await screen.findByText('Signed in as Sara Superadmin');
     const clear = vi.spyOn(queryClient, 'clear');
     const setUser = vi.spyOn(logger, 'setUser');
     server.use(
@@ -101,8 +101,8 @@ describe('AuthProvider', () => {
   });
 
   it('keeps the session when the refresh fails for a reason that says nothing about it', async () => {
-    render(<Probe />, { auth: 'admin' });
-    await screen.findByText('Signed in as Alex Admin');
+    render(<Probe />, { auth: 'superadmin' });
+    await screen.findByText('Signed in as Sara Superadmin');
     server.use(
       mock.get(apiUrl('/secure'), () => new HttpResponse(null, { status: 401 })),
       mock.post(apiUrl('/auth/refresh'), () => new HttpResponse(null, { status: 503 })),
@@ -110,7 +110,7 @@ describe('AuthProvider', () => {
 
     await expect(http.get('/secure')).rejects.toMatchObject({ status: 503 });
 
-    expect(screen.getByText('Signed in as Alex Admin')).toBeInTheDocument();
+    expect(screen.getByText('Signed in as Sara Superadmin')).toBeInTheDocument();
   });
 
   it('still signs out locally when the logout request fails, and says the server was not reached', async () => {
@@ -122,7 +122,7 @@ describe('AuthProvider', () => {
         HttpResponse.json({ code: 'SERVER' }, { status: 500 }),
       ),
     );
-    render(<Probe />, { auth: 'admin' });
+    render(<Probe />, { auth: 'superadmin' });
 
     await user.click(await screen.findByRole('button', { name: 'Log out' }));
 
@@ -152,7 +152,7 @@ describe('AuthProvider', () => {
         HttpResponse.json({ code: 'SERVER' }, { status: 500 }),
       ),
     );
-    render(<Probe />, { auth: 'admin' });
+    render(<Probe />, { auth: 'superadmin' });
 
     await user.click(await screen.findByRole('button', { name: 'Log out' }));
 
@@ -169,7 +169,7 @@ describe('AuthProvider', () => {
   it('shows no notice when the logout request succeeds', async () => {
     const user = userEvent.setup();
     const notice = vi.spyOn(notify, 'warning');
-    render(<Probe />, { auth: 'admin' });
+    render(<Probe />, { auth: 'superadmin' });
 
     await user.click(await screen.findByRole('button', { name: 'Log out' }));
 
@@ -182,7 +182,7 @@ describe('AuthProvider', () => {
     server.use(
       mock.get(apiUrl('/auth/me'), () => HttpResponse.json({ code: 'SERVER' }, { status: 500 })),
     );
-    render(<Probe />, { auth: 'admin' });
+    render(<Probe />, { auth: 'superadmin' });
 
     expect(await screen.findByText('Signed out')).toBeInTheDocument();
     expect(screen.queryByRole('status')).not.toBeInTheDocument(); // the bootstrap loader is gone
@@ -195,7 +195,7 @@ describe('AuthProvider', () => {
   it('logs a failure that did not come from http (a bad /auth/me body) as an AppError, not the raw error', async () => {
     const error = vi.spyOn(logger, 'error');
     server.use(mock.get(apiUrl('/auth/me'), () => HttpResponse.json({ unexpected: true })));
-    render(<Probe />, { auth: 'admin' });
+    render(<Probe />, { auth: 'superadmin' });
 
     expect(await screen.findByText('Signed out')).toBeInTheDocument();
     expect(error).toHaveBeenCalledExactlyOnceWith('Could not restore the session', {

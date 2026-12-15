@@ -14,8 +14,6 @@ The GreenPlus website: two portals (the staff console and the company admin port
 | Quality            | ESLint (type-aware, with architecture rules), Prettier, Vitest + Testing Library, Playwright + axe, Husky + commitlint                                                                                        |
 | Delivery           | Docker (nginx, runtime configuration, one image for every environment), GitHub Actions, Dependabot                                                                                                            |
 
-A complete reference feature, "Items" in `src/features/example`, shows every pattern end to end: list, detail, create, edit and delete.
-
 ## Quick start
 
 **Prerequisites:** Node.js 24 LTS (24.15 or newer) and pnpm 12 (`npm install -g pnpm@12`). Or only Docker; see below.
@@ -27,10 +25,12 @@ pnpm dev
 
 Open http://localhost:5173 (if that port is taken, Vite uses the next free one and prints the address) and sign in with a demo account. The mock API is on by default, so no backend is needed.
 
-| Email              | Password | Permissions |
-| ------------------ | -------- | ----------- |
-| admin@example.com  | demo1234 | everything  |
-| viewer@example.com | demo1234 | read only   |
+| Email                    | Password | Permissions          |
+| ------------------------ | -------- | -------------------- |
+| superadmin@example.com   | demo1234 | every permission     |
+| staff@example.com        | demo1234 | the API's Admin role |
+| companyadmin@example.com | demo1234 | none                 |
+| user@example.com         | demo1234 | none                 |
 
 **Configuration is optional.**
 

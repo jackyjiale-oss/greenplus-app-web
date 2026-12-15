@@ -10,12 +10,14 @@ describe('UserMenu', () => {
   it('shows the user and signs out to the login page', async () => {
     const user = userEvent.setup();
     const { router } = render(<UserMenu />, {
-      auth: 'admin',
+      auth: 'superadmin',
       routes: [{ path: '/login', element: <p>Login page</p> }],
     });
 
-    await user.click(await screen.findByRole('button', { name: 'Open user menu for Alex Admin' }));
-    expect(screen.getByText('admin@example.com')).toBeInTheDocument();
+    await user.click(
+      await screen.findByRole('button', { name: 'Open user menu for Sara Superadmin' }),
+    );
+    expect(screen.getByText('superadmin@example.com')).toBeInTheDocument();
     expect(useSessionStore.getState().status).toBe('authenticated');
     await user.click(screen.getByRole('menuitem', { name: 'Sign out' }));
 
@@ -27,10 +29,10 @@ describe('UserMenu', () => {
   });
 
   it('names the button after the visible user name (label in name)', async () => {
-    render(<UserMenu />, { auth: 'admin' });
+    render(<UserMenu />, { auth: 'superadmin' });
 
     const button = await screen.findByRole('button', { name: /^Open user menu/ });
-    const visibleLabel = within(button).getByText('Alex Admin').textContent;
+    const visibleLabel = within(button).getByText('Sara Superadmin').textContent;
 
     expect(button).toHaveAccessibleName(expect.stringContaining(visibleLabel));
   });

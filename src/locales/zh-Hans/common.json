@@ -10,7 +10,6 @@
   },
   "status": {
     "loading": "加载中",
-    "offline": "您已离线。网络恢复前无法保存更改。",
     "navigating": "正在加载页面"
   },
   "pagination": {
@@ -82,7 +81,7 @@
     "collapse": "收起侧边栏",
     "expand": "展开侧边栏",
     "dashboard": "仪表板",
-    "items": "项目"
+    "users": "用户"
   },
   "a11y": {
     "skipToContent": "跳到主要内容"
@@ -95,7 +94,7 @@
     "password": "密码",
     "signIn": "登录",
     "signOutIncomplete": "您已在此处退出登录，但我们无法连接到服务器。请关闭浏览器以结束此电脑上的会话。",
-    "demoHint": "模拟 API 演示账号：{{admin}}（拥有全部权限）或 {{viewer}}（只读）。密码：{{password}}"
+    "demoHint": "模拟 API 演示账号：{{admin}}（拥有全部权限）或 {{viewer}}（员工权限）。密码：{{password}}"
   },
   "userMenu": {
     "open": "打开 {{name}} 的用户菜单"
@@ -112,7 +111,6 @@
   "dashboard": {
     "welcome": "欢迎回来，{{name}}。",
     "emptyTitle": "您的仪表板是空的",
-    "emptyDescription": "添加小组件，展示团队关心的数据。",
-    "goToItems": "浏览项目"
+    "emptyDescription": "添加小组件，展示团队关心的数据。"
   }
 }

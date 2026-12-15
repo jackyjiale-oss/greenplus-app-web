@@ -32,7 +32,7 @@ describe('app routes', () => {
     const user = userEvent.setup();
     const router = renderApp('/dashboard');
 
-    await user.type(await screen.findByLabelText('Email'), 'admin@example.com');
+    await user.type(await screen.findByLabelText('Email'), 'superadmin@example.com');
     await user.type(screen.getByLabelText('Password'), DEMO_PASSWORD);
     await user.click(screen.getByRole('button', { name: 'Sign in' }));
 
@@ -52,7 +52,7 @@ describe('app routes', () => {
       const user = userEvent.setup();
       const router = renderApp(url);
 
-      await user.type(await screen.findByLabelText('Email'), 'admin@example.com');
+      await user.type(await screen.findByLabelText('Email'), 'superadmin@example.com');
       await user.type(screen.getByLabelText('Password'), DEMO_PASSWORD);
       await user.click(screen.getByRole('button', { name: 'Sign in' }));
 
@@ -64,14 +64,14 @@ describe('app routes', () => {
   );
 
   it('redirects / to the dashboard for signed-in users', async () => {
-    mockDb.sessionUserId = MOCK_USER_IDS.admin;
+    mockDb.sessionUserId = MOCK_USER_IDS.superadmin;
     const router = renderApp('/');
     expect(await screen.findByRole('heading', { level: 1, name: 'Dashboard' })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/dashboard');
   });
 
   it('shows the 404 page inside the app shell', async () => {
-    mockDb.sessionUserId = MOCK_USER_IDS.viewer;
+    mockDb.sessionUserId = MOCK_USER_IDS.staff;
     renderApp('/does-not-exist');
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Page not found' }),
@@ -80,7 +80,7 @@ describe('app routes', () => {
   });
 
   it('shows the 403 page', async () => {
-    mockDb.sessionUserId = MOCK_USER_IDS.viewer;
+    mockDb.sessionUserId = MOCK_USER_IDS.staff;
     renderApp('/403');
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Access denied' }),
@@ -90,41 +90,12 @@ describe('app routes', () => {
       screen.getByRole('heading', { level: 2, name: "You don't have access to this page" }),
     ).toBeInTheDocument();
   });
-
-  it('navigates from the sidebar to the items list, then to an item', async () => {
-    mockDb.sessionUserId = MOCK_USER_IDS.admin;
-    const user = userEvent.setup();
-    const router = renderApp('/dashboard');
-
-    await user.click(await screen.findByRole('link', { name: 'Items' }));
-    await user.click(await screen.findByRole('link', { name: 'Desk lamp' }));
-
-    expect(await screen.findByRole('heading', { level: 1, name: 'Desk lamp' })).toBeInTheDocument();
-    expect(router.state.location.pathname).toBe('/items/item-001');
-  });
-
-  it.each(['/items/new', '/items/item-001/edit'])(
-    'shows the 403 state to a viewer on %s',
-    async (url) => {
-      mockDb.sessionUserId = MOCK_USER_IDS.viewer;
-      renderApp(url);
-
-      // The denied page has no PageHeader, so its message is the page's only h1.
-      expect(
-        await screen.findByRole('heading', {
-          level: 1,
-          name: "You don't have access to this page",
-        }),
-      ).toBeInTheDocument();
-      expect(screen.queryByRole('textbox', { name: 'Name' })).not.toBeInTheDocument();
-    },
-  );
 });
 
 describe('focus after navigation (WCAG 2.4.3)', () => {
   it('moves to the main content after a link click', async () => {
     const user = userEvent.setup();
-    mockDb.sessionUserId = MOCK_USER_IDS.viewer;
+    mockDb.sessionUserId = MOCK_USER_IDS.staff;
     renderApp('/does-not-exist');
 
     await user.click(await screen.findByRole('link', { name: 'Back to dashboard' }));
@@ -134,7 +105,7 @@ describe('focus after navigation (WCAG 2.4.3)', () => {
   });
 
   it('moves to the main content after a programmatic navigation', async () => {
-    mockDb.sessionUserId = MOCK_USER_IDS.admin;
+    mockDb.sessionUserId = MOCK_USER_IDS.superadmin;
     const router = renderApp('/dashboard');
     expect(await screen.findByRole('heading', { level: 1, name: 'Dashboard' })).toBeInTheDocument();
 
@@ -146,35 +117,15 @@ describe('focus after navigation (WCAG 2.4.3)', () => {
     expect(screen.getByRole('main')).toHaveFocus();
   });
 
-  it('puts focus on the new page after leaving a form with unsaved changes', async () => {
-    mockDb.sessionUserId = MOCK_USER_IDS.admin;
-    const user = userEvent.setup();
-    const router = renderApp('/items/item-001/edit');
-
-    await user.type(await screen.findByLabelText('Name'), ' XL');
-    await user.click(screen.getByRole('link', { name: 'Cancel' }));
-    await user.click(
-      within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Leave' }),
-    );
-
-    // Wait for the list's own data (the edit page's breadcrumb is a 'Desk lamp' link too), so that no
-    // request is still in flight when the test ends: it would be answered during the next test.
-    await screen.findByText('25 total');
-    expect(router.state.location.pathname).toBe('/items');
-    await waitFor(() => {
-      expect(screen.getByRole('main')).toHaveFocus();
-    });
-  });
-
   it('leaves focus alone on the first load', async () => {
-    mockDb.sessionUserId = MOCK_USER_IDS.admin;
+    mockDb.sessionUserId = MOCK_USER_IDS.superadmin;
     renderApp('/dashboard');
     expect(await screen.findByRole('heading', { level: 1, name: 'Dashboard' })).toBeInTheDocument();
     expect(document.body).toHaveFocus();
   });
 
   it('leaves focus alone on a redirect, so "Skip to main content" stays the first Tab stop', async () => {
-    mockDb.sessionUserId = MOCK_USER_IDS.admin;
+    mockDb.sessionUserId = MOCK_USER_IDS.superadmin;
     const router = renderApp('/');
     expect(await screen.findByRole('heading', { level: 1, name: 'Dashboard' })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/dashboard');
@@ -185,7 +136,7 @@ describe('focus after navigation (WCAG 2.4.3)', () => {
     const user = userEvent.setup();
     renderApp('/dashboard');
 
-    await user.type(await screen.findByLabelText('Email'), 'admin@example.com');
+    await user.type(await screen.findByLabelText('Email'), 'superadmin@example.com');
     await user.type(screen.getByLabelText('Password'), DEMO_PASSWORD);
     await user.click(screen.getByRole('button', { name: 'Sign in' }));
 
@@ -248,7 +199,7 @@ const pages: RouteObject[] = [
 describe('errors on a page inside the app shell', () => {
   beforeEach(() => {
     healthy = false;
-    mockDb.sessionUserId = MOCK_USER_IDS.admin;
+    mockDb.sessionUserId = MOCK_USER_IDS.superadmin;
     // React and React Router print every error a boundary catches.
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
   });
@@ -352,13 +303,13 @@ describe('errors on a page inside the app shell', () => {
 describe('signing out from the user menu', () => {
   it("lands on a clean /login that replaces the page, not on the guard's returnTo redirect", async () => {
     const user = userEvent.setup();
-    mockDb.sessionUserId = MOCK_USER_IDS.admin;
+    mockDb.sessionUserId = MOCK_USER_IDS.superadmin;
     const router = renderApp('/403?x=1');
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Access denied' }),
     ).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Open user menu for Alex Admin' }));
+    await user.click(screen.getByRole('button', { name: 'Open user menu for Sara Superadmin' }));
     await user.click(screen.getByRole('menuitem', { name: 'Sign out' }));
 
     expect(await screen.findByLabelText('Email')).toBeInTheDocument();

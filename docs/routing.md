@@ -10,7 +10,6 @@ React Router v8, in data mode (`createBrowserRouter`). The tree lives in `src/ap
 └── app layout (RequireAuth + AppShell)
     └── page group (element: PageBoundary = AsyncBoundary; errorElement: RouteError, inside the shell)
         ├── /dashboard
-        ├── /items, /items/new, /items/:itemId, /items/:itemId/edit (the reference feature, src/features/example)
         ├── /403
         └── * → 404
 ```
@@ -41,11 +40,11 @@ The page generator (`pnpm gen page <name> <Title>`, docs/generators.md) does ste
 
 ## Guards
 
-| Guard                                           | Effect                                                                                      |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `<RequireAuth>`                                 | Signed-out users go to `/login?returnTo=<where they were>` and come back after signing in   |
-| `<RequireGuest>`                                | Signed-in users are sent from login to `returnTo` (only same-origin paths) or the dashboard |
-| `<RequirePermission permission="items.create">` | Renders the 403 state without the permission (its title is the page's h1)                   |
+| Guard                                               | Effect                                                                                      |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `<RequireAuth>`                                     | Signed-out users go to `/login?returnTo=<where they were>` and come back after signing in   |
+| `<RequireGuest>`                                    | Signed-in users are sent from login to `returnTo` (only same-origin paths) or the dashboard |
+| `<RequirePermission permission="auth.user.create">` | Renders the 403 state without the permission (its title is the page's h1)                   |
 
 Guards wrap an `<Outlet />` by default, or take children. `returnTo` always goes through `safeReturnTo` before anyone navigates to it (docs/security.md); the login page does not navigate by itself, `<RequireGuest>` does it once the session is set.
 

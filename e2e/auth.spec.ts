@@ -4,8 +4,8 @@ test('sends visitors to login and back to the page they asked for', async ({ pag
   await page.goto('/items');
   await expect(page).toHaveURL(/\/login\?returnTo=%2Fitems$/);
 
-  await page.getByLabel('Email').fill(ACCOUNTS.admin.email);
-  await page.getByLabel('Password').fill(ACCOUNTS.admin.password);
+  await page.getByLabel('Email').fill(ACCOUNTS.superadmin.email);
+  await page.getByLabel('Password').fill(ACCOUNTS.superadmin.password);
   await page.getByRole('button', { name: 'Sign in' }).click();
 
   await expect(page).toHaveURL(/\/items$/);
@@ -14,7 +14,7 @@ test('sends visitors to login and back to the page they asked for', async ({ pag
 
 test('explains wrong credentials', async ({ page }) => {
   await page.goto('/login');
-  await page.getByLabel('Email').fill(ACCOUNTS.admin.email);
+  await page.getByLabel('Email').fill(ACCOUNTS.superadmin.email);
   await page.getByLabel('Password').fill('wrong-password');
   await page.getByRole('button', { name: 'Sign in' }).click();
 

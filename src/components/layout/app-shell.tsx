@@ -2,7 +2,6 @@ import { type ReactNode, useCallback, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router';
 
-import { OfflineBanner } from '@/components/feedback';
 import {
   Sheet,
   SheetContent,
@@ -99,7 +98,6 @@ export function AppShell({ navItems, children }: AppShellProps) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <Header menuButtonRef={menuButtonRef} />
-        <OfflineBanner />
         <main id="main-content" tabIndex={-1} className="flex-1 p-4 outline-none md:p-6">
           {children}
         </main>

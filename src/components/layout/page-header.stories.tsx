@@ -11,7 +11,7 @@ const meta = {
   args: {
     title: 'Item details',
     description: 'Everything about this item in one place.',
-    breadcrumbs: [{ label: 'Items', to: '/items' }, { label: 'Desk lamp' }],
+    breadcrumbs: [{ label: 'Users', to: '/users' }, { label: 'Ada Lovelace' }],
     actions: <Button>Edit</Button>,
   },
 } satisfies Meta<typeof PageHeader>;
