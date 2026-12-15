@@ -20,11 +20,23 @@ export interface Portal {
   canUse: (access: PortalAccess) => boolean;
 }
 
+/** The path as the router will match it: decoded and case-folded ("/Console/x", "/console%2Fx"). */
+function normalise(path: string): string {
+  try {
+    return decodeURIComponent(path).toLowerCase();
+  } catch {
+    return path.toLowerCase();
+  }
+}
+
 export const consolePortal: Portal = {
   id: 'console',
   loginPath: paths.console.login,
   homePath: paths.console.home,
-  isWithin: (p) => p === '/console' || p.startsWith('/console/'),
+  isWithin: (p) => {
+    const path = normalise(p);
+    return path === '/console' || path.startsWith('/console/');
+  },
   canUse: ({ user }) => user.permissions.length > 0,
 };
 

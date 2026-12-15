@@ -27,17 +27,51 @@ export function RequirePortal({ portal, children }: PortalGuardProps) {
   // console, which needs no companies, never waits for that query.
   if (portal.canUse(access)) return children ?? <Outlet />;
   if (isPending) return <PageLoader variant="page" />;
-  // A failed memberships query is not "no companies": say so, with a retry.
-  if (error) return <ErrorState error={error} onRetry={retry} headingLevel={1} />;
+  if (error) {
+    // The console verdict does not depend on companies: only the cross link does, so leave it out.
+    if (portal.id === 'console')
+      return <NoPortalAccess portal={portal} access={access} noCrossLink />;
+    // A failed memberships query is not "no companies": say so, with a retry and a way out.
+    return (
+      <div className="grid gap-4">
+        <ErrorState error={error} onRetry={retry} headingLevel={1} />
+        <div className="flex justify-center">
+          <SignOutButton portal={portal} />
+        </div>
+      </div>
+    );
+  }
   return <NoPortalAccess portal={portal} access={access} />;
 }
 
-function NoPortalAccess({ portal, access }: { portal: Portal; access: PortalAccess }) {
+function SignOutButton({ portal }: { portal: Portal }) {
   const { t } = useTranslation('auth');
   const { logout } = useAuth();
   const navigate = useNavigate();
+  return (
+    <Button
+      type="button"
+      onClick={() => {
+        void logout().then(() => navigate(portal.loginPath(), { replace: true }));
+      }}
+    >
+      {t('noAccess.signOut')}
+    </Button>
+  );
+}
+
+function NoPortalAccess({
+  portal,
+  access,
+  noCrossLink = false,
+}: {
+  portal: Portal;
+  access: PortalAccess;
+  noCrossLink?: boolean;
+}) {
+  const { t } = useTranslation('auth');
   const other = portal.id === 'console' ? portals.company : portals.console;
-  const canUseOther = other.canUse(access);
+  const canUseOther = !noCrossLink && other.canUse(access);
 
   return (
     <EmptyState
@@ -54,14 +88,7 @@ function NoPortalAccess({ portal, access }: { portal: Portal; access: PortalAcce
               </Link>
             </Button>
           ) : null}
-          <Button
-            type="button"
-            onClick={() => {
-              void logout().then(() => navigate(portal.loginPath(), { replace: true }));
-            }}
-          >
-            {t('noAccess.signOut')}
-          </Button>
+          <SignOutButton portal={portal} />
         </div>
       }
     />
@@ -73,7 +100,7 @@ function NoPortalAccess({ portal, access }: { portal: Portal; access: PortalAcce
  * the portal) or its home. A signed-in user who may not stays, so they can sign in as someone else.
  */
 export function RequirePortalGuest({ portal, children }: PortalGuardProps) {
-  const { access } = usePortalAccess();
+  const { access, isCompaniesPending } = usePortalAccess();
   const [searchParams] = useSearchParams();
   // A "yes" is final even while the companies are still loading (see RequirePortal).
   if (access && portal.canUse(access)) {
@@ -87,6 +114,8 @@ export function RequirePortalGuest({ portal, children }: PortalGuardProps) {
       />
     );
   }
+  // No flash of the login form for a company admin whose memberships are still loading.
+  if (portal.id === 'company' && isCompaniesPending) return <PageLoader variant="page" />;
   return children ?? <Outlet />;
 }
 

@@ -127,6 +127,45 @@ describe('portal guards', () => {
     expect(screen.queryByRole('heading', { name: 'No access' })).not.toBeInTheDocument();
   });
 
+  it('a user denied the console still gets No access and Sign out when companies fail', async () => {
+    server.use(
+      http.get(apiUrl('/cloud-verify/me/companies'), () =>
+        HttpResponse.json({ title: 'Boom', status: 500 }, { status: 500 }),
+      ),
+    );
+    render(consoleTree, { auth: 'user', route: '/console' });
+    expect(await screen.findByRole('heading', { level: 1, name: 'No access' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+  });
+
+  it('the company error state offers Try again and Sign out', async () => {
+    server.use(
+      http.get(apiUrl('/cloud-verify/me/companies'), () =>
+        HttpResponse.json({ title: 'Boom', status: 500 }, { status: 500 }),
+      ),
+    );
+    render(companyTree, { auth: 'companyadmin', route: '/select-company' });
+    expect(await screen.findByRole('button', { name: 'Try again' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
+  });
+
+  it('a company admin never sees the guest form while memberships load', async () => {
+    render(
+      <RequirePortalGuest portal={companyPortal}>
+        <p>Login form</p>
+      </RequirePortalGuest>,
+      {
+        auth: 'companyadmin',
+        route: '/login',
+        routes: [{ path: '/select-company', element: <p>Company picker</p> }],
+      },
+    );
+    expect(screen.queryByText('Login form')).not.toBeInTheDocument();
+    expect(await screen.findByText('Company picker')).toBeInTheDocument();
+    expect(screen.queryByText('Login form')).not.toBeInTheDocument();
+  });
+
   describe('RequireCompanyMembership', () => {
     const membershipRoutes = [
       {
@@ -146,6 +185,33 @@ describe('portal guards', () => {
         routes: membershipRoutes,
       });
       expect(await screen.findByText('Company home')).toBeInTheDocument();
+    });
+
+    it('a member of company-a only is refused company-b', async () => {
+      server.use(
+        http.get(apiUrl('/cloud-verify/me/companies'), () =>
+          HttpResponse.json([
+            {
+              companyId: 'company-a',
+              code: 'A',
+              name: 'Acme Sdn Bhd',
+              memberType: 'CompanyAdmin',
+              isActive: true,
+            },
+          ]),
+        ),
+      );
+      render(<p>unused</p>, {
+        auth: 'companyadmin',
+        route: '/c/company-b',
+        routes: membershipRoutes,
+      });
+      expect(
+        await screen.findByRole('heading', {
+          level: 1,
+          name: "You don't have access to this page",
+        }),
+      ).toBeInTheDocument();
     });
 
     it('companyadmin at /c/unknown sees the forbidden state', async () => {
@@ -183,6 +249,21 @@ describe('portal guards', () => {
       render(guestTree(consolePortal), { auth: 'user', route: '/console/login' });
       expect(await screen.findByText('Login form')).toBeInTheDocument();
     });
+
+    it.each(['%2FConsole%2Fusers', '%2Fconsole%252Fusers', '%2FCONSOLE'])(
+      'ignores a console returnTo that only differs in case or encoding: %s',
+      async (returnTo) => {
+        render(guestTree(companyPortal), {
+          auth: 'companyadmin',
+          route: `/login?returnTo=${returnTo}`,
+          routes: [
+            { path: '/*', element: <p>Wrong portal</p> },
+            { path: '/select-company', element: <p>Company picker</p> },
+          ],
+        });
+        expect(await screen.findByText('Company picker')).toBeInTheDocument();
+      },
+    );
 
     it('honours a returnTo inside the portal and ignores one from the other portal', async () => {
       const inside = render(guestTree(consolePortal), {
