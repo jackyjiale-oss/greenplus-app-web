@@ -41,6 +41,12 @@
     "displayName": "Nama paparan",
     "employeeCode": "Kod pekerja (pilihan)",
     "submit": "Tambah ahli",
+    "type": {
+      "label": "Jenis",
+      "AppUser": "Pengguna aplikasi",
+      "CompanyAdmin": "Pentadbir syarikat"
+    },
+    "descriptionAdmin": "Pentadbir syarikat mengurus ahli dan peranti syarikat ini dalam portal pentadbir syarikat.",
     "done": "Ahli ditambah."
   },
   "member": {

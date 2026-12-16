@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useParams } from 'react-router';
 
 import { ErrorState, NotFoundState, QueryState } from '@/components/feedback';
 import { PageHeader } from '@/components/layout';
@@ -9,27 +8,47 @@ import { Button } from '@/components/ui/button';
 import { DetailList } from '@/components/ui/detail-list';
 import { EntityTabs } from '@/components/ui/entity-tabs';
 import { ReasonDialog } from '@/components/ui/reason-dialog';
-import { paths } from '@/config/paths';
 import { isAppError } from '@/core/api';
 import { useAuth } from '@/core/auth';
 import { notify } from '@/core/notify';
 import { formatDate, formatDateTime } from '@/lib/format';
 
 import { memberQueryOptions, useMemberStatus } from '../api/member';
-import type { CompanyMemberDetail } from '../types';
+import type { CompanyMemberDetail, MemberAccess, MemberLinks } from '../types';
 import { MemberAppsTab } from './member-apps-tab';
 import { MemberDevicesTab } from './member-devices-tab';
 import { memberName } from './member-name';
 import { MemberStatusBadge } from './member-status-badge';
 
-function MemberDetails({ companyId, member }: { companyId: string; member: CompanyMemberDetail }) {
+interface MemberPageProps {
+  companyId: string;
+  memberId: string;
+  links: MemberLinks;
+  access: MemberAccess;
+}
+
+function MemberDetails({
+  companyId,
+  member,
+  links,
+  access,
+}: {
+  companyId: string;
+  member: CompanyMemberDetail;
+  links: MemberLinks;
+  access: MemberAccess;
+}) {
   const { t } = useTranslation('companyMembers');
   const { user } = useAuth();
   const status = useMemberStatus(companyId, member.id);
   const [disabling, setDisabling] = useState(false);
 
-  // The API refuses both (409 / 403), so the UI does not offer them.
-  const canChangeStatus = member.memberType !== 'CompanyAdmin' && member.userId !== user?.id;
+  // The API refuses the rest (409 / 403), so the UI does not offer it: never your own membership, and a
+  // company admin only for someone who may manage admins.
+  const canChangeStatus =
+    access.canManage &&
+    member.userId !== user?.id &&
+    (member.memberType !== 'CompanyAdmin' || access.canManageAdmins);
   const name = memberName(member, t('members.unknownMember'));
 
   const enable = async () => {
@@ -45,12 +64,14 @@ function MemberDetails({ companyId, member }: { companyId: string; member: Compa
     {
       id: 'apps',
       label: t('member.tabs.apps'),
-      content: <MemberAppsTab companyId={companyId} member={member} />,
+      content: <MemberAppsTab companyId={companyId} member={member} canManage={access.canManage} />,
     },
     {
       id: 'devices',
       label: t('member.tabs.devices'),
-      content: <MemberDevicesTab companyId={companyId} memberId={member.id} />,
+      content: (
+        <MemberDevicesTab companyId={companyId} memberId={member.id} canManage={access.canManage} />
+      ),
     },
   ];
 
@@ -59,7 +80,8 @@ function MemberDetails({ companyId, member }: { companyId: string; member: Compa
       <PageHeader
         title={name}
         breadcrumbs={[
-          { label: t('members.title'), to: paths.company.members(companyId) },
+          ...(links.parents ?? []),
+          { label: t('members.title'), to: links.members },
           { label: name },
         ]}
         actions={
@@ -125,10 +147,9 @@ function MemberDetails({ companyId, member }: { companyId: string; member: Compa
   );
 }
 
-/** One member (`/c/:companyId/members/:memberId`): details, disable or enable, and app access. */
-export function MemberPage() {
+/** One member: details, disable or enable, and app access. */
+export function MemberPage({ companyId, memberId, links, access }: MemberPageProps) {
   const { t } = useTranslation('companyMembers');
-  const { companyId = '', memberId = '' } = useParams();
   const query = useQuery(memberQueryOptions(companyId, memberId));
 
   return (
@@ -140,14 +161,16 @@ export function MemberPage() {
             headingLevel={1}
             title={t('member.notFound.title')}
             description={t('member.notFound.description')}
-            backTo={{ to: paths.company.members(companyId), label: t('member.notFound.back') }}
+            backTo={{ to: links.members, label: t('member.notFound.back') }}
           />
         ) : (
           <ErrorState error={error} onRetry={retry} />
         )
       }
     >
-      {(member) => <MemberDetails companyId={companyId} member={member} />}
+      {(member) => (
+        <MemberDetails companyId={companyId} member={member} links={links} access={access} />
+      )}
     </QueryState>
   );
 }

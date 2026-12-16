@@ -10,16 +10,43 @@ import { render, screen, waitFor, within } from '@/test/render';
 
 import { DevicesPage } from './devices-page';
 
-const renderPage = (search = '') =>
-  render(<DevicesPage />, {
-    auth: 'companyadmin',
-    route: `/c/company-a/devices${search}`,
-    path: '/c/:companyId/devices',
-  });
+const renderPage = (search = '', canManage = true) =>
+  render(
+    <DevicesPage
+      companyId="company-a"
+      memberLink={(id) => `/x/${id}`}
+      canManage={canManage}
+      breadcrumbs={[{ label: 'Parent', to: '/parent' }, { label: 'Devices' }]}
+    />,
+    {
+      auth: 'companyadmin',
+      route: `/c/company-a/devices${search}`,
+      path: '/c/:companyId/devices',
+    },
+  );
 
 const dataRows = () => screen.getAllByRole('row').slice(1);
 
 describe('devices page', () => {
+  it('the member link and breadcrumbs come from the props', async () => {
+    renderPage();
+    await screen.findByText("User 01's Pixel 8");
+    expect(screen.getAllByRole('link', { name: 'User 01' })[0]).toHaveAttribute(
+      'href',
+      '/x/member-a-user01',
+    );
+    expect(screen.getByRole('link', { name: 'Parent' })).toHaveAttribute('href', '/parent');
+  });
+
+  it('with canManage false the actions column is left out', async () => {
+    renderPage('', false);
+    await screen.findByText("User 01's Pixel 8");
+    expect(screen.queryByRole('columnheader', { name: 'Actions' })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /Approve|Reject|Disable/ }),
+    ).not.toBeInTheDocument();
+  });
+
   it('lists the 4 pending devices by default', async () => {
     renderPage();
     await screen.findByText("User 01's Pixel 8");

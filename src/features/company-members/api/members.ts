@@ -21,6 +21,7 @@ export interface NewMember {
   email: string;
   displayName: string;
   employeeCode: string | null;
+  memberType: MemberType;
 }
 
 /** One page of the company's members; the items are parsed at the boundary. */
@@ -38,14 +39,13 @@ export function membersQueryOptions(companyId: string, params: MembersParams) {
 }
 
 /**
- * Adds an app user (a company admin may add no other type). Refreshes every member list. Errors are
- * the dialog's to show, so the global toast stays quiet.
+ * Adds a member (a company admin may add app users only; the API refuses the rest). Refreshes every
+ * member list. Errors are the dialog's to show, so the global toast stays quiet.
  */
 export function useAddMember(companyId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (member: NewMember) =>
-      addCompanyMember(companyId, { ...member, memberType: 'AppUser' }),
+    mutationFn: (member: NewMember) => addCompanyMember(companyId, member),
     meta: { silent: true },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: membersQueryKey(companyId) }),
   });

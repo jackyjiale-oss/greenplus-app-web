@@ -7,10 +7,16 @@ import { apiUrl } from '@/mocks/api-url';
 import { server } from '@/mocks/server';
 import { render, screen, waitFor, within } from '@/test/render';
 
+import type { MemberAccess, MemberLinks } from '../types';
 import { MembersPage } from './members-page';
 
-const renderPage = () =>
-  render(<MembersPage />, {
+const links: MemberLinks = {
+  members: '/c/company-a/members',
+  member: (id) => `/c/company-a/members/${id}`,
+};
+
+const renderPage = (access: MemberAccess = { canManage: true, canManageAdmins: false }) =>
+  render(<MembersPage companyId="company-a" links={links} access={access} />, {
     auth: 'companyadmin',
     route: '/c/company-a/members',
     path: '/c/:companyId/members',
@@ -68,6 +74,32 @@ describe('add member dialog', () => {
     dialog = await screen.findByRole('dialog', { name: 'Add member' });
     expect(within(dialog).getByLabelText('Email')).toHaveValue('');
     expect(within(dialog).getByLabelText('Display name')).toHaveValue('');
+  });
+
+  it('with canManageAdmins the add dialog sends memberType CompanyAdmin', async () => {
+    const user = userEvent.setup();
+    let body: unknown;
+    server.use(
+      http.post(apiUrl('/cloud-verify/companies/:companyId/members'), async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json({ id: 'member-new' }, { status: 201 });
+      }),
+    );
+    renderPage({ canManage: true, canManageAdmins: true });
+    const dialog = await openDialog(user);
+    expect(within(dialog).getByRole('radio', { name: 'App user' })).toBeChecked();
+    await user.click(within(dialog).getByRole('radio', { name: 'Company admin' }));
+    expect(
+      within(dialog).getByText(
+        "A company admin manages this company's members and devices in the company admin portal.",
+      ),
+    ).toBeInTheDocument();
+    await user.type(within(dialog).getByLabelText('Email'), 'boss@acme.test');
+    await user.type(within(dialog).getByLabelText('Display name'), 'Big Boss');
+    await user.click(within(dialog).getByRole('button', { name: 'Add member' }));
+    await waitFor(() => {
+      expect(body).toMatchObject({ email: 'boss@acme.test', memberType: 'CompanyAdmin' });
+    });
   });
 
   it('adding a member closes the dialog and the list refetches', async () => {

@@ -22,7 +22,8 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { paths } from '@/config/paths';
+import { Label } from '@/components/ui/label';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { applyServerErrors, getErrorMessage, isStepUpCancelled } from '@/core/api';
 import { notify } from '@/core/notify';
 
@@ -32,17 +33,35 @@ import {
   addMemberFormSchema,
   type AddMemberFormValues,
 } from '../schemas/company-member';
+import type { MemberLinks } from '../types';
 
 export interface AddMemberDialogProps {
   companyId: string;
+  links: MemberLinks;
+  /** Offer the Type choice: a company admin may be added. */
+  canManageAdmins: boolean;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
-const EMPTY: AddMemberFormValues = { email: '', displayName: '', employeeCode: '' };
+/** App user first: it is the default. */
+const MEMBER_TYPES_ORDER = ['AppUser', 'CompanyAdmin'] as const;
 
-/** Adds an app user to the company. A refusal stays in the dialog with what was typed. */
-export function AddMemberDialog({ companyId, open, onOpenChange }: AddMemberDialogProps) {
+const EMPTY: AddMemberFormValues = {
+  email: '',
+  displayName: '',
+  employeeCode: '',
+  memberType: 'AppUser',
+};
+
+/** Adds a member to the company. A refusal stays in the dialog with what was typed. */
+export function AddMemberDialog({
+  companyId,
+  links,
+  canManageAdmins,
+  open,
+  onOpenChange,
+}: AddMemberDialogProps) {
   const { t } = useTranslation('companyMembers');
   const { t: tCommon } = useTranslation();
   const navigate = useNavigate();
@@ -52,6 +71,7 @@ export function AddMemberDialog({ companyId, open, onOpenChange }: AddMemberDial
     defaultValues: EMPTY,
   });
   const { isSubmitting } = form.formState;
+  const memberType = form.watch('memberType');
   const failure = form.formState.errors.root?.server?.message;
 
   useEffect(() => {
@@ -60,23 +80,30 @@ export function AddMemberDialog({ companyId, open, onOpenChange }: AddMemberDial
     }
   }, [open, form]);
 
-  const submit = form.handleSubmit(async ({ email, displayName, employeeCode }) => {
-    form.clearErrors('root');
-    let created: { id: string };
-    try {
-      created = await add.mutateAsync({ email, displayName, employeeCode: employeeCode || null });
-    } catch (error) {
-      if (isStepUpCancelled(error)) return;
-      if (!applyServerErrors(form, error)) {
-        form.setError('root.server', { type: 'server', message: getErrorMessage(error) });
+  const submit = form.handleSubmit(
+    async ({ email, displayName, employeeCode, memberType: type }) => {
+      form.clearErrors('root');
+      let created: { id: string };
+      try {
+        created = await add.mutateAsync({
+          email,
+          displayName,
+          employeeCode: employeeCode || null,
+          memberType: canManageAdmins ? type : 'AppUser',
+        });
+      } catch (error) {
+        if (isStepUpCancelled(error)) return;
+        if (!applyServerErrors(form, error)) {
+          form.setError('root.server', { type: 'server', message: getErrorMessage(error) });
+        }
+        return;
       }
-      return;
-    }
-    form.reset(EMPTY);
-    notify.success(t('add.done'));
-    onOpenChange(false);
-    void navigate(paths.company.member(companyId, created.id));
-  });
+      form.reset(EMPTY);
+      notify.success(t('add.done'));
+      onOpenChange(false);
+      void navigate(links.member(created.id));
+    },
+  );
 
   return (
     <Dialog
@@ -96,7 +123,11 @@ export function AddMemberDialog({ companyId, open, onOpenChange }: AddMemberDial
           >
             <DialogHeader>
               <DialogTitle>{t('add.title')}</DialogTitle>
-              <DialogDescription>{t('add.description')}</DialogDescription>
+              <DialogDescription>
+                {canManageAdmins && memberType === 'CompanyAdmin'
+                  ? t('add.descriptionAdmin')
+                  : t('add.description')}
+              </DialogDescription>
             </DialogHeader>
             <FormField
               control={form.control}
@@ -145,6 +176,34 @@ export function AddMemberDialog({ companyId, open, onOpenChange }: AddMemberDial
                 </FormItem>
               )}
             />
+            {canManageAdmins && (
+              <FormField
+                control={form.control}
+                name="memberType"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel id="add-member-type-label">{t('add.type.label')}</FormLabel>
+                    <FormControl>
+                      <RadioGroup
+                        aria-labelledby="add-member-type-label"
+                        value={field.value}
+                        onValueChange={field.onChange}
+                      >
+                        {MEMBER_TYPES_ORDER.map((value) => (
+                          <div key={value} className="flex items-center gap-2">
+                            <RadioGroupItem value={value} id={`add-member-type-${value}`} />
+                            <Label htmlFor={`add-member-type-${value}`}>
+                              {t(`add.type.${value}`)}
+                            </Label>
+                          </div>
+                        ))}
+                      </RadioGroup>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            )}
             {failure && (
               <p role="alert" className="text-sm text-destructive">
                 {failure}

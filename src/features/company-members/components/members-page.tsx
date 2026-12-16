@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useParams } from 'react-router';
+import { Link } from 'react-router';
 import { z } from 'zod';
 
 import { ListErrorState } from '@/components/feedback';
@@ -18,7 +18,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { paths } from '@/config/paths';
 import { useCursorPagination } from '@/hooks/use-cursor-pagination';
 import { useUrlState } from '@/hooks/use-url-state';
 import { formatDate } from '@/lib/format';
@@ -30,7 +29,7 @@ import {
   memberStatusSchema,
   memberTypeSchema,
 } from '../schemas/company-member';
-import type { CompanyMember } from '../types';
+import type { CompanyMember, MemberAccess, MemberLinks } from '../types';
 import { AddMemberDialog } from './add-member-dialog';
 import { memberName } from './member-name';
 import { MemberStatusBadge } from './member-status-badge';
@@ -48,10 +47,15 @@ const ALL = 'all';
 const column = createDataTableColumnHelper<CompanyMember>();
 const getRowId = (row: CompanyMember) => row.id;
 
-/** The company's members (`/c/:companyId/members`): filters, sort and cursor paging, all in the URL. */
-export function MembersPage() {
+export interface MembersPageProps {
+  companyId: string;
+  links: MemberLinks;
+  access: MemberAccess;
+}
+
+/** A company's members: filters, sort and cursor paging, all in the URL. */
+export function MembersPage({ companyId, links, access }: MembersPageProps) {
   const { t } = useTranslation('companyMembers');
-  const { companyId = '' } = useParams();
   const [{ memberType, status }, setUrlState] = useUrlState(urlShape);
   const pagination = useCursorPagination({ defaultSort: DEFAULT_SORT });
   const [adding, setAdding] = useState(false);
@@ -72,7 +76,7 @@ export function MembersPage() {
           header: t('members.columns.name'),
           cell: ({ row }) => (
             <Link
-              to={paths.company.member(companyId, row.original.id)}
+              to={links.member(row.original.id)}
               className="font-medium underline-offset-4 hover:underline"
             >
               {memberName(row.original, t('members.unknownMember'))}
@@ -105,7 +109,7 @@ export function MembersPage() {
           cell: ({ row }) => formatDate(row.original.createdAt),
         }),
       ]),
-    [t, companyId],
+    [t, links],
   );
 
   return (
@@ -113,16 +117,19 @@ export function MembersPage() {
       <PageHeader
         title={t('members.title')}
         description={t('members.description')}
+        breadcrumbs={links.parents ? [...links.parents, { label: t('members.title') }] : undefined}
         actions={
-          <Button
-            type="button"
-            onClick={() => {
-              setAdding(true);
-            }}
-          >
-            <Add aria-hidden="true" />
-            {t('members.add')}
-          </Button>
+          access.canManage ? (
+            <Button
+              type="button"
+              onClick={() => {
+                setAdding(true);
+              }}
+            >
+              <Add aria-hidden="true" />
+              {t('members.add')}
+            </Button>
+          ) : undefined
         }
       />
       <div className="flex flex-wrap gap-4">
@@ -210,7 +217,15 @@ export function MembersPage() {
           empty={t('members.empty')}
         />
       )}
-      <AddMemberDialog companyId={companyId} open={adding} onOpenChange={setAdding} />
+      {access.canManage && (
+        <AddMemberDialog
+          companyId={companyId}
+          links={links}
+          canManageAdmins={access.canManageAdmins}
+          open={adding}
+          onOpenChange={setAdding}
+        />
+      )}
     </div>
   );
 }

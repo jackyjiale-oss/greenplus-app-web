@@ -45,10 +45,11 @@ export const companyMemberDetailSchema = companyMemberSchema.extend({
 
 export const ADD_MEMBER_LIMITS = { displayName: 100, employeeCode: 50 } as const;
 
-/** The add-member form. The type is not a field: a company admin adds app users only. */
+/** The add-member form. The type is chosen only by someone who may add a company admin. */
 export const addMemberFormSchema = z.object({
   email: z.string().trim().min(1).pipe(z.email()),
   displayName: z.string().trim().min(1).max(ADD_MEMBER_LIMITS.displayName),
   employeeCode: z.string().trim().max(ADD_MEMBER_LIMITS.employeeCode),
+  memberType: memberTypeSchema,
 });
 export type AddMemberFormValues = z.infer<typeof addMemberFormSchema>;

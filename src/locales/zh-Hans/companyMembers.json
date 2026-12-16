@@ -41,6 +41,12 @@
     "displayName": "显示名称",
     "employeeCode": "员工编号（可选）",
     "submit": "添加成员",
+    "type": {
+      "label": "类型",
+      "AppUser": "应用用户",
+      "CompanyAdmin": "公司管理员"
+    },
+    "descriptionAdmin": "公司管理员在公司管理员门户中管理本公司的成员和设备。",
     "done": "成员已添加。"
   },
   "member": {

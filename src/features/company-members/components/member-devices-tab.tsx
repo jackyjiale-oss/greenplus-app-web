@@ -20,13 +20,15 @@ import { formatRelative } from '@/lib/format';
 export interface MemberDevicesTabProps {
   companyId: string;
   memberId: string;
+  /** Offer the device actions. */
+  canManage: boolean;
 }
 
 const column = createDataTableColumnHelper<CompanyDevice>();
 const getRowId = (row: CompanyDevice) => row.id;
 
 /** One member's devices. The API has no per-member list, so this filters the company's. */
-export function MemberDevicesTab({ companyId, memberId }: MemberDevicesTabProps) {
+export function MemberDevicesTab({ companyId, memberId, canManage }: MemberDevicesTabProps) {
   const { t } = useTranslation('companyMembers');
   const query = useQuery(companyDevicesQueryOptions(companyId));
   const reason = useDeviceReasonDialog(companyId);
@@ -64,20 +66,24 @@ export function MemberDevicesTab({ companyId, memberId }: MemberDevicesTabProps)
           header: t('devices.columns.status'),
           cell: ({ row }) => <DeviceStatusBadge status={row.original.status} />,
         }),
-        column.display({
-          id: 'actions',
-          header: t('devices.columns.actions'),
-          cell: ({ row }) => (
-            <DeviceActions device={row.original} companyId={companyId} onAsk={ask} />
-          ),
-        }),
+        ...(canManage
+          ? [
+              column.display({
+                id: 'actions',
+                header: t('devices.columns.actions'),
+                cell: ({ row }) => (
+                  <DeviceActions device={row.original} companyId={companyId} onAsk={ask} />
+                ),
+              }),
+            ]
+          : []),
       ]),
-    [t, companyId, ask],
+    [t, companyId, ask, canManage],
   );
 
   return (
     <>
-      <QueryState query={query} loading={<TableSkeleton columns={5} rows={3} />}>
+      <QueryState query={query} loading={<TableSkeleton columns={canManage ? 5 : 4} rows={3} />}>
         {(all) => {
           const devices = all.filter((device) => device.memberId === memberId);
           // At the cap, an older device of this member may exist beyond the newest 200.

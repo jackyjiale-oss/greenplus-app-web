@@ -1,5 +1,6 @@
 import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
+import { useParams } from 'react-router';
 import { describe, expect, it } from 'vitest';
 
 import { apiUrl } from '@/mocks/api-url';
@@ -7,10 +8,22 @@ import { mockDb } from '@/mocks/db';
 import { server } from '@/mocks/server';
 import { render, screen, waitFor } from '@/test/render';
 
+import { COMPANY_ADMIN_ACCESS, type MemberAccess, type MemberLinks } from '../types';
 import { MembersPage } from './members-page';
 
-const renderPage = (search = '') =>
-  render(<MembersPage />, {
+const links: MemberLinks = {
+  members: '/c/company-a/members',
+  member: (id) => `/c/company-a/members/${id}`,
+};
+
+/** Reads the company from the route, as the route module does, so a test can switch company. */
+function Routed({ access }: { access: MemberAccess }) {
+  const { companyId = '' } = useParams();
+  return <MembersPage companyId={companyId} links={links} access={access} />;
+}
+
+const renderPage = (search = '', access: MemberAccess = COMPANY_ADMIN_ACCESS) =>
+  render(<Routed access={access} />, {
     auth: 'companyadmin',
     route: `/c/company-a/members${search}`,
     path: '/c/:companyId/members',
@@ -30,6 +43,13 @@ describe('members page', () => {
     renderPage();
     expect(await screen.findByRole('link', { name: 'superadmin@example.com' })).toBeVisible();
     expect(screen.getByRole('link', { name: 'Unknown member' })).toBeVisible();
+  });
+
+  it('with canManage false there is no Add member, Disable, Grant or device action', async () => {
+    renderPage('', { canManage: false, canManageAdmins: false });
+    await screen.findByText('Cara Companyadmin');
+    expect(screen.queryByRole('button', { name: 'Add member' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Disable|Enable|Grant/ })).not.toBeInTheDocument();
   });
 
   it('shows 10 members and 26 total, oldest first', async () => {

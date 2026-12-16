@@ -10,7 +10,7 @@ import { render, screen, waitFor, within } from '@/test/render';
 import { MemberDevicesTab } from './member-devices-tab';
 
 const renderTab = (memberId = 'member-a-user01') =>
-  render(<MemberDevicesTab companyId="company-a" memberId={memberId} />, {
+  render(<MemberDevicesTab companyId="company-a" memberId={memberId} canManage />, {
     auth: 'companyadmin',
     route: `/c/company-a/members/${memberId}`,
     path: '/c/:companyId/members/:memberId',

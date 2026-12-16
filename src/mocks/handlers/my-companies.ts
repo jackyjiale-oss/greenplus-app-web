@@ -12,7 +12,7 @@ export const myCompaniesHandlers = [
     const session = requireSession(request);
     if (session instanceof Response) return session;
 
-    const companies: MyCompanyResponse[] = mockDb.memberships
+    const companies: MyCompanyResponse[] = mockDb.companyMembers
       .filter((membership) => membership.userId === session.userId)
       .flatMap((membership) => {
         const company = mockDb.companies.find((c) => c.id === membership.companyId);
@@ -23,7 +23,7 @@ export const myCompaniesHandlers = [
                 code: company.code,
                 name: company.name,
                 memberType: membership.memberType,
-                isActive: membership.isActive,
+                isActive: membership.status === 'Active' && company.status === 'Active',
               },
             ]
           : [];

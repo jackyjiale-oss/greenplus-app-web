@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useParams } from 'react-router';
+import { Link } from 'react-router';
 import { z } from 'zod';
 
 import { EmptyState, QueryState, TableSkeleton } from '@/components/feedback';
-import { PageHeader } from '@/components/layout';
+import { type Crumb, PageHeader } from '@/components/layout';
 import { createDataTableColumnHelper, DataTable } from '@/components/ui/data-table';
 import { Label } from '@/components/ui/label';
 import {
@@ -15,7 +15,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { paths } from '@/config/paths';
 import { useUrlState } from '@/hooks/use-url-state';
 import { formatRelative } from '@/lib/format';
 
@@ -37,10 +36,18 @@ const urlShape = { status: deviceStatusSchema.default('Pending') } satisfies Rec
 const column = createDataTableColumnHelper<CompanyDevice>();
 const getRowId = (row: CompanyDevice) => row.id;
 
-/** The company's device approval queue (`/c/:companyId/devices`), filtered by `?status=`. */
-export function DevicesPage() {
+export interface DevicesPageProps {
+  companyId: string;
+  /** Where a device's member lives (the portal's and the console's differ). */
+  memberLink: (memberId: string) => string;
+  /** Offer the device actions; without it the page only lists. */
+  canManage: boolean;
+  breadcrumbs?: Crumb[];
+}
+
+/** A company's device approval queue, filtered by `?status=`. */
+export function DevicesPage({ companyId, memberLink, canManage, breadcrumbs }: DevicesPageProps) {
   const { t } = useTranslation('companyDevices');
-  const { companyId = '' } = useParams();
   const [{ status }, setUrlState] = useUrlState(urlShape);
   const query = useQuery(companyDevicesQueryOptions(companyId, status));
   const reason = useDeviceReasonDialog(companyId);
@@ -57,7 +64,7 @@ export function DevicesPage() {
             return (
               <div className="grid">
                 <Link
-                  to={paths.company.member(companyId, row.original.memberId)}
+                  to={memberLink(row.original.memberId)}
                   className="font-medium underline-offset-4 hover:underline"
                 >
                   {memberLabel(row.original, t('devices.unknownMember'))}
@@ -98,20 +105,28 @@ export function DevicesPage() {
           header: t('devices.columns.status'),
           cell: ({ row }) => <DeviceStatusBadge status={row.original.status} />,
         }),
-        column.display({
-          id: 'actions',
-          header: t('devices.columns.actions'),
-          cell: ({ row }) => (
-            <DeviceActions device={row.original} companyId={companyId} onAsk={ask} />
-          ),
-        }),
+        ...(canManage
+          ? [
+              column.display({
+                id: 'actions',
+                header: t('devices.columns.actions'),
+                cell: ({ row }) => (
+                  <DeviceActions device={row.original} companyId={companyId} onAsk={ask} />
+                ),
+              }),
+            ]
+          : []),
       ]),
-    [t, companyId, ask],
+    [t, companyId, ask, canManage, memberLink],
   );
 
   return (
     <div className="grid gap-6">
-      <PageHeader title={t('devices.title')} description={t('devices.description')} />
+      <PageHeader
+        title={t('devices.title')}
+        description={t('devices.description')}
+        breadcrumbs={breadcrumbs}
+      />
       <div className="grid max-w-xs gap-2">
         <Label htmlFor="device-status-filter">{t('devices.filter.label')}</Label>
         <Select
@@ -134,7 +149,7 @@ export function DevicesPage() {
       </div>
       <QueryState
         query={query}
-        loading={<TableSkeleton columns={6} rows={4} />}
+        loading={<TableSkeleton columns={canManage ? 6 : 5} rows={4} />}
         empty={<EmptyState title={t(`devices.empty.${status}`)} />}
       >
         {(devices) => (

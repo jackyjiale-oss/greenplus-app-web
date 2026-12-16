@@ -9,10 +9,20 @@ import type { MockUserKey } from '@/mocks/fixtures/users';
 import { server } from '@/mocks/server';
 import { render, screen, waitFor, within } from '@/test/render';
 
+import { COMPANY_ADMIN_ACCESS, type MemberAccess, type MemberLinks } from '../types';
 import { MemberPage } from './member-page';
 
-const renderPage = (memberId: string, auth: MockUserKey = 'companyadmin') =>
-  render(<MemberPage />, {
+const links: MemberLinks = {
+  members: '/c/company-a/members',
+  member: (id) => `/c/company-a/members/${id}`,
+};
+
+const renderPage = (
+  memberId: string,
+  auth: MockUserKey = 'companyadmin',
+  access: MemberAccess = COMPANY_ADMIN_ACCESS,
+) =>
+  render(<MemberPage companyId="company-a" memberId={memberId} links={links} access={access} />, {
     auth,
     route: `/c/company-a/members/${memberId}`,
     path: '/c/:companyId/members/:memberId',
@@ -75,6 +85,29 @@ describe('member page', () => {
     // Signed in as superadmin, the superadmin membership is the user's own (an app user).
     renderPage('member-a-superadmin', 'superadmin');
     await screen.findByRole('heading', { level: 1, name: 'Sara Superadmin' });
+    expect(screen.queryByRole('button', { name: /^(Disable|Enable)$/ })).not.toBeInTheDocument();
+  });
+
+  it('with canManage false there is no Add member, Disable, Grant or device action', async () => {
+    renderPage('member-a-user05', 'companyadmin', { canManage: false, canManageAdmins: false });
+    await screen.findByRole('heading', { level: 1, name: 'User 05' });
+    await rowOf('Warehouse');
+    expect(screen.queryByRole('button', { name: /^(Disable|Enable)$/ })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /Grant|Edit access|Remove access/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('with canManageAdmins a company admin member can be disabled, but not your own membership', async () => {
+    const access = { canManage: true, canManageAdmins: true };
+    // Signed in as superadmin, the company admin is somebody else's membership.
+    const other = renderPage('member-a-companyadmin', 'superadmin', access);
+    await screen.findByRole('heading', { level: 1, name: 'Cara Companyadmin' });
+    expect(screen.getByRole('button', { name: 'Disable' })).toBeInTheDocument();
+    other.unmount();
+
+    renderPage('member-a-companyadmin', 'companyadmin', access);
+    await screen.findByRole('heading', { level: 1, name: 'Cara Companyadmin' });
     expect(screen.queryByRole('button', { name: /^(Disable|Enable)$/ })).not.toBeInTheDocument();
   });
 

@@ -40,7 +40,8 @@ export function requireCompanyActor(
   companyId: string,
   write: boolean,
 ): Response | null {
-  const exists = mockDb.companies.some((c) => c.id === companyId);
+  // A disabled company locks its own admins out, as the API does; a permission holder still gets in.
+  const exists = mockDb.companies.some((c) => c.id === companyId && c.status === 'Active');
   const isAdmin =
     exists &&
     mockDb.companyMembers.some(

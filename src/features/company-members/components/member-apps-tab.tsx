@@ -15,10 +15,12 @@ import { GrantAppDialog } from './grant-app-dialog';
 export interface MemberAppsTabProps {
   companyId: string;
   member: CompanyMemberDetail;
+  /** Offer Grant, Edit access and Remove access. */
+  canManage: boolean;
 }
 
 /** Every app the company subscribes to, merged with what this member holds of it. */
-export function MemberAppsTab({ companyId, member }: MemberAppsTabProps) {
+export function MemberAppsTab({ companyId, member, canManage }: MemberAppsTabProps) {
   const { t } = useTranslation('companyMembers');
   const confirm = useConfirm();
   const query = useCompanyApps(companyId);
@@ -92,7 +94,7 @@ export function MemberAppsTab({ companyId, member }: MemberAppsTabProps) {
                         />
                       )}
                     </div>
-                    {app.status === 'Active' && (
+                    {canManage && app.status === 'Active' && (
                       <div className="flex flex-wrap items-center gap-2">
                         {full && (
                           <span className="text-sm text-muted-foreground">
@@ -128,7 +130,7 @@ export function MemberAppsTab({ companyId, member }: MemberAppsTabProps) {
                 );
               })}
             </ul>
-            {granting && (
+            {canManage && granting && (
               <GrantAppDialog
                 key={granting.id}
                 companyId={companyId}

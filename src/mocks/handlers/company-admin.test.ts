@@ -282,6 +282,22 @@ describe('company admin mock handlers', () => {
     expect(member.statusReason).toBe('Left the company');
   });
 
+  it('a company admin of a disabled company gets 403 not_company_admin', async () => {
+    mockDb.companies = mockDb.companies.map((c) =>
+      c.id === 'company-a' ? { ...c, status: 'Disabled' } : c,
+    );
+    const response = await admin('/members');
+    expect(response.status).toBe(403);
+    expect(await code(response)).toBe('cloudverify.not_company_admin');
+  });
+
+  it('a company.view holder still reads a disabled company', async () => {
+    mockDb.companies = mockDb.companies.map((c) =>
+      c.id === 'company-a' ? { ...c, status: 'Disabled' } : c,
+    );
+    expect((await call('superadmin', '/members')).status).toBe(200);
+  });
+
   it('keeps companies apart: a company-b-only admin is refused on company-a', async () => {
     mockDb.companyMembers.push({
       id: 'member-b-plain',

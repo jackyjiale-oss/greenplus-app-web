@@ -1,11 +1,6 @@
 import type { MfaMethodResponse } from '@/api/generated/model';
 
-import {
-  MOCK_COMPANIES,
-  MOCK_MEMBERSHIPS,
-  type MockCompany,
-  type MockMembership,
-} from './fixtures/companies';
+import { MOCK_COMPANIES, type MockCompany } from './fixtures/companies';
 import {
   initialCompanyApps,
   initialCompanyDevices,
@@ -67,7 +62,6 @@ interface MockDb {
   /** Refresh tokens that were rotated away, mapped to the id of their session (reuse revokes it). */
   usedRefreshTokens: Record<string, string>;
   companies: MockCompany[];
-  memberships: MockMembership[];
   /** Trusted devices: one seeded for superadmin, the rest issued by `mfa/verify` with `rememberDevice`. */
   trustedDevices: MockTrustedDevice[];
   /** Profile edits by user id; absent until a user's first PUT. */
@@ -117,7 +111,6 @@ export const mockDb: MockDb = {
   sessions: [],
   usedRefreshTokens: {},
   companies: [...MOCK_COMPANIES],
-  memberships: [...MOCK_MEMBERSHIPS],
   trustedDevices: initialTrustedDevices(),
   profiles: {},
   mfaMethods: initialMfaMethods(),
@@ -131,7 +124,6 @@ export function resetMockDb(): void {
   mockDb.sessions = [];
   mockDb.usedRefreshTokens = {};
   mockDb.companies = [...MOCK_COMPANIES];
-  mockDb.memberships = [...MOCK_MEMBERSHIPS];
   mockDb.trustedDevices = initialTrustedDevices();
   mockDb.profiles = {};
   mockDb.mfaMethods = initialMfaMethods();

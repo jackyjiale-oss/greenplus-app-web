@@ -41,6 +41,12 @@
     "displayName": "Display name",
     "employeeCode": "Employee code (optional)",
     "submit": "Add member",
+    "type": {
+      "label": "Type",
+      "AppUser": "App user",
+      "CompanyAdmin": "Company admin"
+    },
+    "descriptionAdmin": "A company admin manages this company's members and devices in the company admin portal.",
     "done": "Member added."
   },
   "member": {
