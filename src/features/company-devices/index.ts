@@ -2,6 +2,7 @@ export { CompanyAppsPage } from './components/company-apps-page';
 export { DeviceActions } from './components/device-actions';
 export { DeviceCapNote } from './components/device-cap-note';
 export { DeviceStatusBadge } from './components/device-status-badge';
+export { deviceDisplayName } from './components/device-labels';
 export { DevicesPage } from './components/devices-page';
 export { companyAppsQueryOptions } from './api/company-apps';
 export { companyDevicesQueryKey, companyDevicesQueryOptions } from './api/company-devices';

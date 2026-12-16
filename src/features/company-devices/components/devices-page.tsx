@@ -24,7 +24,7 @@ import { DEVICE_STATUSES, deviceStatusSchema } from '../schemas/company-device';
 import type { CompanyDevice } from '../types';
 import { DeviceActions } from './device-actions';
 import { DeviceCapNote } from './device-cap-note';
-import { deviceLabel } from './device-labels';
+import { deviceDisplayName } from './device-labels';
 import { DeviceStatusBadge } from './device-status-badge';
 
 const urlShape = { status: deviceStatusSchema.default('Pending') } satisfies Record<
@@ -66,11 +66,11 @@ export function DevicesPage() {
           id: 'device',
           header: t('devices.columns.device'),
           cell: ({ row }) => {
-            const { deviceName, model, platform } = row.original;
+            const { model, platform } = row.original;
             const detail = [model, platform].filter(Boolean).join(' · ');
             return (
               <div className="grid">
-                <span className="font-medium">{deviceName ?? deviceLabel(row.original)}</span>
+                <span className="font-medium">{deviceDisplayName(row.original)}</span>
                 {detail && <span className="text-xs text-muted-foreground">{detail}</span>}
               </div>
             );

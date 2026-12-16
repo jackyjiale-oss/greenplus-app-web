@@ -7,6 +7,7 @@ import { createDataTableColumnHelper, DataTable } from '@/components/ui/data-tab
 import {
   type CompanyDevice,
   companyDevicesQueryOptions,
+  deviceDisplayName,
   DeviceActions,
   DeviceCapNote,
   DeviceStatusBadge,
@@ -33,11 +34,11 @@ export function MemberDevicesTab({ companyId, memberId }: MemberDevicesTabProps)
           id: 'device',
           header: t('devices.columns.device'),
           cell: ({ row }) => {
-            const { deviceName, model, platform, deviceId } = row.original;
+            const { model, platform } = row.original;
             const detail = [model, platform].filter(Boolean).join(' · ');
             return (
               <div className="grid">
-                <span className="font-medium">{deviceName ?? model ?? deviceId}</span>
+                <span className="font-medium">{deviceDisplayName(row.original)}</span>
                 {detail && <span className="text-xs text-muted-foreground">{detail}</span>}
               </div>
             );
