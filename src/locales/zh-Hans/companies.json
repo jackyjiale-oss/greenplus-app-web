@@ -169,7 +169,8 @@
     "done": {
       "disable": "已为此公司停用该应用。",
       "enable": "已为此公司启用该应用。"
-    }
+    },
+    "inactiveModule": "{{name}}（已停用）"
   },
   "subscription": {
     "app": "应用",
@@ -198,6 +199,7 @@
     "subscribed": "订阅已添加。",
     "editTitle": "编辑订阅",
     "editDescription": "{{app}} 订阅。应用本身不可更改。",
-    "saved": "订阅已保存。"
+    "saved": "订阅已保存。",
+    "inactiveModule": "{{name}}（已停用）"
   }
 }

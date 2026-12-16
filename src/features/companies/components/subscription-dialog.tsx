@@ -265,7 +265,9 @@ function SubscriptionFields({ databases, modules, editing }: FieldsProps) {
                         }}
                       />
                       <Label htmlFor={id} className="font-normal">
-                        {module.name}
+                        {module.isActive
+                          ? module.name
+                          : t('subscription.inactiveModule', { name: module.name })}
                       </Label>
                     </div>
                   );
@@ -450,7 +452,8 @@ function EditSubscription({
   return (
     <QueryState query={query}>
       {(loaded) => (
-        <QueryState query={catalogue}>
+        // An empty catalogue is not an empty dialog: the subscription's own modules are still editable.
+        <QueryState query={catalogue} isEmpty={() => false}>
           {(apps) => (
             <EditSubscriptionForm
               company={company}
@@ -493,16 +496,16 @@ function EditSubscriptionForm({
   const { t } = useTranslation('companies');
   const { t: tCommon } = useTranslation();
   const databases = databaseChoices(company, loaded.data.databaseId);
-  const modules = activeModules(app);
+  // Every module the subscription bought stays offered (and checked), switched off in the catalogue or not:
+  // saving replaces the bought set, so a hidden one would be removed from the company and its members. An
+  // inactive module that was not bought is not offered. Without the app in the catalogue, the bought set is all there is.
+  const bought = new Set(loaded.data.modules.map((module) => module.id));
+  const modules = (
+    app ? app.modules.filter((m) => m.isActive || bought.has(m.id)) : loaded.data.modules
+  ).toSorted((a, b) => a.sortOrder - b.sortOrder);
   const form = useForm<EditSubscriptionValues>({
     resolver: zodResolver(editSubscriptionFormSchema),
-    // A module that is switched off is not offered; it is dropped on save, like an inactive one in a grant.
-    defaultValues: {
-      ...editValuesOf(loaded.data),
-      moduleIds: loaded.data.modules
-        .map((module) => module.id)
-        .filter((id) => modules.some((module) => module.id === id)),
-    },
+    defaultValues: editValuesOf(loaded.data),
   });
   const { etag, reload } = useStaleReload({
     form,

@@ -169,7 +169,8 @@
     "done": {
       "disable": "App disabled for this company.",
       "enable": "App enabled for this company."
-    }
+    },
+    "inactiveModule": "{{name}} (Inactive)"
   },
   "subscription": {
     "app": "App",
@@ -198,6 +199,7 @@
     "subscribed": "Subscription added.",
     "editTitle": "Edit subscription",
     "editDescription": "The {{app}} subscription. The app itself can’t be changed.",
-    "saved": "Subscription saved."
+    "saved": "Subscription saved.",
+    "inactiveModule": "{{name}} (Inactive)"
   }
 }

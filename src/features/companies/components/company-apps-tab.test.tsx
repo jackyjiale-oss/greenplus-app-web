@@ -38,7 +38,7 @@ describe('company apps tab', () => {
     const warehouse = await rowOf('Warehouse');
     expect(within(warehouse).getByText('3 / 3')).toBeVisible();
     expect(within(warehouse).getByText('MAIN')).toBeVisible();
-    expect(within(warehouse).getByText('Receiving, Picking')).toBeVisible();
+    expect(within(warehouse).getByText('Receiving, Picking, Stocktake (Inactive)')).toBeVisible();
     const hr = await rowOf('HR Mobile');
     expect(within(hr).getByText('1 / Unlimited')).toBeVisible();
     expect(within(hr).getByText('No end date')).toBeVisible();

@@ -167,9 +167,10 @@ export function CompanyAppsTab({ company }: { company: CompanyDetail }) {
           header: t('apps.columns.modules'),
           cell: ({ row }) => {
             const names = row.original.modules
-              .filter((module) => module.isActive)
               .toSorted((a, b) => a.sortOrder - b.sortOrder)
-              .map((module) => module.name);
+              .map((module) =>
+                module.isActive ? module.name : t('apps.inactiveModule', { name: module.name }),
+              );
             return names.length > 0 ? names.join(', ') : t('apps.noModules');
           },
         }),

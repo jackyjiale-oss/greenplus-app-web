@@ -110,19 +110,56 @@ describe('subscription dialog', () => {
       ),
     ).toBeVisible();
     expect(within(dialog).getByText('A lower seat limit keeps the existing grants.')).toBeVisible();
-    // Stocktake is switched off in the catalogue, so only the two active modules are offered.
-    expect(within(dialog).queryByRole('checkbox', { name: 'Stocktake' })).not.toBeInTheDocument();
+    // Stocktake is bought but switched off in the catalogue: it stays offered and checked, marked Inactive.
+    expect(within(dialog).getByRole('checkbox', { name: 'Stocktake (Inactive)' })).toBeChecked();
     await user.click(within(dialog).getByRole('checkbox', { name: 'Picking' }));
     await user.click(within(dialog).getByRole('button', { name: 'Save changes' }));
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
-    expect(body).toMatchObject({ moduleIds: ['mod-wh-receiving'], maxUsers: 3 });
-    const row = await rowOf('Warehouse');
-    await waitFor(() => {
-      expect(within(row).getByText('Receiving')).toBeVisible();
+    expect(body).toMatchObject({
+      moduleIds: ['mod-wh-receiving', 'mod-wh-stocktake'],
+      maxUsers: 3,
     });
+    const row = await rowOf('Warehouse');
     expect(within(row).queryByText(/Picking/)).not.toBeInTheDocument();
+    expect(within(row).getByText('Receiving, Stocktake (Inactive)')).toBeVisible();
+  });
+
+  it('an edit that changes only the expiry sends the same modules, Stocktake included', async () => {
+    const user = userEvent.setup();
+    let body: { moduleIds?: string[] } = {};
+    server.use(
+      http.put(
+        apiUrl('/admin/cloud-verify/companies/company-a/apps/capp-a-wh'),
+        async ({ request }) => {
+          body = (await request.clone().json()) as { moduleIds?: string[] };
+          return undefined;
+        },
+      ),
+    );
+    const dialog = await openEdit(user);
+    await pickDay(user, dialog, 'Expiry', '15');
+    await user.click(within(dialog).getByRole('button', { name: 'Save changes' }));
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+    expect(body.moduleIds?.toSorted()).toEqual([
+      'mod-wh-picking',
+      'mod-wh-receiving',
+      'mod-wh-stocktake',
+    ]);
+  });
+
+  it('an app missing from the catalogue still edits, offering the modules it bought', async () => {
+    const user = userEvent.setup();
+    server.use(http.get(apiUrl('/admin/cloud-verify/apps'), () => HttpResponse.json([])));
+    const dialog = await openEdit(user);
+    expect(within(dialog).getByRole('checkbox', { name: 'Picking' })).toBeChecked();
+    await user.click(within(dialog).getByRole('button', { name: 'Save changes' }));
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
   });
 
   it('a 412 keeps the dialog, and Reload shows the new values', async () => {
