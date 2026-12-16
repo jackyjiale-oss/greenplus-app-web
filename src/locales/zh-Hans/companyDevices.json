@@ -1,0 +1,25 @@
+{
+  "apps": {
+    "title": "应用",
+    "description": "此公司订阅的应用。",
+    "label": "已订阅的应用",
+    "empty": "此公司尚未订阅任何应用。",
+    "columns": {
+      "app": "应用",
+      "database": "数据库",
+      "validFrom": "生效日期",
+      "expires": "到期日期",
+      "seats": "席位",
+      "status": "状态",
+      "modules": "模块"
+    },
+    "noEndDate": "无结束日期",
+    "unlimited": "无限制",
+    "seats": "{{used}} / {{max}}",
+    "noModules": "没有启用的模块",
+    "status": {
+      "Active": "启用",
+      "Disabled": "已停用"
+    }
+  }
+}

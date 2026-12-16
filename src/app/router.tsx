@@ -122,6 +122,11 @@ export const routes: RouteObject[] = [
               handle: titled((i18n) => i18n.t('common:pages.overview')),
             },
             {
+              path: paths.company.apps.pattern,
+              lazy: () => import('./routes/company/apps'),
+              handle: titled((i18n) => i18n.t('common:pages.apps')),
+            },
+            {
               path: paths.company.account.pattern,
               lazy: () => import('./routes/company/account'),
               handle: titled((i18n) => i18n.t('common:pages.account')),

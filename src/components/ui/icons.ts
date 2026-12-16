@@ -10,6 +10,7 @@ export {
   HouseIcon as Home,
   Building2Icon as Company,
   UserIcon as Account,
+  LayoutGridIcon as Apps,
   PackageIcon as Package,
   LogOutIcon as SignOut,
   LayersIcon as Logo,

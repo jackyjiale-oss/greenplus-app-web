@@ -84,6 +84,7 @@
     "expand": "Expand sidebar",
     "home": "Home",
     "overview": "Overview",
+    "apps": "Apps",
     "users": "Users"
   },
   "a11y": {
@@ -129,6 +130,7 @@
     "selectCompany": "Choose a company",
     "overview": "Overview",
     "account": "Account",
+    "apps": "Apps",
     "notFound": "Page not found"
   },
   "consoleHome": {

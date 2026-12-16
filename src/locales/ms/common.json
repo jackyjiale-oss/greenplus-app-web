@@ -84,6 +84,7 @@
     "expand": "Kembangkan bar sisi",
     "home": "Laman utama",
     "overview": "Gambaran keseluruhan",
+    "apps": "Aplikasi",
     "users": "Pengguna"
   },
   "a11y": {
@@ -129,6 +130,7 @@
     "selectCompany": "Pilih syarikat",
     "overview": "Gambaran keseluruhan",
     "account": "Akaun",
+    "apps": "Aplikasi",
     "notFound": "Halaman tidak ditemui"
   },
   "consoleHome": {

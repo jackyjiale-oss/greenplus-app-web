@@ -30,6 +30,10 @@ export const paths = {
       '/c/:companyId/account',
       (companyId: string) => `/c/${encodeURIComponent(companyId)}/account`,
     ),
+    apps: route(
+      '/c/:companyId/apps',
+      (companyId: string) => `/c/${encodeURIComponent(companyId)}/apps`,
+    ),
   },
   /** The staff console, under /console. */
   console: {

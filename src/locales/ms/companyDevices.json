@@ -1,0 +1,25 @@
+{
+  "apps": {
+    "title": "Aplikasi",
+    "description": "Aplikasi yang dilanggan oleh syarikat ini.",
+    "label": "Aplikasi langganan",
+    "empty": "Syarikat ini belum mempunyai langganan aplikasi.",
+    "columns": {
+      "app": "Aplikasi",
+      "database": "Pangkalan data",
+      "validFrom": "Sah dari",
+      "expires": "Tamat tempoh",
+      "seats": "Kerusi",
+      "status": "Status",
+      "modules": "Modul"
+    },
+    "noEndDate": "Tiada tarikh tamat",
+    "unlimited": "Tanpa had",
+    "seats": "{{used}} / {{max}}",
+    "noModules": "Tiada modul aktif",
+    "status": {
+      "Active": "Aktif",
+      "Disabled": "Dilumpuhkan"
+    }
+  }
+}

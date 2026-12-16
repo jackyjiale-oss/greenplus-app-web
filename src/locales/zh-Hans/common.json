@@ -84,6 +84,7 @@
     "expand": "展开侧边栏",
     "home": "首页",
     "overview": "概览",
+    "apps": "应用",
     "users": "用户"
   },
   "a11y": {
@@ -129,6 +130,7 @@
     "selectCompany": "选择公司",
     "overview": "概览",
     "account": "账户",
+    "apps": "应用",
     "notFound": "页面未找到"
   },
   "consoleHome": {

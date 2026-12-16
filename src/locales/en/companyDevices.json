@@ -1,0 +1,25 @@
+{
+  "apps": {
+    "title": "Apps",
+    "description": "The apps this company subscribes to.",
+    "label": "Subscribed apps",
+    "empty": "This company has no app subscriptions yet.",
+    "columns": {
+      "app": "App",
+      "database": "Database",
+      "validFrom": "Valid from",
+      "expires": "Expires",
+      "seats": "Seats",
+      "status": "Status",
+      "modules": "Modules"
+    },
+    "noEndDate": "No end date",
+    "unlimited": "Unlimited",
+    "seats": "{{used}} / {{max}}",
+    "noModules": "No active modules",
+    "status": {
+      "Active": "Active",
+      "Disabled": "Disabled"
+    }
+  }
+}
