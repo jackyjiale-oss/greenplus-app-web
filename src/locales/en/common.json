@@ -142,7 +142,20 @@
     "noAreas": "No areas are available to your account yet."
   },
   "companyOverview": {
-    "comingSoon": "Company tools arrive here."
+    "members": "Members",
+    "pendingDevices": "Pending devices",
+    "apps": "Apps",
+    "appsTitle": "Apps",
+    "appsFailed": "We couldn't load the apps.",
+    "noApps": "This company has no app subscriptions yet.",
+    "seats": "{{used}} of {{max}} seats used",
+    "seatsUnlimited": "{{used}} seats used · Unlimited",
+    "expires": "Expires {{date}}",
+    "noExpiry": "No expiry",
+    "expiresToday": "Expires today",
+    "expiresIn_one": "Expires in {{days}} day",
+    "expiresIn_other": "Expires in {{days}} days",
+    "expired": "Expired"
   },
   "empty": "—",
   "widgets": {

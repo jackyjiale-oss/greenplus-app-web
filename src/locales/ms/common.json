@@ -142,7 +142,20 @@
     "noAreas": "Belum ada bahagian yang tersedia untuk akaun anda."
   },
   "companyOverview": {
-    "comingSoon": "Alatan syarikat akan muncul di sini."
+    "members": "Ahli",
+    "pendingDevices": "Peranti menunggu",
+    "apps": "Aplikasi",
+    "appsTitle": "Aplikasi",
+    "appsFailed": "Kami tidak dapat memuatkan aplikasi.",
+    "noApps": "Syarikat ini belum mempunyai langganan aplikasi.",
+    "seats": "{{used}} daripada {{max}} tempat digunakan",
+    "seatsUnlimited": "{{used}} tempat digunakan · Tanpa had",
+    "expires": "Tamat {{date}}",
+    "noExpiry": "Tiada tarikh tamat",
+    "expiresToday": "Tamat hari ini",
+    "expiresIn_one": "Tamat dalam {{days}} hari",
+    "expiresIn_other": "Tamat dalam {{days}} hari",
+    "expired": "Telah tamat"
   },
   "empty": "—",
   "widgets": {

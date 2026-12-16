@@ -126,7 +126,7 @@ describe('app routes', () => {
     ).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/c/company-a');
     expect(router.state.historyAction).toBe('REPLACE');
-    expect(screen.getByText('Company tools arrive here.')).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: /Members.*26/ })).toBeInTheDocument();
     // With one company there is nothing to switch to.
     expect(screen.queryByRole('combobox', { name: 'Company' })).not.toBeInTheDocument();
   });

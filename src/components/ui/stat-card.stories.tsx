@@ -23,3 +23,9 @@ export const Default: Story = {};
 export const Linked: Story = { args: { to: '/companies' } };
 
 export const TextValue: Story = { args: { label: 'Plan', value: 'Pro' } };
+
+export const Loading: Story = { args: { loading: true, to: '/companies' } };
+
+export const Failed: Story = {
+  args: { error: true, onRetry: () => undefined, retryLabel: 'Try again', to: '/companies' },
+};

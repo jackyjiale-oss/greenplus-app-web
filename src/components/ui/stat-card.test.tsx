@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
 
 import { render, screen } from '@/test/render';
 
@@ -18,5 +19,22 @@ describe('StatCard', () => {
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
     expect(screen.getByText('Pro')).toBeInTheDocument();
     expect(screen.getByText('Plan')).toBeInTheDocument();
+  });
+
+  it('shows a skeleton while loading', () => {
+    render(<StatCard label="Members" value={5} loading />);
+    expect(screen.queryByText('5')).not.toBeInTheDocument();
+    expect(document.querySelector('[data-slot="skeleton"]')).toBeInTheDocument();
+  });
+
+  it('shows a dash and a retry button on error, and is then not a link', async () => {
+    const onRetry = vi.fn();
+    render(
+      <StatCard label="Members" value={5} to="/m" error onRetry={onRetry} retryLabel="Try again" />,
+    );
+    expect(screen.getByText('—')).toBeInTheDocument();
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(onRetry).toHaveBeenCalledOnce();
   });
 });

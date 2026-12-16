@@ -34,4 +34,21 @@ describe('company devices sync', () => {
       expect(dataRows()).toHaveLength(3);
     });
   });
+
+  it('approving from the member tab updates the overview count', async () => {
+    const user = userEvent.setup();
+    const { router } = render(<div />, { auth: 'companyadmin', route: '/c/company-a', routes });
+    expect(await screen.findByRole('link', { name: /Pending devices.*4/ })).toBeVisible();
+
+    await router.navigate('/c/company-a/members/member-a-user01?tab=devices');
+    await screen.findByRole('heading', { level: 1, name: 'User 01' });
+    await user.click(await screen.findByRole('button', { name: /^Approve .*Pixel 8/ }));
+    await waitFor(() => {
+      const row = screen.getByText("User 01's Pixel 8").closest('tr') as HTMLElement;
+      expect(within(row).getByText('Approved')).toBeInTheDocument();
+    });
+
+    await router.navigate('/c/company-a');
+    expect(await screen.findByRole('link', { name: /Pending devices.*3/ })).toBeVisible();
+  });
 });
