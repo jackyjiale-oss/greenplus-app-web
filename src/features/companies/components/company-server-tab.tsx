@@ -22,7 +22,7 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { applyServerErrors, getErrorMessage, isStepUpCancelled } from '@/core/api';
+import { isStepUpCancelled } from '@/core/api';
 import { Can } from '@/core/auth';
 import { notify } from '@/core/notify';
 import { formatDateTime } from '@/lib/format';
@@ -30,6 +30,8 @@ import { formatDateTime } from '@/lib/format';
 import { useSetCompanyServer } from '../api/company';
 import { connectionStringFormSchema, type ConnectionStringValues } from '../schemas/company';
 import type { CompanyDetail } from '../types';
+import { FormError } from './record-form';
+import { showSaveError } from './record-form-helpers';
 
 /** The company's server login: which server, and when it last changed. The string is never shown. */
 export function CompanyServerTab({ company }: { company: CompanyDetail }) {
@@ -141,9 +143,7 @@ function ConnectionStringForm({
       await setServer.mutateAsync(values);
     } catch (error) {
       if (isStepUpCancelled(error)) return;
-      if (!applyServerErrors(form, error) || form.formState.errors.root?.server) {
-        form.setError('root.server', { type: 'server', message: getErrorMessage(error) });
-      }
+      showSaveError(form, error);
       return;
     }
     // The string is a secret: drop it from the form and from the mutation's variables once saved.
@@ -179,11 +179,7 @@ function ConnectionStringForm({
             </FormItem>
           )}
         />
-        {failure ? (
-          <p role="alert" className="text-sm text-destructive">
-            {failure}
-          </p>
-        ) : null}
+        <FormError message={failure} />
         <DialogFooter>
           <Button type="button" variant="outline" disabled={setServer.isPending} onClick={onClose}>
             {tCommon('actions.cancel')}

@@ -1,6 +1,10 @@
 import userEvent from '@testing-library/user-event';
+import { delay, http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 
+import { apiUrl } from '@/mocks/api-url';
+import { problem } from '@/mocks/problem';
+import { server } from '@/mocks/server';
 import { render, screen, waitFor, within } from '@/test/render';
 
 import { CompanyPage } from './company-page';
@@ -85,6 +89,79 @@ describe('company databases tab', () => {
       expect(
         within(screen.getByText('ACME_HR').closest('tr') as HTMLElement).getByText('Inactive'),
       ).toBeVisible();
+    });
+  });
+
+  describe('idempotency key', () => {
+    const DATABASES = apiUrl('/admin/cloud-verify/companies/company-a/databases');
+
+    /** Answers the first POST with `first`, the next with 201, and records every Idempotency-Key. */
+    const spy = (first: () => Response) => {
+      const keys: (string | null)[] = [];
+      server.use(
+        http.post(DATABASES, ({ request }) => {
+          keys.push(request.headers.get('idempotency-key'));
+          return keys.length === 1 ? first() : HttpResponse.json({ id: 'db-new' }, { status: 201 });
+        }),
+      );
+      return keys;
+    };
+
+    it('renews the key after a refusal and the user edits the request', async () => {
+      const user = userEvent.setup();
+      const keys = spy(() =>
+        problem(409, 'cloudverify.database_name_taken', 'The database is already listed.'),
+      );
+      renderPage();
+      const dialog = await openAdd(user);
+      await fill(user, dialog, 'HR2', 'ACME_HR', 'Second HR');
+      await user.click(within(dialog).getByRole('button', { name: 'Add database' }));
+      await within(dialog).findByRole('alert');
+      const name = within(dialog).getByLabelText('Database name');
+      await user.clear(name);
+      await user.type(name, 'ACME_HR2');
+      await user.click(within(dialog).getByRole('button', { name: 'Add database' }));
+      await waitFor(() => {
+        expect(keys).toHaveLength(2);
+      });
+      expect(keys[0]).toBeTruthy();
+      expect(keys[1]).toBeTruthy();
+      expect(keys[1]).not.toBe(keys[0]);
+    });
+
+    it('keeps the key when a retry follows a failure with an unknown outcome', async () => {
+      const user = userEvent.setup();
+      const keys = spy(() => problem(500, 'server.error', 'Something went wrong.'));
+      renderPage();
+      const dialog = await openAdd(user);
+      await fill(user, dialog, 'HR2', 'ACME_HR2', 'Second HR');
+      await user.click(within(dialog).getByRole('button', { name: 'Add database' }));
+      await within(dialog).findByRole('alert');
+      await user.click(within(dialog).getByRole('button', { name: 'Add database' }));
+      await waitFor(() => {
+        expect(keys).toHaveLength(2);
+      });
+      expect(keys[0]).toBeTruthy();
+      expect(keys[1]).toBe(keys[0]);
+    });
+  });
+
+  it('keeps the dialog open on Escape while an add is in flight', async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.post(apiUrl('/admin/cloud-verify/companies/company-a/databases'), async () => {
+        await delay(300);
+        return HttpResponse.json({ id: 'db-new' }, { status: 201 });
+      }),
+    );
+    renderPage();
+    const dialog = await openAdd(user);
+    await fill(user, dialog, 'HR2', 'ACME_HR2', 'Second HR');
+    await user.click(within(dialog).getByRole('button', { name: 'Add database' }));
+    await user.keyboard('{Escape}');
+    expect(screen.getByRole('dialog', { name: 'Add database' })).toBeVisible();
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
   });
 });

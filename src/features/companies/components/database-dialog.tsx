@@ -24,14 +24,7 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
-import {
-  applyServerErrors,
-  getErrorMessage,
-  isStepUpCancelled,
-  newIdempotencyKey,
-  shouldKeepIdempotencyKey,
-  toAppError,
-} from '@/core/api';
+import { isStepUpCancelled, newIdempotencyKey, shouldKeepIdempotencyKey } from '@/core/api';
 import { notify } from '@/core/notify';
 
 import {
@@ -47,6 +40,8 @@ import {
   type EditDatabaseValues,
 } from '../schemas/company';
 import type { CompanyDatabase } from '../types';
+import { FormError, StaleBanner } from './record-form';
+import { showSaveError, useStaleReload } from './record-form-helpers';
 
 export interface DatabaseDialogProps {
   companyId: string;
@@ -58,35 +53,42 @@ export interface DatabaseDialogProps {
 
 /** Adds a database to a company, or edits one. A refusal stays in the dialog with what was typed. */
 export function DatabaseDialog({ companyId, database, open, onOpenChange }: DatabaseDialogProps) {
+  // The mutations live here, not in the forms, so a save in flight keeps the dialog (and the add form's
+  // idempotency key) alive: closing mid-save and reopening would send a new key and could add twice.
+  const add = useAddDatabase(companyId);
+  const update = useUpdateDatabase(companyId, database?.id ?? '');
+  const pending = add.isPending || update.isPending;
   const close = () => {
     onOpenChange(false);
   };
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!pending) onOpenChange(next);
+      }}
+    >
       <DialogContent>
         {/* Mounted only while open, so each opening starts fresh (empty, with a new idempotency key). */}
         {database ? (
-          <EditDatabase companyId={companyId} database={database} onClose={close} />
+          <EditDatabase database={database} companyId={companyId} update={update} onClose={close} />
         ) : (
-          <AddDatabaseForm companyId={companyId} onClose={close} />
+          <AddDatabaseForm add={add} onClose={close} />
         )}
       </DialogContent>
     </Dialog>
   );
 }
 
-function FormError({ message }: { message: string | undefined }) {
-  return message ? (
-    <p role="alert" className="text-sm text-destructive">
-      {message}
-    </p>
-  ) : null;
-}
-
-function AddDatabaseForm({ companyId, onClose }: { companyId: string; onClose: () => void }) {
+function AddDatabaseForm({
+  add,
+  onClose,
+}: {
+  add: ReturnType<typeof useAddDatabase>;
+  onClose: () => void;
+}) {
   const { t } = useTranslation('companies');
   const { t: tCommon } = useTranslation();
-  const add = useAddDatabase(companyId);
   // One key per attempt: a retry whose outcome is unknown repeats the same operation, never a second
   // database. After a refusal the user changes the request, which needs a new key.
   const [idempotencyKey, setIdempotencyKey] = useState(newIdempotencyKey);
@@ -103,9 +105,7 @@ function AddDatabaseForm({ companyId, onClose }: { companyId: string; onClose: (
     } catch (error) {
       if (isStepUpCancelled(error)) return;
       if (!shouldKeepIdempotencyKey(error)) setIdempotencyKey(newIdempotencyKey());
-      if (!applyServerErrors(form, error) || form.formState.errors.root?.server) {
-        form.setError('root.server', { type: 'server', message: getErrorMessage(error) });
-      }
+      showSaveError(form, error);
       return;
     }
     notify.success(t('databaseDialog.added'));
@@ -182,10 +182,12 @@ function AddDatabaseForm({ companyId, onClose }: { companyId: string; onClose: (
 function EditDatabase({
   companyId,
   database,
+  update,
   onClose,
 }: {
   companyId: string;
   database: CompanyDatabase;
+  update: ReturnType<typeof useUpdateDatabase>;
   onClose: () => void;
 }) {
   const query = useQuery({
@@ -197,7 +199,7 @@ function EditDatabase({
     <QueryState query={query}>
       {(loaded) => (
         <EditDatabaseForm
-          companyId={companyId}
+          update={update}
           loaded={loaded}
           refetch={query.refetch}
           onClose={onClose}
@@ -214,37 +216,30 @@ const editValuesOf = (database: CompanyDatabase): EditDatabaseValues => ({
 });
 
 function EditDatabaseForm({
-  companyId,
+  update,
   loaded,
   refetch,
   onClose,
 }: {
-  companyId: string;
+  update: ReturnType<typeof useUpdateDatabase>;
   loaded: DatabaseWithEtag;
   refetch: () => Promise<QueryObserverResult<DatabaseWithEtag>>;
   onClose: () => void;
 }) {
   const { t } = useTranslation('companies');
   const { t: tCommon } = useTranslation();
-  const update = useUpdateDatabase(companyId, loaded.data.id);
-  const [etag, setEtag] = useState(loaded.etag); // moves only on reload, never on a background refetch
   const form = useForm<EditDatabaseValues>({
     resolver: zodResolver(editDatabaseFormSchema),
     defaultValues: editValuesOf(loaded.data),
   });
+  const { etag, reload } = useStaleReload({
+    form,
+    initialEtag: loaded.etag,
+    refetch,
+    toValues: (fresh: DatabaseWithEtag) => editValuesOf(fresh.data),
+  });
   const stale = form.formState.errors.root?.stale?.message;
   const failure = form.formState.errors.root?.server?.message;
-
-  const reload = async () => {
-    const fresh = await refetch();
-    if (fresh.isError || !fresh.data) {
-      form.setError('root.server', { type: 'server', message: getErrorMessage(fresh.error) });
-      return;
-    }
-    form.reset(editValuesOf(fresh.data.data));
-    setEtag(fresh.data.etag);
-    form.clearErrors('root');
-  };
 
   const submit = form.handleSubmit(async (values) => {
     form.clearErrors('root');
@@ -252,12 +247,7 @@ function EditDatabaseForm({
       await update.mutateAsync({ values, etag });
     } catch (error) {
       if (isStepUpCancelled(error)) return;
-      const appError = toAppError(error);
-      if (appError.status === 412) {
-        form.setError('root.stale', { type: 'server', message: getErrorMessage(appError) });
-      } else if (!applyServerErrors(form, appError) || form.formState.errors.root?.server) {
-        form.setError('root.server', { type: 'server', message: getErrorMessage(appError) });
-      }
+      showSaveError(form, error);
       return;
     }
     notify.success(t('databaseDialog.saved'));
@@ -279,17 +269,12 @@ function EditDatabaseForm({
             {t('databaseDialog.editDescription', { code: loaded.data.code })}
           </DialogDescription>
         </DialogHeader>
-        {stale ? (
-          <div
-            role="alert"
-            className="flex items-center justify-between gap-3 rounded-md border border-destructive p-3 text-sm text-destructive"
-          >
-            <span>{stale}</span>
-            <Button type="button" variant="outline" size="sm" onClick={() => void reload()}>
-              {t('edit.reload')}
-            </Button>
-          </div>
-        ) : null}
+        <StaleBanner
+          message={stale}
+          onReload={() => {
+            void reload();
+          }}
+        />
         <FormField
           control={form.control}
           name="databaseName"

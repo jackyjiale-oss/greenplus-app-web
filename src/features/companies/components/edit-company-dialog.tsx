@@ -1,6 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { QueryObserverResult } from '@tanstack/react-query';
-import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
@@ -23,12 +22,14 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { applyServerErrors, getErrorMessage, isStepUpCancelled, toAppError } from '@/core/api';
+import { isStepUpCancelled } from '@/core/api';
 import { notify } from '@/core/notify';
 
 import { type CompanyWithEtag, useUpdateCompany } from '../api/company';
 import { updateCompanyFormSchema, type UpdateCompanyValues } from '../schemas/company';
 import type { CompanyDetail } from '../types';
+import { FormError, StaleBanner } from './record-form';
+import { showSaveError, useStaleReload } from './record-form-helpers';
 
 function valuesOf(company: CompanyDetail): UpdateCompanyValues {
   return {
@@ -90,24 +91,18 @@ function EditCompanyForm({
 }) {
   const { t } = useTranslation('companies');
   const { t: tCommon } = useTranslation();
-  const [etag, setEtag] = useState(company.etag); // moves only on reload, never on a background refetch
   const form = useForm<UpdateCompanyValues>({
     resolver: zodResolver(updateCompanyFormSchema),
     defaultValues: valuesOf(company.data),
   });
+  const { etag, reload } = useStaleReload({
+    form,
+    initialEtag: company.etag,
+    refetch,
+    toValues: (fresh: CompanyWithEtag) => valuesOf(fresh.data),
+  });
   const stale = form.formState.errors.root?.stale?.message;
   const failure = form.formState.errors.root?.server?.message;
-
-  const reload = async () => {
-    const fresh = await refetch();
-    if (fresh.isError || !fresh.data) {
-      form.setError('root.server', { type: 'server', message: getErrorMessage(fresh.error) });
-      return;
-    }
-    form.reset(valuesOf(fresh.data.data));
-    setEtag(fresh.data.etag);
-    form.clearErrors('root');
-  };
 
   const submit = form.handleSubmit(async (values) => {
     form.clearErrors('root');
@@ -115,12 +110,7 @@ function EditCompanyForm({
       await update.mutateAsync({ values, etag });
     } catch (error) {
       if (isStepUpCancelled(error)) return;
-      const appError = toAppError(error);
-      if (appError.status === 412) {
-        form.setError('root.stale', { type: 'server', message: getErrorMessage(appError) });
-      } else if (!applyServerErrors(form, appError) || form.formState.errors.root?.server) {
-        form.setError('root.server', { type: 'server', message: getErrorMessage(appError) });
-      }
+      showSaveError(form, error);
       return;
     }
     notify.success(t('edit.saved'));
@@ -140,17 +130,12 @@ function EditCompanyForm({
           <DialogTitle>{t('edit.title')}</DialogTitle>
           <DialogDescription>{t('edit.description')}</DialogDescription>
         </DialogHeader>
-        {stale ? (
-          <div
-            role="alert"
-            className="flex items-center justify-between gap-3 rounded-md border border-destructive p-3 text-sm text-destructive"
-          >
-            <span>{stale}</span>
-            <Button type="button" variant="outline" size="sm" onClick={() => void reload()}>
-              {t('edit.reload')}
-            </Button>
-          </div>
-        ) : null}
+        <StaleBanner
+          message={stale}
+          onReload={() => {
+            void reload();
+          }}
+        />
         <FormField
           control={form.control}
           name="name"
@@ -216,11 +201,7 @@ function EditCompanyForm({
             </FormItem>
           )}
         />
-        {failure ? (
-          <p role="alert" className="text-sm text-destructive">
-            {failure}
-          </p>
-        ) : null}
+        <FormError message={failure} />
         <DialogFooter>
           <Button type="button" variant="outline" disabled={update.isPending} onClick={onClose}>
             {tCommon('actions.cancel')}
