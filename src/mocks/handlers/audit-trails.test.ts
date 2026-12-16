@@ -30,7 +30,7 @@ describe('audit trail mock handler', () => {
     const times = page.items.map((e) => Date.parse(e.occurredAt));
     expect(times.every((t, i) => i === 0 || times[i - 1]! - t === 60_000)).toBe(true);
     expect(page.items[0]).toMatchObject({
-      module: 'CloudVerify',
+      module: 'cloudverify',
       entityType: 'Company',
       entityId: 'company-a',
       action: 'Updated',

@@ -70,6 +70,7 @@ function intOf(value: unknown): number | null {
 /**
  * Replays the first answer of an `Idempotency-Key` on this route: the same key and body returns it without
  * creating anything; the same key with another body is 422 `idempotency.key_reused`. Only successes are kept.
+ * The real API also stores and replays every response below 500 (a refusal included), which this mock doesn't.
  */
 async function idempotent(
   request: Request,

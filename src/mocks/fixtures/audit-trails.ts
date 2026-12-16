@@ -19,7 +19,7 @@ type Spec = Pick<
 /** The first four are fixed; the rest repeat, so every filter has something to match and something to drop. */
 const HEAD: readonly Spec[] = [
   {
-    module: 'CloudVerify',
+    module: 'cloudverify',
     entityType: 'Company',
     entityId: 'company-a',
     action: 'Updated',
@@ -27,7 +27,7 @@ const HEAD: readonly Spec[] = [
     changes: { Name: { old: 'Acme', new: 'Acme Sdn Bhd' } },
   },
   {
-    module: 'CloudVerify',
+    module: 'cloudverify',
     entityType: 'CompanyServer',
     entityId: 'server-acme',
     action: 'Updated',
@@ -35,7 +35,7 @@ const HEAD: readonly Spec[] = [
     changes: { ConnectionStringEncrypted: { old: '****', new: '****' } },
   },
   {
-    module: 'Auth',
+    module: 'auth',
     entityType: 'User',
     entityId: MOCK_USER_IDS.user,
     action: 'Created',
@@ -47,7 +47,7 @@ const HEAD: readonly Spec[] = [
     },
   },
   {
-    module: 'Auth',
+    module: 'auth',
     entityType: 'Role',
     entityId: 'role-support',
     action: 'SoftDeleted',
@@ -58,7 +58,7 @@ const HEAD: readonly Spec[] = [
 
 const CYCLE: readonly Spec[] = [
   {
-    module: 'CloudVerify',
+    module: 'cloudverify',
     entityType: 'Company',
     entityId: 'company-b',
     action: 'Updated',
@@ -66,7 +66,7 @@ const CYCLE: readonly Spec[] = [
     changes: { Status: { old: 'Active', new: 'Disabled' } },
   },
   {
-    module: 'Auth',
+    module: 'auth',
     entityType: 'User',
     entityId: MOCK_USER_IDS.companyadmin,
     action: 'Updated',
@@ -77,7 +77,7 @@ const CYCLE: readonly Spec[] = [
     },
   },
   {
-    module: 'Auth',
+    module: 'auth',
     entityType: 'Role',
     entityId: 'role-support',
     action: 'Updated',

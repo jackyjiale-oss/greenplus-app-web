@@ -29,7 +29,7 @@ describe('audit trail page', () => {
     const user = userEvent.setup();
     const { router } = renderPage();
     await screen.findByText('25 total');
-    expect(dataRows()[0]).toHaveTextContent('CloudVerify');
+    expect(dataRows()[0]).toHaveTextContent('cloudverify');
     expect(dataRows()[0]).toHaveTextContent('company-a');
     expect(dataRows()[0]).toHaveTextContent('Updated');
     expect(screen.getAllByText('CompanyServer').length).toBeGreaterThan(0);

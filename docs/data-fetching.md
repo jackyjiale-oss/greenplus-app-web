@@ -80,7 +80,7 @@ The staff console calls the generated client (`src/api/generated`), one function
 - **Idempotent creates.** `createCompany` and `addCompanyDatabase` send `{ headers: { 'Idempotency-Key': key } }`, with the key from `newIdempotencyKey()` made when the dialog opens. A retry whose outcome is unknown (5xx, network, timeout) keeps the key. After a definite 4xx refusal the dialog makes a fresh key, because the refused request created nothing and a changed body under the old key would be refused as a key reuse. The dialog cannot close while the request is pending, so a second submit cannot start a second create.
 - **Numbers.** A field typed `number | string` in the spec is coerced with `z.coerce.number()` in the boundary schema.
 - **Query keys.** Every console key starts with `'console'`: `['console', '<area>', …]`.
-- **Date filters.** The URL keeps `yyyy-MM-dd`; the request sends the instants that start and end that local day.
+- **Date filters.** The URL keeps `yyyy-MM-dd`; the request sends the UTC instants (`toISOString()`) that start and end that local day.
 
 ## Rendering async state: `QueryState`
 
