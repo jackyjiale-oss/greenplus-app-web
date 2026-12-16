@@ -96,7 +96,8 @@
     "users": "Users",
     "roles": "Roles",
     "auditTrails": "Audit trail",
-    "signIns": "Sign-in log"
+    "signIns": "Sign-in log",
+    "deliveries": "Deliveries"
   },
   "a11y": {
     "skipToContent": "Skip to main content"
@@ -156,7 +157,8 @@
     "catalogueApp": "App",
     "serviceClients": "Service clients",
     "auditTrails": "Audit trail",
-    "signIns": "Sign-in log"
+    "signIns": "Sign-in log",
+    "deliveries": "Deliveries"
   },
   "consoleHome": {
     "noAreas": "No areas are available to your account yet."

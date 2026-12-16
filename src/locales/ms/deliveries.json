@@ -1,0 +1,40 @@
+{
+  "title": "Penghantaran",
+  "description": "Pemberitahuan yang dihantar kepada pengguna melalui e-mel dan dalam apl. Cuba semula yang telah dilepaskan.",
+  "label": "Penghantaran pemberitahuan",
+  "empty": "Tiada penghantaran sepadan dengan penapis ini.",
+  "none": "—",
+  "filters": {
+    "status": "Status",
+    "channel": "Saluran",
+    "typeCode": "Kod jenis",
+    "recipient": "ID pengguna penerima"
+  },
+  "columns": {
+    "created": "Dibuat",
+    "type": "Jenis",
+    "recipient": "Penerima",
+    "channel": "Saluran",
+    "destination": "Destinasi",
+    "status": "Status",
+    "attempts": "Percubaan",
+    "nextAttempt": "Percubaan seterusnya",
+    "lastError": "Ralat terakhir",
+    "sent": "Dihantar",
+    "actions": "Tindakan"
+  },
+  "status": {
+    "Pending": "Menunggu",
+    "Sent": "Dihantar",
+    "DeadLettered": "Gagal akhir",
+    "Expired": "Tamat tempoh"
+  },
+  "channel": {
+    "Email": "E-mel",
+    "InApp": "Dalam apl"
+  },
+  "retry": {
+    "action": "Cuba semula",
+    "queued": "Dimasukkan semula untuk dihantar"
+  }
+}

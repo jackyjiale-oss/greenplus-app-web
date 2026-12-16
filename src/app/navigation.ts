@@ -4,6 +4,7 @@ import {
   AuditTrail,
   Company,
   Dashboard,
+  Deliveries,
   Devices,
   Home,
   Members,
@@ -62,6 +63,12 @@ export const consoleNavigation: NavItem[] = [
     icon: SignInLog,
     to: paths.console.signIns(),
     permission: 'auth.audit.view',
+  },
+  {
+    labelKey: 'nav.deliveries',
+    icon: Deliveries,
+    to: paths.console.deliveries(),
+    permission: 'notifications.delivery.view',
   },
   // plop:nav
 ];

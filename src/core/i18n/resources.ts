@@ -7,6 +7,7 @@ import enCommon from '@/locales/en/common.json';
 import enCompanies from '@/locales/en/companies.json';
 import enCompanyDevices from '@/locales/en/companyDevices.json';
 import enCompanyMembers from '@/locales/en/companyMembers.json';
+import enDeliveries from '@/locales/en/deliveries.json';
 import enErrors from '@/locales/en/errors.json';
 import enRoles from '@/locales/en/roles.json';
 import enServiceClients from '@/locales/en/serviceClients.json';
@@ -20,6 +21,7 @@ import msCommon from '@/locales/ms/common.json';
 import msCompanies from '@/locales/ms/companies.json';
 import msCompanyDevices from '@/locales/ms/companyDevices.json';
 import msCompanyMembers from '@/locales/ms/companyMembers.json';
+import msDeliveries from '@/locales/ms/deliveries.json';
 import msErrors from '@/locales/ms/errors.json';
 import msRoles from '@/locales/ms/roles.json';
 import msServiceClients from '@/locales/ms/serviceClients.json';
@@ -33,6 +35,7 @@ import zhHansCommon from '@/locales/zh-Hans/common.json';
 import zhHansCompanies from '@/locales/zh-Hans/companies.json';
 import zhHansCompanyDevices from '@/locales/zh-Hans/companyDevices.json';
 import zhHansCompanyMembers from '@/locales/zh-Hans/companyMembers.json';
+import zhHansDeliveries from '@/locales/zh-Hans/deliveries.json';
 import zhHansErrors from '@/locales/zh-Hans/errors.json';
 import zhHansRoles from '@/locales/zh-Hans/roles.json';
 import zhHansServiceClients from '@/locales/zh-Hans/serviceClients.json';
@@ -50,6 +53,7 @@ const en = {
   companies: enCompanies,
   companyDevices: enCompanyDevices,
   companyMembers: enCompanyMembers,
+  deliveries: enDeliveries,
   errors: enErrors,
   validation: enValidation,
   roles: enRoles,
@@ -72,6 +76,7 @@ const ms: typeof en = {
   companies: msCompanies,
   companyDevices: msCompanyDevices,
   companyMembers: msCompanyMembers,
+  deliveries: msDeliveries,
   errors: msErrors,
   validation: msValidation,
   roles: msRoles,
@@ -89,6 +94,7 @@ const zhHans: typeof en = {
   companies: zhHansCompanies,
   companyDevices: zhHansCompanyDevices,
   companyMembers: zhHansCompanyMembers,
+  deliveries: zhHansDeliveries,
   errors: zhHansErrors,
   validation: zhHansValidation,
   roles: zhHansRoles,

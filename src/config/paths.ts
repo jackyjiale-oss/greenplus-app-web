@@ -95,6 +95,7 @@ export const paths = {
     ),
     auditTrails: route('/console/audit/trails', () => '/console/audit/trails'),
     signIns: route('/console/audit/sign-ins', () => '/console/audit/sign-ins'),
+    deliveries: route('/console/deliveries', () => '/console/deliveries'),
   },
   // plop:paths
 };

@@ -1,0 +1,40 @@
+{
+  "title": "投递记录",
+  "description": "通过电子邮件和应用内发送给用户的通知。可重试已放弃的投递。",
+  "label": "通知投递",
+  "empty": "没有符合这些筛选条件的投递。",
+  "none": "—",
+  "filters": {
+    "status": "状态",
+    "channel": "渠道",
+    "typeCode": "类型代码",
+    "recipient": "收件人用户 ID"
+  },
+  "columns": {
+    "created": "创建时间",
+    "type": "类型",
+    "recipient": "收件人",
+    "channel": "渠道",
+    "destination": "目的地",
+    "status": "状态",
+    "attempts": "尝试次数",
+    "nextAttempt": "下次尝试",
+    "lastError": "最后错误",
+    "sent": "发送时间",
+    "actions": "操作"
+  },
+  "status": {
+    "Pending": "待发送",
+    "Sent": "已发送",
+    "DeadLettered": "已放弃",
+    "Expired": "已过期"
+  },
+  "channel": {
+    "Email": "电子邮件",
+    "InApp": "应用内"
+  },
+  "retry": {
+    "action": "重试",
+    "queued": "已重新排队发送"
+  }
+}

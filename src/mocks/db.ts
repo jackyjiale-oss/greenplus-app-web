@@ -21,6 +21,7 @@ import {
   type MockGrant,
 } from './fixtures/company-admin';
 import { initialCompanyDatabases, type MockDatabase } from './fixtures/console-companies';
+import { initialDeliveries, type MockDelivery } from './fixtures/deliveries';
 import {
   initialPermissions,
   initialRoles,
@@ -102,6 +103,8 @@ interface MockDb {
   permissions: MockPermission[];
   authAuditLogs: MockAuthAuditLog[];
   auditTrails: MockAuditTrail[];
+  /** Notification deliveries (`/admin/notifications/deliveries`), with the dead letters that can be retried. */
+  deliveries: MockDelivery[];
   /** The first answer of each `Idempotency-Key`, by route scope and key: the same key and body replays it. */
   idempotency: Record<string, MockIdempotentAnswer>;
 }
@@ -164,6 +167,7 @@ export const mockDb: MockDb = {
   permissions: initialPermissions(),
   authAuditLogs: initialAuthAuditLogs(),
   auditTrails: initialAuditTrails(),
+  deliveries: initialDeliveries(),
   idempotency: {},
 };
 
@@ -187,5 +191,6 @@ export function resetMockDb(): void {
   mockDb.permissions = initialPermissions();
   mockDb.authAuditLogs = initialAuthAuditLogs();
   mockDb.auditTrails = initialAuditTrails();
+  mockDb.deliveries = initialDeliveries();
   mockDb.idempotency = {};
 }

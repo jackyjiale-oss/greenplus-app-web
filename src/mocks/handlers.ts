@@ -5,6 +5,7 @@ import { authHandlers } from './handlers/auth';
 import { authAdminHandlers } from './handlers/auth-admin';
 import { companyAdminHandlers } from './handlers/company-admin';
 import { consoleCompaniesHandlers } from './handlers/console-companies';
+import { deliveriesHandlers } from './handlers/deliveries';
 import { myCompaniesHandlers } from './handlers/my-companies';
 import { serviceClientsHandlers } from './handlers/service-clients';
 // plop:handlers-imports
@@ -21,5 +22,6 @@ export const handlers: HttpHandler[] = [
   ...authAdminHandlers,
   ...serviceClientsHandlers,
   ...auditTrailsHandlers,
+  ...deliveriesHandlers,
   // plop:handlers
 ];

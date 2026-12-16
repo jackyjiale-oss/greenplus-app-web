@@ -1,0 +1,40 @@
+{
+  "title": "Deliveries",
+  "description": "Notifications sent to users by email and in the app. Retry the ones that gave up.",
+  "label": "Notification deliveries",
+  "empty": "No deliveries match these filters.",
+  "none": "—",
+  "filters": {
+    "status": "Status",
+    "channel": "Channel",
+    "typeCode": "Type code",
+    "recipient": "Recipient user id"
+  },
+  "columns": {
+    "created": "Created",
+    "type": "Type",
+    "recipient": "Recipient",
+    "channel": "Channel",
+    "destination": "Destination",
+    "status": "Status",
+    "attempts": "Attempts",
+    "nextAttempt": "Next attempt",
+    "lastError": "Last error",
+    "sent": "Sent",
+    "actions": "Actions"
+  },
+  "status": {
+    "Pending": "Pending",
+    "Sent": "Sent",
+    "DeadLettered": "Dead-lettered",
+    "Expired": "Expired"
+  },
+  "channel": {
+    "Email": "Email",
+    "InApp": "In-app"
+  },
+  "retry": {
+    "action": "Retry",
+    "queued": "Queued to send again"
+  }
+}

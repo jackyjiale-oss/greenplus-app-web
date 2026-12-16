@@ -18,6 +18,8 @@ export {
   KeyRoundIcon as ServiceClients,
   HistoryIcon as AuditTrail,
   LogInIcon as SignInLog,
+  MailIcon as Deliveries,
+  FilesIcon as Files,
   LogOutIcon as SignOut,
   LayersIcon as Logo,
   PanelLeftCloseIcon as SidebarCollapse,

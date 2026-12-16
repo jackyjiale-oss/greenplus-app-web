@@ -96,7 +96,8 @@
     "users": "Pengguna",
     "roles": "Peranan",
     "auditTrails": "Jejak audit",
-    "signIns": "Log log masuk"
+    "signIns": "Log log masuk",
+    "deliveries": "Penghantaran"
   },
   "a11y": {
     "skipToContent": "Langkau ke kandungan utama"
@@ -156,7 +157,8 @@
     "catalogueApp": "Aplikasi",
     "serviceClients": "Klien perkhidmatan",
     "auditTrails": "Jejak audit",
-    "signIns": "Log log masuk"
+    "signIns": "Log log masuk",
+    "deliveries": "Penghantaran"
   },
   "consoleHome": {
     "noAreas": "Belum ada bahagian yang tersedia untuk akaun anda."
