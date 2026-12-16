@@ -11,7 +11,8 @@ import { SessionsTab } from '../components/sessions-tab';
 
 /**
  * The tabs of the account area, in order. Sessions and Devices hold cursor-paged lists that share the URL's
- * `?cursor=`; `AccountPage` passes `resetCursor` to `EntityTabs`, which drops it on a tab switch. A tab that needs
+ * `?cursor=`, `?pageSize=` and `?sort=`; `AccountPage` passes `resetListParams` to `EntityTabs`, which drops
+ * them on a tab switch. A tab that needs
  * `signOutTo` reads it with `useAccountContext()`.
  */
 export function useAccountTabs(): EntityTab[] {

@@ -45,17 +45,21 @@ describe('EntityTabs', () => {
     expect(router.state.historyAction).toBe('REPLACE');
   });
 
-  it('drops ?cursor= on a tab switch only when resetCursor is set', async () => {
+  it('keeps the list params on a tab switch unless resetListParams is set', async () => {
     const user = userEvent.setup();
     const kept = render(<EntityTabs tabs={tabs} />, { route: '/x?cursor=abc' });
     await user.click(screen.getByRole('tab', { name: 'Members' }));
     expect(kept.router.state.location.search).toBe('?cursor=abc&tab=members');
     kept.unmount();
+  });
 
-    const reset = render(<EntityTabs tabs={tabs} resetCursor />, {
-      route: '/x?cursor=abc&pageSize=10',
+  it('drops every list param (cursor, pageSize, sort) on a tab switch with resetListParams', async () => {
+    const user = userEvent.setup();
+    // One list's sort means nothing to the next list: the API answers 400 to a sort field it does not know.
+    const reset = render(<EntityTabs tabs={tabs} resetListParams />, {
+      route: '/x?cursor=abc&pageSize=10&sort=-lastSeenAt&q=keep',
     });
     await user.click(screen.getByRole('tab', { name: 'Members' }));
-    expect(reset.router.state.location.search).toBe('?pageSize=10&tab=members');
+    expect(reset.router.state.location.search).toBe('?q=keep&tab=members');
   });
 });

@@ -13,6 +13,16 @@ const CURSOR_SHAPE = {
   sort: z.string().optional(),
 };
 
+/**
+ * The URL keys this hook owns. Several lists on one page (tabs) share them, so whatever switches between
+ * the lists drops them all (`EntityTabs`' `resetListParams`).
+ */
+export const CURSOR_PAGINATION_KEYS = [
+  'cursor',
+  'pageSize',
+  'sort',
+] as const satisfies readonly (keyof typeof CURSOR_SHAPE)[];
+
 /** The query parameters of an API list call, ready to spread into a generated client call. */
 export interface CursorParams {
   pageSize: number;
