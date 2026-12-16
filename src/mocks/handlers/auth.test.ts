@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { LoginResult, MfaVerifyResponse } from '@/api/generated/model';
 import { apiUrl } from '@/mocks/api-url';
-import { DEMO_EMAILS, DEMO_PASSWORD } from '@/mocks/fixtures/users';
+import { DEMO_EMAILS, DEMO_MFA_CODE, DEMO_PASSWORD } from '@/mocks/fixtures/users';
 
 const PORTAL = { 'content-type': 'application/json', 'x-client-app': 'portal' };
 
@@ -12,6 +12,20 @@ function post(path: string, body: unknown, headers: Record<string, string> = POR
 
 const login = (email: string, extra: Record<string, unknown> = {}) =>
   post('/auth/login', { email, password: DEMO_PASSWORD, ...extra });
+
+/** Signs in and answers the MFA challenge if there is one; the headers of the signed-in user. */
+async function signedIn(email: string) {
+  const result = (await (await login(email)).json()) as LoginResult;
+  let accessToken = result.accessToken;
+  if (result.mfaRequired) {
+    const verified = await post('/auth/mfa/verify', {
+      challengeToken: result.challengeToken,
+      code: DEMO_MFA_CODE,
+    });
+    accessToken = ((await verified.json()) as MfaVerifyResponse).accessToken;
+  }
+  return { ...PORTAL, authorization: `Bearer ${accessToken ?? ''}` };
+}
 
 describe('auth mock handlers', () => {
   it('login without MFA returns tokens', async () => {
@@ -198,7 +212,8 @@ describe('auth mock handlers', () => {
     const bad = await post('/auth/step-up', { password: 'wrong' }, auth);
     expect(bad.status).toBe(400);
     expect(await bad.json()).toMatchObject({ code: 'auth.current_password_incorrect' });
-    const badCode = await post('/auth/step-up', { code: '000000' }, auth);
+    const superadmin = await signedIn(DEMO_EMAILS.superadmin);
+    const badCode = await post('/auth/step-up', { code: '000000' }, superadmin);
     expect(badCode.status).toBe(400);
     expect(await badCode.json()).toMatchObject({ code: 'auth.invalid_mfa_code' });
 
@@ -209,6 +224,61 @@ describe('auth mock handlers', () => {
     const ahead = new Date(body.stepUpExpiresAt).getTime() - Date.now();
     expect(ahead).toBeGreaterThan(9 * 60 * 1000);
     expect(ahead).toBeLessThanOrEqual(10 * 60 * 1000);
+  });
+
+  it('step-up takes only the strongest factor the account has, as the API does', async () => {
+    // An account with a confirmed MFA method must use a code: its password is refused, even the right one.
+    const superadmin = await signedIn(DEMO_EMAILS.superadmin);
+    const byPassword = await post('/auth/step-up', { password: DEMO_PASSWORD }, superadmin);
+    expect(byPassword.status).toBe(400);
+    expect(await byPassword.json()).toMatchObject({
+      code: 'auth.step_up_method_not_allowed',
+      detail: 'This account must confirm with a verification code.',
+    });
+    const byCode = await post('/auth/step-up', { code: DEMO_MFA_CODE }, superadmin);
+    expect(byCode.status).toBe(200);
+
+    // An account without one must use its password.
+    const staff = await signedIn(DEMO_EMAILS.staff);
+    const staffByCode = await post('/auth/step-up', { code: DEMO_MFA_CODE }, staff);
+    expect(staffByCode.status).toBe(400);
+    expect(await staffByCode.json()).toMatchObject({ code: 'auth.step_up_method_not_allowed' });
+  });
+
+  it('password change needs a code step-up for an MFA account, and none for a password-only one', async () => {
+    const change = { currentPassword: DEMO_PASSWORD, newPassword: 'newpassword1' };
+
+    const staff = await signedIn(DEMO_EMAILS.staff);
+    expect((await post('/auth/password/change', change, staff)).status).toBe(204);
+
+    let superadmin = await signedIn(DEMO_EMAILS.superadmin);
+    const held = await post('/auth/password/change', change, superadmin);
+    expect(held.status).toBe(403);
+    expect(await held.json()).toMatchObject({ code: 'auth.step_up_required' });
+
+    const stepUp = await post('/auth/step-up', { code: DEMO_MFA_CODE }, superadmin);
+    const { accessToken } = (await stepUp.json()) as { accessToken: string };
+    superadmin = { ...superadmin, authorization: `Bearer ${accessToken}` };
+    expect((await post('/auth/password/change', change, superadmin)).status).toBe(204);
+  });
+
+  it('TOTP confirm needs a fresh step-up, like setup', async () => {
+    let staff = await signedIn(DEMO_EMAILS.staff);
+    expect((await post('/auth/mfa/totp/setup', {}, staff)).status).toBe(403);
+    const confirmEarly = await post('/auth/mfa/totp/confirm', { code: DEMO_MFA_CODE }, staff);
+    expect(confirmEarly.status).toBe(403);
+    expect(await confirmEarly.json()).toMatchObject({ code: 'auth.step_up_required' });
+
+    const stepUp = await post('/auth/step-up', { password: DEMO_PASSWORD }, staff);
+    const { accessToken } = (await stepUp.json()) as { accessToken: string };
+    staff = { ...staff, authorization: `Bearer ${accessToken}` };
+    expect((await post('/auth/mfa/totp/setup', {}, staff)).status).toBe(200);
+    expect((await post('/auth/mfa/totp/confirm', { code: DEMO_MFA_CODE }, staff)).status).toBe(200);
+
+    // Two-step verification is now on, so the password step-up no longer covers the next action.
+    const regenerate = await post('/auth/mfa/recovery-codes/regenerate', {}, staff);
+    expect(regenerate.status).toBe(403);
+    expect(await regenerate.json()).toMatchObject({ code: 'auth.step_up_required' });
   });
 
   it('logout revokes the session', async () => {

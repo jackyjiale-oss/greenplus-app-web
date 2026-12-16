@@ -18,6 +18,14 @@ const serverError = () => new AppError({ code: 'SERVER_ERROR', message: 'boom', 
 const notFound = () => new AppError({ code: 'NOT_FOUND', message: 'missing', status: 404 });
 const offline = () => new AppError({ code: 'NETWORK_ERROR', message: 'offline', status: 0 });
 const timedOut = () => new AppError({ code: 'TIMEOUT', message: 'too slow', status: 0 });
+/** What `http` throws when the user cancels a step-up: the original 403, marked. */
+const stepUpCancelled = () =>
+  new AppError({
+    code: 'auth.step_up_required',
+    message: 'Confirm your identity to continue.',
+    status: 403,
+    stepUpCancelled: true,
+  });
 
 /** What a service that bypasses `http` can throw: an Axios error that still carries its request. */
 function rawAxiosError(status: number) {
@@ -171,6 +179,40 @@ describe('createQueryClient', () => {
       expect(queryClient.getQueryState(['fails-quietly'])?.status).toBe('error');
     });
     expect(warn).toHaveBeenCalledTimes(1);
+  });
+
+  describe('a cancelled step-up', () => {
+    it('neither toasts nor logs the mutation: the user chose to cancel', async () => {
+      const toast = vi.spyOn(notify, 'error');
+      const warn = vi.spyOn(logger, 'warn');
+      const error = vi.spyOn(logger, 'error');
+      const { result } = renderHook(
+        () => useMutation({ mutationFn: () => Promise.reject(stepUpCancelled()) }),
+        { queryClient: createQueryClient() },
+      );
+
+      await expect(result.current.mutateAsync()).rejects.toMatchObject({ stepUpCancelled: true });
+
+      expect(toast).not.toHaveBeenCalled();
+      expect(warn).not.toHaveBeenCalled();
+      expect(error).not.toHaveBeenCalled();
+    });
+
+    it('does not log the query, and does not retry it', async () => {
+      const warn = vi.spyOn(logger, 'warn');
+      const queryClient = createTestQueryClient();
+
+      renderHook(
+        () => useQuery({ queryKey: ['stepped'], queryFn: () => Promise.reject(stepUpCancelled()) }),
+        { queryClient },
+      );
+
+      await waitFor(() => {
+        expect(queryClient.getQueryState(['stepped'])?.status).toBe('error');
+      });
+      expect(warn).not.toHaveBeenCalled();
+      expect(retryPolicy()(0, stepUpCancelled())).toBe(false);
+    });
   });
 
   describe('cancellation', () => {

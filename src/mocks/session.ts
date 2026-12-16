@@ -81,6 +81,7 @@ function seedOtherSessions(userId: string): void {
       refreshToken: `seed-refresh.${userId}.${String(index + 1)}`,
       status: 'active',
       stepUpUntil: 0,
+      stepUpWithCode: false,
       app: null,
       deviceName: seed.deviceName,
       ipAddress: seed.ipAddress,
@@ -111,6 +112,7 @@ export function startMockSession(
     refreshToken: newRefreshToken(),
     status: 'active',
     stepUpUntil: 0,
+    stepUpWithCode: false,
     app,
     deviceName: deviceNameOf(userAgent),
     ipAddress: '192.0.2.10',
@@ -154,8 +156,20 @@ export function requirePermission(session: MockSession, permission: Permission):
   return user?.permissions.includes(permission) ? null : problem(403, 'http.403', 'Forbidden');
 }
 
+/** Whether the user has a confirmed MFA method now (it changes as methods are confirmed or removed). */
+export function hasConfirmedMfa(userId: string): boolean {
+  return (mockDb.mfaMethods[userId] ?? []).some((method) => method.confirmed);
+}
+
+/**
+ * The API's step-up rule (`StepUpPolicy`): a step-up less than `STEP_UP_MS` old, and, for an account with a
+ * confirmed MFA method, one that proved a code. Otherwise 403 `auth.step_up_required`. Unlike the API, a
+ * fresh sign-in never counts: every sensitive action in the mocks asks for the dialog.
+ */
 export function requireStepUp(session: MockSession): Response | null {
-  return session.stepUpUntil > Date.now()
+  const fresh = session.stepUpUntil > Date.now();
+  const strongEnough = session.stepUpWithCode || !hasConfirmedMfa(session.userId);
+  return fresh && strongEnough
     ? null
     : problem(403, 'auth.step_up_required', 'Confirm your identity to continue.');
 }

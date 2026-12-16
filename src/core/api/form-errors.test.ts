@@ -8,6 +8,27 @@ import { AppError } from './errors';
 import { applyServerErrors } from './form-errors';
 
 describe('applyServerErrors', () => {
+  it('treats a cancelled step-up as handled: nothing to show, the form stays as it was', () => {
+    const { result } = renderHook(() =>
+      useForm<{ name: string }>({ defaultValues: { name: 'typed' } }),
+    );
+    const error = new AppError({
+      code: 'auth.step_up_required',
+      message: 'Confirm your identity to continue.',
+      status: 403,
+      stepUpCancelled: true,
+    });
+
+    let applied = false;
+    act(() => {
+      applied = applyServerErrors(result.current, error);
+    });
+
+    expect(applied).toBe(true);
+    expect(result.current.formState.errors).toEqual({});
+    expect(result.current.getValues('name')).toBe('typed');
+  });
+
   it('maps server field errors onto the form and reports whether any applied', () => {
     const { result } = renderHook(() =>
       useForm<{ name: string; email: string }>({ defaultValues: { name: '', email: '' } }),

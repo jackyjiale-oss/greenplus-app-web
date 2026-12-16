@@ -69,6 +69,29 @@ describe('ReasonDialog', () => {
     expect(screen.getByLabelText('Reason')).toHaveValue('Because');
   });
 
+  it('keeps open with no error and the reason kept when the step-up was cancelled', async () => {
+    const onConfirm = vi.fn().mockRejectedValue(
+      new AppError({
+        code: 'auth.step_up_required',
+        message: 'Confirm your identity to continue.',
+        status: 403,
+        stepUpCancelled: true,
+      }),
+    );
+    const { user, onOpenChange } = setup(onConfirm);
+    await user.type(screen.getByLabelText('Reason'), 'Because');
+    await user.click(screen.getByRole('button', { name: 'Disable' }));
+    await waitFor(() => {
+      expect(onConfirm).toHaveBeenCalled();
+    });
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Disable' })).toBeEnabled();
+    });
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(onOpenChange).not.toHaveBeenCalledWith(false);
+    expect(screen.getByLabelText('Reason')).toHaveValue('Because');
+  });
+
   it('Cancel and Escape close without confirming', async () => {
     const onConfirm = vi.fn().mockResolvedValue(undefined);
     const { user, onOpenChange } = setup(onConfirm);

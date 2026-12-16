@@ -4,6 +4,7 @@ export {
   getErrorMessage,
   getFieldErrors,
   isAppError,
+  isStepUpCancelled,
   toAppError,
   type AppErrorInit,
   type KnownErrorCode,

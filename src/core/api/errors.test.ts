@@ -6,7 +6,14 @@ import { createRedactor } from '@/core/logger';
 import { describeError } from '@/lib/describe-error';
 import { HOSTILE_CAUSES, HOSTILE_VALUES } from '@/test/hostile-values';
 
-import { AppError, getErrorMessage, getFieldErrors, isAppError, toAppError } from './errors';
+import {
+  AppError,
+  getErrorMessage,
+  getFieldErrors,
+  isAppError,
+  isStepUpCancelled,
+  toAppError,
+} from './errors';
 
 const config = (): InternalAxiosRequestConfig => ({
   headers: new AxiosHeaders({ 'X-Request-Id': 'req-1' }),
@@ -255,6 +262,33 @@ describe('getFieldErrors', () => {
     );
     expect(getFieldErrors(error)).toEqual({ Name: 'Taken', Email: 'Invalid' });
     expect(getFieldErrors(new Error('x'))).toEqual({});
+  });
+});
+
+describe('isStepUpCancelled', () => {
+  it('is true only for an AppError marked as a cancelled step-up', () => {
+    const marked = new AppError({
+      code: 'auth.step_up_required',
+      message: 'Confirm your identity to continue.',
+      status: 403,
+      stepUpCancelled: true,
+    });
+    const unmarked = new AppError({
+      code: 'auth.step_up_required',
+      message: 'Confirm your identity to continue.',
+      status: 403,
+    });
+
+    expect(isStepUpCancelled(marked)).toBe(true);
+    expect(marked.stepUpCancelled).toBe(true);
+    expect(isStepUpCancelled(unmarked)).toBe(false);
+    expect(isStepUpCancelled(new Error('x'))).toBe(false);
+    expect(isStepUpCancelled({ stepUpCancelled: true })).toBe(false);
+    expect(isStepUpCancelled(undefined)).toBe(false);
+  });
+
+  it.each(HOSTILE_VALUES)('does not throw for %s', (_name, make) => {
+    expect(isStepUpCancelled(make())).toBe(false);
   });
 });
 

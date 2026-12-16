@@ -38,6 +38,11 @@ export interface AppErrorInit {
   retryAfterSeconds?: number;
   /** A message from a 4xx response, assumed user-facing and localised via Accept-Language. */
   userMessage?: string;
+  /**
+   * The request needed a step-up and the user cancelled it (the error is the original 403
+   * `auth.step_up_required`). Not a failure to show: see `isStepUpCancelled`.
+   */
+  stepUpCancelled?: boolean;
   cause?: unknown;
 }
 
@@ -52,6 +57,7 @@ export class AppError extends Error {
   readonly fieldErrors?: Record<string, string[]>;
   readonly retryAfterSeconds?: number;
   readonly userMessage?: string;
+  readonly stepUpCancelled?: boolean;
 
   constructor({
     code,
@@ -63,6 +69,7 @@ export class AppError extends Error {
     fieldErrors,
     retryAfterSeconds,
     userMessage,
+    stepUpCancelled,
     cause,
   }: AppErrorInit) {
     super(message, { cause });
@@ -74,6 +81,7 @@ export class AppError extends Error {
     this.fieldErrors = fieldErrors;
     this.retryAfterSeconds = retryAfterSeconds;
     this.userMessage = userMessage;
+    if (stepUpCancelled) this.stepUpCancelled = true;
   }
 }
 
@@ -84,6 +92,16 @@ export function isAppError(value: unknown): value is AppError {
     // `instanceof` throws for a revoked proxy, which is not an AppError.
     return false;
   }
+}
+
+/**
+ * Whether the error says the user cancelled a step-up the request needed. It is not a failure: the user
+ * chose to stop, so nothing is shown. The query and mutation caches neither toast nor log it, and
+ * `applyServerErrors` reports it as handled, so a form stays exactly as it was. Code that shows an error
+ * some other way (component state, a dialog) checks this first.
+ */
+export function isStepUpCancelled(error: unknown): boolean {
+  return isAppError(error) && error.stepUpCancelled === true;
 }
 
 /** The API's error body: RFC 9457 ProblemDetails plus `code`, `params`, `traceId` and `errors`. Adapt HERE if it changes. */

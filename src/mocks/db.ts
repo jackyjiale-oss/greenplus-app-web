@@ -16,6 +16,11 @@ export interface MockSession {
   status: 'active' | 'replaced' | 'revoked';
   /** Epoch milliseconds until which the session counts as freshly re-authenticated. */
   stepUpUntil: number;
+  /**
+   * Whether that step-up proved a code (authenticator or recovery), the API's `amr` `otp`/`rcvr`. An
+   * account with a confirmed MFA method needs it: a password step-up does not count for such an account.
+   */
+  stepUpWithCode: boolean;
   /** The client app the session is bound to: one active session per user and app. */
   app: 'portal' | null;
   /** What the sessions list shows (GET /auth/sessions). */

@@ -1,24 +1,47 @@
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
-import { DEMO_PASSWORD } from '@/mocks/fixtures/users';
+import { notify } from '@/core/notify';
+import { DEMO_MFA_CODE, DEMO_PASSWORD } from '@/mocks/fixtures/users';
 import { render, screen, waitFor, within } from '@/test/render';
 
 import { SecurityTab } from './security-tab';
 
 const RECOVERY_CODE = /^[A-Z0-9]{4}-[A-Z0-9]{4}$/;
 
-/** Answers the step-up dialog the way a person does: the password, then Confirm. */
-async function answerStepUp(user: ReturnType<typeof userEvent.setup>) {
+type User = ReturnType<typeof userEvent.setup>;
+
+/**
+ * Answers the step-up dialog the way a person does. An account without two-step verification confirms
+ * with its password; one with it (superadmin) must use a code, as the API requires.
+ */
+async function answerStepUp(user: User, factor: 'password' | 'code' = 'password') {
   const dialog = await screen.findByRole('dialog', { name: "Confirm it's you" });
-  await user.type(within(dialog).getByLabelText('Your password'), DEMO_PASSWORD);
+  if (factor === 'code') {
+    await user.click(within(dialog).getByRole('radio', { name: 'Authenticator code' }));
+    await user.type(
+      within(dialog).getByLabelText('6-digit code from your authenticator app'),
+      DEMO_MFA_CODE,
+    );
+  } else {
+    await user.type(within(dialog).getByLabelText('Your password'), DEMO_PASSWORD);
+  }
   await user.click(within(dialog).getByRole('button', { name: 'Confirm' }));
   await waitFor(() => {
     expect(screen.queryByRole('dialog', { name: "Confirm it's you" })).not.toBeInTheDocument();
   });
 }
 
-async function startSetup(user: ReturnType<typeof userEvent.setup>) {
+/** Cancels the step-up dialog, then lets the held request settle. */
+async function cancelStepUp(user: User) {
+  const dialog = await screen.findByRole('dialog', { name: "Confirm it's you" });
+  await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+  await waitFor(() => {
+    expect(screen.queryByRole('dialog', { name: "Confirm it's you" })).not.toBeInTheDocument();
+  });
+}
+
+async function startSetup(user: User) {
   await user.click(await screen.findByRole('button', { name: 'Set up authenticator app' }));
   await answerStepUp(user);
   return screen.findByRole('dialog', { name: 'Set up an authenticator app' });
@@ -104,7 +127,7 @@ describe('security tab', () => {
     await user.click(
       within(await screen.findByRole('alertdialog')).getByRole('button', { name: /^Remove/ }),
     );
-    await answerStepUp(user);
+    await answerStepUp(user, 'code');
     expect(await screen.findByText('No authenticator app is set up.')).toBeInTheDocument();
   });
 
@@ -116,8 +139,68 @@ describe('security tab', () => {
     await user.click(
       within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Regenerate' }),
     );
-    await answerStepUp(user);
+    await answerStepUp(user, 'code');
     const recovery = await screen.findByRole('dialog', { name: 'Save your recovery codes' });
     expect(within(recovery).getByLabelText('Recovery codes')).toBeInTheDocument();
+  });
+
+  describe('a cancelled step-up is silent', () => {
+    it('setup: no toast, no setup dialog, and the tab unchanged', async () => {
+      const toast = vi.spyOn(notify, 'error');
+      const user = userEvent.setup();
+      render(<SecurityTab />, { auth: 'staff' });
+
+      await user.click(await screen.findByRole('button', { name: 'Set up authenticator app' }));
+      await cancelStepUp(user);
+      await waitFor(() => {
+        expect(screen.getByRole('button', { name: 'Set up authenticator app' })).toBeEnabled();
+      });
+
+      expect(screen.getByText('No authenticator app is set up.')).toBeInTheDocument();
+      expect(
+        screen.queryByRole('dialog', { name: 'Set up an authenticator app' }),
+      ).not.toBeInTheDocument();
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+      expect(toast).not.toHaveBeenCalled();
+    });
+
+    it('remove: no toast, and the method is still listed', async () => {
+      const toast = vi.spyOn(notify, 'error');
+      const user = userEvent.setup();
+      render(<SecurityTab />, { auth: 'superadmin' });
+
+      await user.click(await screen.findByRole('button', { name: /^Remove/ }));
+      await user.click(
+        within(await screen.findByRole('alertdialog')).getByRole('button', { name: /^Remove/ }),
+      );
+      await cancelStepUp(user);
+      await waitFor(() => {
+        expect(screen.getByRole('button', { name: /^Remove/ })).toBeEnabled();
+      });
+
+      expect(screen.getByText('Authenticator app')).toBeInTheDocument();
+      expect(screen.getByText('Confirmed')).toBeInTheDocument();
+      expect(toast).not.toHaveBeenCalled();
+    });
+
+    it('regenerate: no toast, and no recovery codes', async () => {
+      const toast = vi.spyOn(notify, 'error');
+      const user = userEvent.setup();
+      render(<SecurityTab />, { auth: 'superadmin' });
+
+      await user.click(await screen.findByRole('button', { name: 'Regenerate recovery codes' }));
+      await user.click(
+        within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Regenerate' }),
+      );
+      await cancelStepUp(user);
+      await waitFor(() => {
+        expect(screen.getByRole('button', { name: 'Regenerate recovery codes' })).toBeEnabled();
+      });
+
+      expect(
+        screen.queryByRole('dialog', { name: 'Save your recovery codes' }),
+      ).not.toBeInTheDocument();
+      expect(toast).not.toHaveBeenCalled();
+    });
   });
 });

@@ -10,7 +10,7 @@ import { notify } from '@/core/notify';
 import { sessionStore, STORAGE_KEYS } from '@/core/storage';
 import { apiUrl } from '@/mocks/api-url';
 import { mockDb } from '@/mocks/db';
-import { DEMO_EMAILS, DEMO_PASSWORD } from '@/mocks/fixtures/users';
+import { DEMO_EMAILS, DEMO_MFA_CODE, DEMO_PASSWORD } from '@/mocks/fixtures/users';
 import { server } from '@/mocks/server';
 import { requireSession, requireStepUp, signInMock } from '@/mocks/session';
 import { type SessionUser, useSessionStore } from '@/stores/session-store';
@@ -491,7 +491,8 @@ describe('AuthProvider: step-up', () => {
       expect(stepUpController.isOpen()).toBe(true);
     });
     // What the step-up dialog does: prove the identity, then release the held requests.
-    await tokenStrategy.stepUp({ password: DEMO_PASSWORD });
+    // superadmin has two-step verification, so the API takes only a code.
+    await tokenStrategy.stepUp({ code: DEMO_MFA_CODE });
     stepUpController.resolve();
 
     await expect(request).resolves.toMatchObject({ data: { ok: true } });
@@ -511,7 +512,11 @@ describe('AuthProvider: step-up', () => {
     });
     stepUpController.cancel();
 
-    await expect(request).rejects.toMatchObject({ code: 'auth.step_up_required', status: 403 });
+    await expect(request).rejects.toMatchObject({
+      code: 'auth.step_up_required',
+      status: 403,
+      stepUpCancelled: true,
+    });
     expect(toast).not.toHaveBeenCalled();
     expect(screen.getByText('Signed in as Sara Superadmin')).toBeInTheDocument();
   });

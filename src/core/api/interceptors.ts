@@ -3,7 +3,7 @@ import { type AxiosInstance, type InternalAxiosRequestConfig, isAxiosError } fro
 import type { Logger } from '@/core/logger';
 
 import { type HttpAuthAdapter, StepUpCancelledError } from './auth-bridge';
-import { type AppError, toAppError } from './errors';
+import { AppError, toAppError } from './errors';
 
 export interface InterceptorDeps {
   getLocale: () => string;
@@ -62,6 +62,26 @@ function withoutQuery(url: string | undefined): string | undefined {
  */
 const isStepUpRequest = (config: InternalAxiosRequestConfig) =>
   config._stepUpRequest === true || withoutQuery(config.url)?.replace(/^\/+/, '') === STEP_UP_PATH;
+
+/**
+ * The original 403, marked as a step-up the user cancelled (`isStepUpCancelled`): the same code, status
+ * and details, so a caller that checks the code still sees `auth.step_up_required`.
+ */
+function asStepUpCancelled(appError: AppError): AppError {
+  return new AppError({
+    code: appError.code,
+    message: appError.message,
+    status: appError.status,
+    requestId: appError.requestId,
+    traceId: appError.traceId,
+    params: appError.params,
+    fieldErrors: appError.fieldErrors,
+    retryAfterSeconds: appError.retryAfterSeconds,
+    userMessage: appError.userMessage,
+    stepUpCancelled: true,
+    cause: appError.cause,
+  });
+}
 
 /** What every log entry about a request carries. The URL has no query string or fragment. */
 function requestContext(appError: AppError, config: InternalAxiosRequestConfig | undefined) {
@@ -189,16 +209,17 @@ export function installInterceptors(instance: AxiosInstance, deps: InterceptorDe
         }
         await steppingUp;
       } catch (stepUpError) {
-        // The caller gets the 403 it would have had, and no toast. Cancelled is the user's choice; any
-        // other rejection is a fault in the step-up, logged summarised (never the raw error).
+        // The caller gets the 403 it would have had, and no toast. Cancelled is the user's choice: the 403
+        // is marked so that the caches and forms show nothing either. Any other rejection is a fault in
+        // the step-up, logged summarised (never the raw error), and the 403 stays a normal error.
         if (stepUpError instanceof StepUpCancelledError) {
           deps.logger.debug('HTTP step-up cancelled', requestContext(appError, config));
-        } else {
-          deps.logger.warn('HTTP step-up failed', {
-            ...requestContext(appError, config),
-            stepUpError: toAppError(stepUpError),
-          });
+          throw asStepUpCancelled(appError);
         }
+        deps.logger.warn('HTTP step-up failed', {
+          ...requestContext(appError, config),
+          stepUpError: toAppError(stepUpError),
+        });
         throw appError;
       }
       deps.logger.debug(

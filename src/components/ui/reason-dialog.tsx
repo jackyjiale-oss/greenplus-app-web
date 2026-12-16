@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
-import { getErrorMessage } from '@/core/api';
+import { getErrorMessage, isStepUpCancelled } from '@/core/api';
 
 import { Button } from './button';
 import {
@@ -63,7 +63,8 @@ export function ReasonDialog({
     try {
       await onConfirm(reason);
     } catch (error) {
-      setFailure(getErrorMessage(error));
+      // A cancelled step-up is the user's choice: the dialog stays open as it was, with no error.
+      if (!isStepUpCancelled(error)) setFailure(getErrorMessage(error));
       return;
     }
     onOpenChange(false);

@@ -15,7 +15,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { QrCode } from '@/components/ui/qr-code';
 import { Spinner } from '@/components/ui/spinner';
-import { getErrorMessage } from '@/core/api';
+import { getErrorMessage, isStepUpCancelled } from '@/core/api';
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
 
 import { useConfirmTotp } from '../api/mfa';
@@ -46,7 +46,8 @@ export function TotpSetupDialog({ setup, onConfirmed, onCancel }: TotpSetupDialo
       const result = await confirmTotp.mutateAsync(code.trim());
       onConfirmed(result.recoveryCodes);
     } catch (failure) {
-      setError(getErrorMessage(failure));
+      // The confirmation needs a fresh step-up too; cancelling it leaves the dialog as it was.
+      if (!isStepUpCancelled(failure)) setError(getErrorMessage(failure));
     }
   };
 

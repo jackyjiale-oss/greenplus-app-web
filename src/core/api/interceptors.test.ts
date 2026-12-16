@@ -8,7 +8,7 @@ import { apiUrl } from '@/mocks/api-url';
 import { server } from '@/mocks/server';
 
 import { type HttpAuthAdapter, StepUpCancelledError } from './auth-bridge';
-import { AppError } from './errors';
+import { AppError, isStepUpCancelled } from './errors';
 import { installInterceptors } from './interceptors';
 
 const UUID = /^[0-9a-f-]{36}$/;
@@ -638,11 +638,15 @@ describe('installInterceptors: step-up', () => {
       adapter({ stepUp: () => Promise.reject(new StepUpCancelledError()) }),
     );
 
-    await expect(instance.get('/sensitive')).rejects.toMatchObject({
+    const failure: unknown = await instance.get('/sensitive').catch((error: unknown) => error);
+    expect(failure).toMatchObject({
       name: 'AppError',
       code: 'auth.step_up_required',
       status: 403,
+      stepUpCancelled: true,
     });
+    // Marked, so the caches and the forms treat it as no error at all: the user chose to cancel.
+    expect(isStepUpCancelled(failure)).toBe(true);
 
     expect(notifyError).not.toHaveBeenCalled();
     expect(entries.find((entry) => entry.message === 'HTTP step-up cancelled')).toMatchObject({
@@ -660,10 +664,10 @@ describe('installInterceptors: step-up', () => {
       adapter({ stepUp: () => Promise.reject(new TypeError('dialog bug')) }),
     );
 
-    await expect(instance.get('/sensitive')).rejects.toMatchObject({
-      code: 'auth.step_up_required',
-      status: 403,
-    });
+    const failure: unknown = await instance.get('/sensitive').catch((error: unknown) => error);
+    expect(failure).toMatchObject({ code: 'auth.step_up_required', status: 403 });
+    // A fault is not the user's choice: it stays a normal error, which the caller shows.
+    expect(isStepUpCancelled(failure)).toBe(false);
 
     expect(notifyError).not.toHaveBeenCalled();
     expect(entries.filter((entry) => entry.level === 'warn')).toMatchObject([

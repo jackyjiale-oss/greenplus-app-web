@@ -4,7 +4,13 @@ import { QUERY_STALE_TIME_MS } from '@/config/constants';
 import { logger } from '@/core/logger';
 import { notify } from '@/core/notify';
 
-import { type AppError, getErrorMessage, isAppError, toAppError } from './errors';
+import {
+  type AppError,
+  getErrorMessage,
+  isAppError,
+  isStepUpCancelled,
+  toAppError,
+} from './errors';
 
 declare module '@tanstack/react-query' {
   interface Register {
@@ -46,8 +52,10 @@ function inspectFailure(error: unknown) {
   const appError = toAppError(error);
   return {
     appError,
-    // Nothing went wrong: the caller aborted the request, which is not logged, toasted or retried.
-    cancelled: isCancelledError(error) || appError.code === 'CANCELLED',
+    // Nothing went wrong: the caller aborted the request, or the user cancelled the step-up it needed
+    // (the interceptor logged that). Neither is logged, toasted or retried.
+    cancelled:
+      isCancelledError(error) || appError.code === 'CANCELLED' || isStepUpCancelled(appError),
     // Not an AppError: a bug, or a service that bypasses `http`. Production must see it.
     unexpected: !isAppError(error),
   };

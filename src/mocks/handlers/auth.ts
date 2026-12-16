@@ -28,6 +28,7 @@ import {
   ACCESS_TOKEN_MS,
   deviceNameOf,
   expiresIn,
+  hasConfirmedMfa,
   inactiveSessionProblem,
   newAccessToken,
   newRefreshToken,
@@ -371,6 +372,24 @@ export const authHandlers = [
     if (session instanceof Response) return session;
     const body = stepUpSchema.safeParse(await request.json().catch(() => null));
     if (!body.success) return invalidRequest();
+    // The factor must be the strongest the account has, as in the API: a code for an account with a
+    // confirmed MFA method, the password for one without. Checked before the credential, and not counted.
+    const withCode = body.data.code != null || body.data.recoveryCode != null;
+    const mfa = hasConfirmedMfa(session.userId);
+    if (mfa && !withCode) {
+      return problem(
+        400,
+        'auth.step_up_method_not_allowed',
+        'This account must confirm with a verification code.',
+      );
+    }
+    if (!mfa && withCode) {
+      return problem(
+        400,
+        'auth.step_up_method_not_allowed',
+        'This account must confirm with its password.',
+      );
+    }
     const proven =
       body.data.password === DEMO_PASSWORD ||
       body.data.code === MFA_CODE ||
@@ -382,6 +401,7 @@ export const authHandlers = [
     if (!proven) return problem(400, 'auth.invalid_mfa_code', 'The code is wrong.');
 
     session.stepUpUntil = Date.now() + STEP_UP_MS;
+    session.stepUpWithCode = withCode;
     session.accessToken = newAccessToken();
     const result: StepUpResponse = {
       accessToken: session.accessToken,
@@ -440,6 +460,9 @@ export const authHandlers = [
     await delay();
     const session = requireSession(request);
     if (session instanceof Response) return session;
+    // Like the API, the confirmation needs a fresh step-up too, checked first.
+    const stepUp = requireStepUp(session);
+    if (stepUp) return stepUp;
     const body = confirmTotpSchema.safeParse(await request.json().catch(() => null));
     if (!body.success) return invalidRequest();
     const methods = mockDb.mfaMethods[session.userId] ?? [];
@@ -489,6 +512,12 @@ export const authHandlers = [
     if (!user) return problem(401, 'http.401', 'Unauthorized');
     const body = changePasswordSchema.safeParse(await request.json().catch(() => null));
     if (!body.success) return invalidRequest();
+    // An account with a confirmed MFA method steps up with a code first, before the current password is
+    // checked (the API's D11). A password-only account's current password is its re-verification.
+    if (hasConfirmedMfa(user.id)) {
+      const stepUp = requireStepUp(session);
+      if (stepUp) return stepUp;
+    }
     if (body.data.currentPassword !== user.password) {
       return problem(400, 'auth.current_password_incorrect', 'The current password is wrong.', {
         errors: { CurrentPassword: ['The current password is wrong.'] },
