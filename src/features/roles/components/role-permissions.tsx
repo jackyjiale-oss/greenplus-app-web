@@ -24,7 +24,7 @@ const valuesOf = (role: RoleDetail): PermissionValues => ({
   permissionIds: role.permissions.map((p) => p.id),
 });
 
-const KNOWN_MODULES = ['auth', 'companies', 'files', 'notifications', 'audit'] as const;
+const KNOWN_MODULES = ['auth', 'cloudverify', 'files', 'notifications', 'audit'] as const;
 const isKnownModule = (module: string): module is (typeof KNOWN_MODULES)[number] =>
   (KNOWN_MODULES as readonly string[]).includes(module);
 
@@ -34,6 +34,8 @@ const isSuperAdmin = (role: RoleDetail) => role.isSystem && role.name === 'Super
 export interface RolePermissionsProps {
   role: RoleDetail;
   etag: string | undefined;
+  /** Tells the page whether there are unsaved choices (the page then holds back a rename). */
+  onDirtyChange?: (dirty: boolean) => void;
 }
 
 /**
@@ -41,7 +43,7 @@ export interface RolePermissionsProps {
  * which is always everything); anyone else reads the codes. The UI only decides what shows: the API
  * is the authority.
  */
-export function RolePermissions({ role, etag }: RolePermissionsProps) {
+export function RolePermissions({ role, etag, onDirtyChange }: RolePermissionsProps) {
   const { t } = useTranslation('roles');
   const { hasPermission } = useAuth();
   const editable = hasPermission('auth.role.manage') && hasPermission('auth.permission.view');
@@ -50,7 +52,7 @@ export function RolePermissions({ role, etag }: RolePermissionsProps) {
   if (isSuperAdmin(role)) {
     body = <p className="text-sm text-muted-foreground">{t('permissions.superAdmin')}</p>;
   } else if (editable) {
-    body = <PermissionsEditor role={role} etag={etag} />;
+    body = <PermissionsEditor role={role} etag={etag} onDirtyChange={onDirtyChange} />;
   } else if (role.permissions.length === 0) {
     body = <p className="text-sm text-muted-foreground">{t('permissions.none')}</p>;
   } else {
@@ -78,7 +80,7 @@ export function RolePermissions({ role, etag }: RolePermissionsProps) {
   );
 }
 
-function PermissionsEditor({ role, etag: propsEtag }: RolePermissionsProps) {
+function PermissionsEditor({ role, etag: propsEtag, onDirtyChange }: RolePermissionsProps) {
   const { t } = useTranslation('roles');
   const { t: tCommon } = useTranslation();
   const idPrefix = useId();
@@ -93,6 +95,13 @@ function PermissionsEditor({ role, etag: propsEtag }: RolePermissionsProps) {
   // The ETag the choices were made under: it follows the page while nothing is edited, and stays put
   // once something is, so a change someone else made meanwhile is a 412 and not silently overwritten.
   const [etag, setEtag] = useState(propsEtag);
+
+  useEffect(() => {
+    onDirtyChange?.(isDirty);
+    return () => {
+      onDirtyChange?.(false);
+    };
+  }, [isDirty, onDirtyChange]);
 
   useEffect(() => {
     if (isDirty) return;

@@ -49,6 +49,7 @@
     },
     "system": "Sistem",
     "edit": "Edit",
+    "editBlocked": "Simpan perubahan kebenaran di bawah sebelum menyunting peranan.",
     "delete": {
       "action": "Padam",
       "title": "Padam {{name}}?",
@@ -68,7 +69,7 @@
     "saved": "Kebenaran disimpan",
     "modules": {
       "auth": "Akaun dan akses",
-      "companies": "Syarikat",
+      "cloudverify": "Syarikat",
       "files": "Fail",
       "notifications": "Pemberitahuan",
       "audit": "Jejak audit"

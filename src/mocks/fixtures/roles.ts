@@ -28,14 +28,6 @@ export const LEGACY_PERMISSION_CODE = 'auth.legacy.export';
 
 export const permissionId = (code: string): string => `perm-${code}`;
 
-const MODULE_NAMES: Record<string, string> = {
-  auth: 'auth',
-  cloudverify: 'companies',
-  files: 'files',
-  notifications: 'notifications',
-  audit: 'audit',
-};
-
 const words = (text: string): string => text.replace(/_/g, ' ');
 const capitalise = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
 
@@ -46,7 +38,7 @@ function toPermission(code: string): MockPermission {
   return {
     id: permissionId(code),
     code,
-    module: MODULE_NAMES[module] ?? module,
+    module,
     name: capitalise(`${verb} ${subject}`),
     description: `Allows the holder to ${verb} ${subject} (${code}).`,
     isDeprecated: false,

@@ -49,6 +49,7 @@
     },
     "system": "System",
     "edit": "Edit",
+    "editBlocked": "Save the permission changes below before editing the role.",
     "delete": {
       "action": "Delete",
       "title": "Delete {{name}}?",
@@ -68,7 +69,7 @@
     "saved": "Permissions saved",
     "modules": {
       "auth": "Accounts and access",
-      "companies": "Companies",
+      "cloudverify": "Companies",
       "files": "Files",
       "notifications": "Notifications",
       "audit": "Audit trail"

@@ -49,6 +49,7 @@
     },
     "system": "系统",
     "edit": "编辑",
+    "editBlocked": "请先保存下方的权限更改，再编辑角色。",
     "delete": {
       "action": "删除",
       "title": "删除 {{name}}？",
@@ -68,7 +69,7 @@
     "saved": "权限已保存",
     "modules": {
       "auth": "账户与访问",
-      "companies": "公司",
+      "cloudverify": "公司",
       "files": "文件",
       "notifications": "通知",
       "audit": "审计记录"
