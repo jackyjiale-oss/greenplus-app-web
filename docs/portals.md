@@ -58,7 +58,15 @@ So **a new tab must sign in again.** `sessionStorage` belongs to one tab: a new 
 - A browser's "Duplicate tab" copies `sessionStorage`, so both tabs share one refresh token; the first refresh rotates it and the API's reuse detection then revokes the session in both. Sign in again in the tab you keep.
 - The refresh token in `sessionStorage` is readable by a script running in the page. That trade-off, and what limits it, is in [security.md](security.md#where-the-tokens-live).
 
-Sensitive actions (setting up an authenticator app, removing one, regenerating recovery codes) answer 403 `auth.step_up_required`. The step-up dialog then asks for the password, an authenticator code or a recovery code, and retries the action ([auth.md](auth.md), "Step-up").
+Sensitive actions (setting up or confirming an authenticator app, removing one, regenerating recovery codes, and changing the password of an account with MFA) answer 403 `auth.step_up_required`. The step-up dialog then asks for the password, an authenticator code or a recovery code, and retries the action ([auth.md](auth.md), "Step-up"). An account with MFA must use a code: the API refuses its password. Cancelling the dialog is silent: no toast, and the form or tab stays as it was.
+
+## Known behaviour
+
+These follow from the session model above. They are accepted, not bugs:
+
+- **A link opened in a new tab is signed out.** `sessionStorage` belongs to one tab, so the new tab has no refresh token and shows the login page. Signing in there replaces the portal session, and the first tab is signed out with the replaced-session message.
+- **"Duplicate tab" signs both tabs out.** It copies `sessionStorage`, refresh token included. The first tab to refresh rotates the token; when the other then refreshes with the old one, the API's reuse detection revokes the session, and both tabs end up on the login page.
+- **Signing in at the wrong portal still replaces the session.** The login page can only check the account's access after the sign-in, which already started a portal session and replaced the previous one; the page then signs out and shows the refusal. So a company admin who mistypes `/console/login` in a new tab loses the session of their open company tab, which is signed out with the replaced-session message.
 
 ## Demo accounts (mock API)
 
