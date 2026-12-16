@@ -46,6 +46,10 @@ const ALL = 'all';
 const column = createDataTableColumnHelper<CompanyMember>();
 const getRowId = (row: CompanyMember) => row.id;
 
+/** The display name, or the email when the name is missing or empty. */
+const nameOf = ({ displayName, email }: CompanyMember) =>
+  displayName === null || displayName === '' ? email : displayName;
+
 /** The company's members (`/c/:companyId/members`): filters, sort and cursor paging, all in the URL. */
 export function MembersPage() {
   const { t } = useTranslation('companyMembers');
@@ -69,9 +73,7 @@ export function MembersPage() {
           id: 'name',
           header: t('members.columns.name'),
           // Task 6 turns this into a link to the member.
-          cell: ({ row }) => (
-            <span className="font-medium">{row.original.displayName ?? row.original.email}</span>
-          ),
+          cell: ({ row }) => <span className="font-medium">{nameOf(row.original)}</span>,
         }),
         column.display({
           id: 'email',

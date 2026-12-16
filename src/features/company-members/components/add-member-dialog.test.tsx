@@ -23,14 +23,47 @@ const openDialog = async (user: ReturnType<typeof userEvent.setup>) => {
 };
 
 describe('add member dialog', () => {
-  it('describes what happens to a new member and has no type field', async () => {
+  it('describes what happens to a new member and has exactly three fields', async () => {
     const user = userEvent.setup();
     renderPage();
     const dialog = await openDialog(user);
     expect(
       within(dialog).getByText(/added as an app user\. If they have no GreenPlus login yet/),
     ).toBeInTheDocument();
-    expect(within(dialog).queryByLabelText(/type/i)).not.toBeInTheDocument();
+    expect(
+      within(dialog)
+        .getAllByRole('textbox')
+        .map((input) => input.getAttribute('name')),
+    ).toEqual(['email', 'displayName', 'employeeCode']);
+    expect(within(dialog).queryByRole('combobox')).not.toBeInTheDocument();
+  });
+
+  it('sends an app user with a trimmed email, then opens empty again', async () => {
+    const user = userEvent.setup();
+    let body: unknown;
+    server.use(
+      http.post(apiUrl('/cloud-verify/companies/:companyId/members'), async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json({ id: 'member-new' }, { status: 201 });
+      }),
+    );
+    renderPage();
+    let dialog = await openDialog(user);
+    await user.type(within(dialog).getByLabelText('Email'), '  trim@acme.test  ');
+    await user.type(within(dialog).getByLabelText('Display name'), 'Trim Me');
+    await user.click(within(dialog).getByRole('button', { name: 'Add member' }));
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+    expect(body).toMatchObject({
+      email: 'trim@acme.test',
+      displayName: 'Trim Me',
+      memberType: 'AppUser',
+    });
+    await user.click(screen.getByRole('button', { name: 'Add member' }));
+    dialog = await screen.findByRole('dialog', { name: 'Add member' });
+    expect(within(dialog).getByLabelText('Email')).toHaveValue('');
+    expect(within(dialog).getByLabelText('Display name')).toHaveValue('');
   });
 
   it('adding a member closes the dialog and the list refetches', async () => {

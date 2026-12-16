@@ -85,6 +85,34 @@ describe('members page', () => {
     expect(router.state.location.search).toBe('?sort=-createdAt');
   });
 
+  it("never shows another company's rows while a switched company loads", async () => {
+    const { router } = renderPage();
+    await screen.findByText('Sara Superadmin');
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    server.use(
+      http.get(apiUrl('/cloud-verify/companies/company-b/members'), async () => {
+        await gate;
+        return HttpResponse.json({
+          items: [],
+          pageSize: 10,
+          nextCursor: null,
+          previousCursor: null,
+          totalCount: 0,
+        });
+      }),
+    );
+    await router.navigate('/c/company-b/members');
+    await waitFor(() => {
+      expect(screen.queryByText('Sara Superadmin')).not.toBeInTheDocument();
+    });
+    expect(screen.queryByText('User 08')).not.toBeInTheDocument();
+    release();
+    expect(await screen.findByText('No members match these filters.')).toBeInTheDocument();
+  });
+
   it('shows a stale cursor as an error with a way back to the first page', async () => {
     const user = userEvent.setup();
     server.use(

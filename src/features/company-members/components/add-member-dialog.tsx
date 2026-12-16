@@ -63,7 +63,7 @@ export function AddMemberDialog({ companyId, open, onOpenChange }: AddMemberDial
       await add.mutateAsync({ email, displayName, employeeCode: employeeCode || null });
     } catch (error) {
       if (isStepUpCancelled(error)) return;
-      if (!applyServerErrors(form, error) || form.formState.errors.root?.server) {
+      if (!applyServerErrors(form, error)) {
         form.setError('root.server', { type: 'server', message: getErrorMessage(error) });
       }
       return;

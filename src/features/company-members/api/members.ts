@@ -1,4 +1,4 @@
-import { keepPreviousData, queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
+import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 
 import {
@@ -31,7 +31,9 @@ export function membersQueryOptions(companyId: string, params: MembersParams) {
       const raw = await listCompanyMembers(companyId, params, undefined, signal);
       return toCursorPage({ ...raw, items: membersSchema.parse(raw.items) });
     },
-    placeholderData: keepPreviousData,
+    // Keep the previous page on screen only within one company: a switch must not show the old rows.
+    placeholderData: (previous, previousQuery) =>
+      previousQuery?.queryKey[1] === companyId ? previous : undefined,
   });
 }
 
