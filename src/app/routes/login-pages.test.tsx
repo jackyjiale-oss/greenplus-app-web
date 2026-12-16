@@ -326,6 +326,43 @@ describe('company login page', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('explains an expired session neutrally, and drops it when a new sign-in starts', async () => {
+    const user = userEvent.setup();
+    useSessionStore.getState().clear('expired');
+    renderAt('/console/login');
+
+    const notice = await screen.findByRole('status');
+    expect(notice).toHaveTextContent('Your session has ended. Please sign in again.');
+    // Neutral, not an error: nothing went wrong on the user's side.
+    expect(notice).not.toHaveClass('text-destructive');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+
+    await user.type(screen.getByLabelText('Email'), DEMO_EMAILS.staff);
+    await user.type(screen.getByLabelText('Password'), 'wrong-password');
+    await user.click(screen.getByRole('button', { name: 'Sign in' }));
+
+    expect(await screen.findByText('Wrong email or password.')).toBeInTheDocument();
+    expect(
+      screen.queryByText('Your session has ended. Please sign in again.'),
+    ).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['a sign-out', 'signed-out'],
+    ['no previous session', undefined],
+  ] as const)('says nothing about the session after %s', async (_name, reason) => {
+    useSessionStore.getState().clear(reason);
+    renderAt('/login');
+
+    expect(await screen.findByLabelText('Email')).toBeInTheDocument();
+    expect(
+      screen.queryByText('Your session has ended. Please sign in again.'),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByText('You were signed out because this account signed in somewhere else.'),
+    ).not.toBeInTheDocument();
+  });
+
   it('a 429 shows the retry seconds', async () => {
     server.use(
       http.post(apiUrl('/auth/login'), () =>

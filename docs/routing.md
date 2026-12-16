@@ -66,7 +66,6 @@ The page generator (`pnpm gen page <name> <Title>`, docs/generators.md) does ste
 | `<RequirePortalGuest portal>` (`src/app`)           | On a portal's login page: sends a user who may use the portal to `returnTo` (inside that portal only) or the portal's home          |
 | `<RequireCompanyMembership>` (`src/app`)            | Under `/c/:companyId`: the company must be one the user administers; otherwise the forbidden state with a link to `/select-company` |
 | `<RequireAuth loginPath>` (`@/core/auth`)           | Signed-out users go to `loginPath(returnTo)` and come back after signing in                                                         |
-| `<RequireGuest>` (`@/core/auth`)                    | Signed-in users are sent from a login page to `returnTo` (only same-origin paths) or `/`                                            |
 | `<RequirePermission permission="auth.user.create">` | Renders the 403 state without the permission (its title is the page's h1)                                                           |
 
 Guards wrap an `<Outlet />` by default, or take children. `returnTo` always goes through `safeReturnTo` before anyone navigates to it (docs/security.md); the login page does not navigate by itself, its portal's `<RequirePortalGuest>` does it once the session is set.

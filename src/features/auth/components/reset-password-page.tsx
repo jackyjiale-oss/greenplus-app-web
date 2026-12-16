@@ -34,7 +34,10 @@ export function ResetPasswordPage() {
   const [searchParams] = useSearchParams();
   const token = searchParams.get('token');
   const [done, setDone] = useState(false);
-  const resetPassword = useResetPassword({ mutation: { meta: { silent: true } } });
+  const resetPassword = useResetPassword({
+    // The variables hold the reset token and the plaintext new password: do not keep them in the MutationCache.
+    mutation: { meta: { silent: true }, gcTime: 0 },
+  });
   const form = useForm<ResetPasswordValues>({
     resolver: zodResolver(resetPasswordSchema),
     defaultValues: { newPassword: '', confirmPassword: '' },

@@ -66,7 +66,7 @@ The guards become portal-aware:
 
 - `RequireAuth portal` redirects to `portal.loginPath`, carrying the return target.
 - `RequirePortal portal` renders a "no access to this portal" page. The page offers sign-out and, when the user qualifies for it, a link to the other portal.
-- `RequireGuest portal` sends a signed-in, eligible user to `portal.homePath()`.
+- `RequirePortalGuest portal` (in `src/app`) sends a signed-in, eligible user to `returnTo` inside that portal, or to `portal.homePath()`. The portal-blind `RequireGuest` is removed: its fallback to `/` with no portal check was a weaker `returnTo` path.
 - `safeReturnTo` takes a fallback, so it is no longer hard-coded to the dashboard.
 
 A sign-in on the wrong portal is refused. The login page checks `canUse` after it signs in. If the account does not qualify, the page signs out at once and shows an error that names the right portal ("This account can't use the staff console" or "This account doesn't administer any company").

@@ -19,7 +19,10 @@ export function ConfirmEmailPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const token = searchParams.get('token');
-  const confirmEmail = useConfirmEmail({ mutation: { meta: { silent: true } } });
+  const confirmEmail = useConfirmEmail({
+    // The variables hold the e-mail token: do not keep them in the MutationCache.
+    mutation: { meta: { silent: true }, gcTime: 0 },
+  });
   const { mutate, status, error } = confirmEmail;
   const started = useRef(false);
 

@@ -1,11 +1,9 @@
 import type { ReactNode } from 'react';
-import { Navigate, Outlet, useLocation, useSearchParams } from 'react-router';
+import { Navigate, Outlet, useLocation } from 'react-router';
 
 import { ForbiddenState } from '@/components/feedback';
-import { paths } from '@/config/paths';
 import type { Permission } from '@/config/permissions';
 
-import { safeReturnTo } from './return-to';
 import { useAuth } from './use-auth';
 
 /**
@@ -25,20 +23,6 @@ export function RequireAuth({
     const returnTo = `${location.pathname}${location.search}${location.hash}`;
     return <Navigate to={loginPath(returnTo)} replace />;
   }
-  return children ?? <Outlet />;
-}
-
-/** Sends signed-in users away from login and similar pages. */
-export function RequireGuest({ children }: { children?: ReactNode }) {
-  const { isAuthenticated } = useAuth();
-  const [searchParams] = useSearchParams();
-  if (isAuthenticated)
-    return (
-      <Navigate
-        to={safeReturnTo(searchParams.get('returnTo'), { fallback: paths.home() })}
-        replace
-      />
-    );
   return children ?? <Outlet />;
 }
 

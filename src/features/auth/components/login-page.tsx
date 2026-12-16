@@ -33,14 +33,18 @@ export function LoginPage({ portal, checkAccess, demoHint }: LoginPageProps) {
   const { t } = useTranslation('auth');
   const { login, verifyMfa, logout, endReason } = useAuth();
   const [challenge, setChallenge] = useState<MfaChallenge | null>(null);
-  // Read once, at mount: it goes when the user starts a new sign-in.
-  const [showReplaced, setShowReplaced] = useState(endReason === 'replaced');
+  // Why the last session ended, read once at mount: it goes when the user starts a new sign-in. Only
+  // `replaced` (a security signal) and `expired` (revoked, or no longer renewable) are explained; a
+  // sign-out, or no session at all, needs no word.
+  const [ended, setEnded] = useState(
+    endReason === 'replaced' || endReason === 'expired' ? endReason : null,
+  );
   const notice = useLoginNoticeStore((state) => state.notice);
   const showNotice = useLoginNoticeStore((state) => state.show);
   const clearNotice = useLoginNoticeStore((state) => state.clear);
 
   const startAttempt = () => {
-    setShowReplaced(false);
+    setEnded(null);
     clearNotice();
   };
 
@@ -92,9 +96,14 @@ export function LoginPage({ portal, checkAccess, demoHint }: LoginPageProps) {
   const refusal = notice?.portal === portal ? notice : null;
   const notices = (
     <>
-      {showReplaced ? (
+      {ended === 'replaced' ? (
         <p role="alert" className="text-sm text-destructive">
           {t('login.replaced')}
+        </p>
+      ) : null}
+      {ended === 'expired' ? (
+        <p role="status" className="text-sm text-muted-foreground">
+          {t('login.expired')}
         </p>
       ) : null}
       {refusal ? (

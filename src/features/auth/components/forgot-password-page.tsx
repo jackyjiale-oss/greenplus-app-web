@@ -30,7 +30,10 @@ import { type ForgotPasswordValues, forgotPasswordSchema } from '../schemas/publ
 export function ForgotPasswordPage() {
   const { t } = useTranslation('auth');
   const [sent, setSent] = useState(false);
-  const forgotPassword = useForgotPassword({ mutation: { meta: { silent: true } } });
+  const forgotPassword = useForgotPassword({
+    // The variables hold the e-mail address: do not keep them in the MutationCache.
+    mutation: { meta: { silent: true }, gcTime: 0 },
+  });
   const form = useForm<ForgotPasswordValues>({
     resolver: zodResolver(forgotPasswordSchema),
     defaultValues: { email: '' },

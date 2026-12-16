@@ -1,3 +1,4 @@
+import type { QueryClient } from '@tanstack/react-query';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { StrictMode } from 'react';
@@ -6,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { apiUrl } from '@/mocks/api-url';
 import { problem } from '@/mocks/problem';
 import { server } from '@/mocks/server';
-import { render, screen, waitFor } from '@/test/render';
+import { createTestQueryClient, render, screen, waitFor } from '@/test/render';
 
 import { ConfirmEmailPage } from './confirm-email-page';
 import { ForgotPasswordPage } from './forgot-password-page';
@@ -183,5 +184,67 @@ describe('confirm email page', () => {
     render(<ConfirmEmailPage />, { route: '/confirm-email', path: '/confirm-email' });
 
     expect(screen.getByText('This link has already been used or has expired.')).toBeInTheDocument();
+  });
+});
+
+describe('sensitive mutation variables', () => {
+  /** The variables of every mutation still in the cache, as one string to search. */
+  const cachedVariables = (queryClient: QueryClient) =>
+    JSON.stringify(
+      queryClient
+        .getMutationCache()
+        .getAll()
+        .map((m) => m.state.variables),
+    );
+
+  // The reset token, the new password and the e-mail token must not outlive the page in the MutationCache.
+  it('drops the reset token and the new password once the reset page is gone', async () => {
+    const user = userEvent.setup();
+    const queryClient = createTestQueryClient();
+    const { unmount } = render(<ResetPasswordPage />, {
+      route: '/reset-password?token=ok',
+      path: '/reset-password',
+      queryClient,
+    });
+    await fillPasswords(user, 'password-one', 'password-one');
+    expect(await screen.findByText('Your password is set.')).toBeInTheDocument();
+
+    unmount();
+    await waitFor(() => {
+      expect(cachedVariables(queryClient)).not.toContain('password-one');
+    });
+  });
+
+  it('drops the e-mail address once the forgot-password page is gone', async () => {
+    const user = userEvent.setup();
+    const queryClient = createTestQueryClient();
+    const { unmount } = render(<ForgotPasswordPage />, {
+      route: '/forgot-password',
+      path: '/forgot-password',
+      queryClient,
+    });
+    await user.type(screen.getByLabelText('Email'), 'someone@example.com');
+    await user.click(screen.getByRole('button', { name: 'Send reset link' }));
+    expect(await screen.findByText(NEUTRAL)).toBeInTheDocument();
+
+    unmount();
+    await waitFor(() => {
+      expect(cachedVariables(queryClient)).not.toContain('someone@example.com');
+    });
+  });
+
+  it('drops the e-mail token once the confirm page is gone', async () => {
+    const queryClient = createTestQueryClient();
+    const { unmount } = render(<ConfirmEmailPage />, {
+      route: '/confirm-email?token=secret-token',
+      path: '/confirm-email',
+      queryClient,
+    });
+    expect(await screen.findByText('Your email is confirmed.')).toBeInTheDocument();
+
+    unmount();
+    await waitFor(() => {
+      expect(cachedVariables(queryClient)).not.toContain('secret-token');
+    });
   });
 });

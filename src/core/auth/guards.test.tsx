@@ -5,7 +5,7 @@ import { paths } from '@/config/paths';
 import { render, screen } from '@/test/render';
 
 import { Can } from './can';
-import { RequireAuth, RequireGuest, RequirePermission } from './guards';
+import { RequireAuth, RequirePermission } from './guards';
 
 function LoginProbe() {
   const location = useLocation();
@@ -37,42 +37,6 @@ describe('guards', () => {
     );
     expect(await screen.findByText('Secret')).toBeInTheDocument();
   });
-
-  it('RequireGuest sends signed-in users to their safe return path', async () => {
-    render(
-      <RequireGuest>
-        <p>Login form</p>
-      </RequireGuest>,
-      {
-        auth: 'superadmin',
-        path: '/login',
-        route: '/login?returnTo=%2Fitems',
-        routes: [{ path: '/items', element: <p>Items page</p> }],
-      },
-    );
-    expect(await screen.findByText('Items page')).toBeInTheDocument();
-  });
-
-  it.each([
-    ['a protocol-relative URL', '%2F%2Fevil.example'],
-    ['a path with a tab that browsers drop', '%2F%09%2Fevil.example'],
-  ])(
-    'RequireGuest never sends signed-in users off-site, even with %s as returnTo',
-    async (_name, returnTo) => {
-      render(
-        <RequireGuest>
-          <p>Login form</p>
-        </RequireGuest>,
-        {
-          auth: 'superadmin',
-          path: '/login',
-          route: `/login?returnTo=${returnTo}`,
-          routes: [{ path: '/', element: <p>Home page</p> }],
-        },
-      );
-      expect(await screen.findByText('Home page')).toBeInTheDocument();
-    },
-  );
 
   it('RequirePermission shows the 403 state without the permission', async () => {
     render(
