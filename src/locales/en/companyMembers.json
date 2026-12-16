@@ -75,6 +75,7 @@
   "devices": {
     "label": "Member devices",
     "empty": "This member has no devices yet.",
+    "emptyAtCap": "None of this member's devices are among the newest {{count}}.",
     "columns": {
       "device": "Device",
       "requested": "Requested",

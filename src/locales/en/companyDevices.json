@@ -72,6 +72,7 @@
         "title": "Disable this device?",
         "description": "{{member}} will no longer be able to use {{device}} to sign in. Say why."
       }
-    }
+    },
+    "unknownMember": "Unknown member"
   }
 }

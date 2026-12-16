@@ -7,10 +7,13 @@ import { createDataTableColumnHelper, DataTable } from '@/components/ui/data-tab
 import {
   type CompanyDevice,
   companyDevicesQueryOptions,
+  DEVICE_LIST_LIMIT,
   deviceDisplayName,
   DeviceActions,
   DeviceCapNote,
+  DeviceReasonDialog,
   DeviceStatusBadge,
+  useDeviceReasonDialog,
 } from '@/features/company-devices';
 import { formatRelative } from '@/lib/format';
 
@@ -26,6 +29,8 @@ const getRowId = (row: CompanyDevice) => row.id;
 export function MemberDevicesTab({ companyId, memberId }: MemberDevicesTabProps) {
   const { t } = useTranslation('companyMembers');
   const query = useQuery(companyDevicesQueryOptions(companyId));
+  const reason = useDeviceReasonDialog(companyId);
+  const { ask } = reason;
 
   const columns = useMemo(
     () =>
@@ -62,32 +67,43 @@ export function MemberDevicesTab({ companyId, memberId }: MemberDevicesTabProps)
         column.display({
           id: 'actions',
           header: t('devices.columns.actions'),
-          cell: ({ row }) => <DeviceActions device={row.original} companyId={companyId} />,
+          cell: ({ row }) => (
+            <DeviceActions device={row.original} companyId={companyId} onAsk={ask} />
+          ),
         }),
       ]),
-    [t, companyId],
+    [t, companyId, ask],
   );
 
   return (
-    <QueryState query={query} loading={<TableSkeleton columns={5} rows={3} />}>
-      {(all) => {
-        const devices = all.filter((device) => device.memberId === memberId);
-        return (
-          <div className="grid gap-3">
-            {devices.length === 0 ? (
-              <EmptyState title={t('devices.empty')} />
-            ) : (
-              <DataTable
-                columns={columns}
-                data={devices}
-                getRowId={getRowId}
-                caption={t('devices.label')}
-              />
-            )}
-            <DeviceCapNote count={all.length} />
-          </div>
-        );
-      }}
-    </QueryState>
+    <>
+      <QueryState query={query} loading={<TableSkeleton columns={5} rows={3} />}>
+        {(all) => {
+          const devices = all.filter((device) => device.memberId === memberId);
+          // At the cap, an older device of this member may exist beyond the newest 200.
+          const emptyTitle =
+            all.length >= DEVICE_LIST_LIMIT
+              ? t('devices.emptyAtCap', { count: DEVICE_LIST_LIMIT })
+              : t('devices.empty');
+          return (
+            <div className="grid gap-3">
+              {devices.length === 0 ? (
+                <EmptyState title={emptyTitle} />
+              ) : (
+                <DataTable
+                  columns={columns}
+                  data={devices}
+                  getRowId={getRowId}
+                  caption={t('devices.label')}
+                />
+              )}
+              <DeviceCapNote count={all.length} />
+            </div>
+          );
+        }}
+      </QueryState>
+      {/* Outside the list: a refetch that drops the row must not close it. */}
+      <DeviceReasonDialog {...reason.dialog} />
+    </>
   );
 }

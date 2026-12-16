@@ -58,7 +58,9 @@ describe('devices page', () => {
     const user = userEvent.setup();
     const success = vi.spyOn(notify, 'success');
     renderPage();
-    await user.click(await screen.findByRole('button', { name: 'Approve iPhone 15 of User 01' }));
+    await user.click(
+      await screen.findByRole('button', { name: "Approve User 01's iPhone 15 of User 01" }),
+    );
 
     await waitFor(() => {
       expect(dataRows()).toHaveLength(3);
@@ -72,7 +74,9 @@ describe('devices page', () => {
     const user = userEvent.setup();
     const success = vi.spyOn(notify, 'success');
     renderPage();
-    await user.click(await screen.findByRole('button', { name: 'Reject iPhone 15 of User 01' }));
+    await user.click(
+      await screen.findByRole('button', { name: "Reject User 01's iPhone 15 of User 01" }),
+    );
 
     const dialog = await screen.findByRole('dialog');
     await user.type(within(dialog).getByLabelText('Reason'), 'Not a company phone');
@@ -109,12 +113,56 @@ describe('devices page', () => {
       ),
     );
     renderPage();
-    await user.click(await screen.findByRole('button', { name: 'Reject iPhone 15 of User 01' }));
+    await user.click(
+      await screen.findByRole('button', { name: "Reject User 01's iPhone 15 of User 01" }),
+    );
     const dialog = await screen.findByRole('dialog');
     await user.type(within(dialog).getByLabelText('Reason'), 'Too late');
     await user.click(within(dialog).getByRole('button', { name: 'Reject' }));
 
     expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+      'Only a pending device can be rejected.',
+    );
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+  });
+
+  it('a reject refused after the device left the queue keeps the dialog open with the message', async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.post(
+        apiUrl('/cloud-verify/companies/:companyId/members/:memberId/devices/:deviceId/reject'),
+        () => {
+          // Approved elsewhere in the meantime: the refetched Pending list no longer holds it.
+          mockDb.companyDevices = mockDb.companyDevices.map((d) =>
+            d.id === 'device-a-02' ? { ...d, status: 'Approved' } : d,
+          );
+          return HttpResponse.json(
+            {
+              type: 'about:blank',
+              title: 'Conflict',
+              status: 409,
+              detail: 'Only a pending device can be rejected.',
+              code: 'cloudverify.device_not_pending',
+            },
+            { status: 409, headers: { 'Content-Type': 'application/problem+json' } },
+          );
+        },
+      ),
+    );
+    renderPage();
+    await user.click(
+      await screen.findByRole('button', { name: "Reject User 01's iPhone 15 of User 01" }),
+    );
+    const dialog = await screen.findByRole('dialog');
+    await user.type(within(dialog).getByLabelText('Reason'), 'Too late');
+    await user.click(within(dialog).getByRole('button', { name: 'Reject' }));
+
+    // The open modal hides the page from the accessibility tree, hence `hidden`.
+    await waitFor(() => {
+      expect(screen.getAllByRole('row', { hidden: true }).slice(1)).toHaveLength(3);
+    });
+    expect(screen.queryByText("User 01's iPhone 15")).not.toBeInTheDocument();
+    expect(await screen.findByRole('alert')).toHaveTextContent(
       'Only a pending device can be rejected.',
     );
     expect(screen.getByRole('dialog')).toBeInTheDocument();

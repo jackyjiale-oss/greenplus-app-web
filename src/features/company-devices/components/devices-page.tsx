@@ -20,11 +20,13 @@ import { useUrlState } from '@/hooks/use-url-state';
 import { formatRelative } from '@/lib/format';
 
 import { companyDevicesQueryOptions } from '../api/company-devices';
+import { useDeviceReasonDialog } from '../hooks/use-device-reason-dialog';
 import { DEVICE_STATUSES, deviceStatusSchema } from '../schemas/company-device';
 import type { CompanyDevice } from '../types';
 import { DeviceActions } from './device-actions';
 import { DeviceCapNote } from './device-cap-note';
-import { deviceDisplayName } from './device-labels';
+import { deviceDisplayName, memberLabel } from './device-labels';
+import { DeviceReasonDialog } from './device-reason-dialog';
 import { DeviceStatusBadge } from './device-status-badge';
 
 const urlShape = { status: deviceStatusSchema.default('Pending') } satisfies Record<
@@ -41,6 +43,8 @@ export function DevicesPage() {
   const { companyId = '' } = useParams();
   const [{ status }, setUrlState] = useUrlState(urlShape);
   const query = useQuery(companyDevicesQueryOptions(companyId, status));
+  const reason = useDeviceReasonDialog(companyId);
+  const { ask } = reason;
 
   const columns = useMemo(
     () =>
@@ -48,19 +52,22 @@ export function DevicesPage() {
         column.display({
           id: 'member',
           header: t('devices.columns.member'),
-          cell: ({ row }) => (
-            <div className="grid">
-              <Link
-                to={paths.company.member(companyId, row.original.memberId)}
-                className="font-medium underline-offset-4 hover:underline"
-              >
-                {row.original.displayName ?? row.original.email}
-              </Link>
-              {row.original.displayName && (
-                <span className="text-xs text-muted-foreground">{row.original.email}</span>
-              )}
-            </div>
-          ),
+          cell: ({ row }) => {
+            const { displayName, email } = row.original;
+            return (
+              <div className="grid">
+                <Link
+                  to={paths.company.member(companyId, row.original.memberId)}
+                  className="font-medium underline-offset-4 hover:underline"
+                >
+                  {memberLabel(row.original, t('devices.unknownMember'))}
+                </Link>
+                {displayName && email && (
+                  <span className="text-xs text-muted-foreground">{email}</span>
+                )}
+              </div>
+            );
+          },
         }),
         column.display({
           id: 'device',
@@ -94,10 +101,12 @@ export function DevicesPage() {
         column.display({
           id: 'actions',
           header: t('devices.columns.actions'),
-          cell: ({ row }) => <DeviceActions device={row.original} companyId={companyId} />,
+          cell: ({ row }) => (
+            <DeviceActions device={row.original} companyId={companyId} onAsk={ask} />
+          ),
         }),
       ]),
-    [t, companyId],
+    [t, companyId, ask],
   );
 
   return (
@@ -140,6 +149,8 @@ export function DevicesPage() {
           </div>
         )}
       </QueryState>
+      {/* Outside the list: a refetch that drops the row must not close it (see useDeviceReasonDialog). */}
+      <DeviceReasonDialog {...reason.dialog} />
     </div>
   );
 }

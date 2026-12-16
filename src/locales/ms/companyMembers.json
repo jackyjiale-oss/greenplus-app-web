@@ -75,6 +75,7 @@
   "devices": {
     "label": "Peranti ahli",
     "empty": "Ahli ini belum mempunyai peranti.",
+    "emptyAtCap": "Tiada peranti ahli ini dalam {{count}} peranti terbaharu.",
     "columns": {
       "device": "Peranti",
       "requested": "Diminta",

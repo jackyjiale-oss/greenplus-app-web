@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
 
 import { render, screen } from '@/test/render';
 
@@ -35,13 +36,58 @@ describe('device actions', () => {
     expect(await visibleLabels()).toEqual(labels);
   });
 
-  it('names each button with its action, the device and the member', async () => {
-    render(<DeviceActions device={device('Pending')} companyId="company-a" />, {
+  it('names each button with its action, the device name and the member', async () => {
+    render(
+      <DeviceActions
+        device={{ ...device('Pending'), deviceName: "User 01's phone" }}
+        companyId="company-a"
+      />,
+      { auth: 'companyadmin' },
+    );
+    expect(
+      await screen.findByRole('button', { name: "Approve User 01's phone of User 01" }),
+    ).toBeVisible();
+    expect(screen.getByRole('button', { name: "Reject User 01's phone of User 01" })).toBeVisible();
+  });
+
+  it('falls back to the model, the email and then Unknown member', async () => {
+    const { unmount } = render(
+      <DeviceActions device={{ ...device('Approved'), displayName: '' }} companyId="company-a" />,
+      { auth: 'companyadmin' },
+    );
+    expect(
+      await screen.findByRole('button', { name: 'Disable iPhone 15 of user01@example.com' }),
+    ).toBeVisible();
+    unmount();
+
+    render(
+      <DeviceActions
+        device={{ ...device('Approved'), displayName: null, email: '', model: null }}
+        companyId="company-a"
+      />,
+      { auth: 'companyadmin' },
+    );
+    expect(
+      await screen.findByRole('button', { name: 'Disable hw1 of Unknown member' }),
+    ).toBeVisible();
+  });
+
+  it('hands reject to onAsk when given, without a dialog of its own', async () => {
+    const onAsk = vi.fn();
+    const pending = device('Pending');
+    render(<DeviceActions device={pending} companyId="company-a" onAsk={onAsk} />, {
       auth: 'companyadmin',
     });
-    expect(
-      await screen.findByRole('button', { name: 'Approve iPhone 15 of User 01' }),
-    ).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Reject iPhone 15 of User 01' })).toBeVisible();
+    await userEvent.click(await screen.findByRole('button', { name: /^Reject/ }));
+    expect(onAsk).toHaveBeenCalledWith(pending, 'reject');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('asks for a reason itself without onAsk', async () => {
+    render(<DeviceActions device={device('Approved')} companyId="company-a" />, {
+      auth: 'companyadmin',
+    });
+    await userEvent.click(await screen.findByRole('button', { name: /^Disable/ }));
+    expect(await screen.findByRole('dialog', { name: 'Disable this device?' })).toBeVisible();
   });
 });

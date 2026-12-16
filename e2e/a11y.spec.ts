@@ -85,7 +85,7 @@ test('the add member dialog has no violations', async ({ page, makeAxeBuilder })
 
 test('the reject device dialog has no violations', async ({ page, makeAxeBuilder }) => {
   await signIn(page, 'companyadmin', '/c/company-a/devices');
-  await page.getByRole('button', { name: 'Reject Pixel 8 of User 01' }).click();
+  await page.getByRole('button', { name: "Reject User 01's Pixel 8 of User 01" }).click();
   await expect(page.getByRole('dialog', { name: 'Reject this device?' })).toBeVisible();
   expect((await makeAxeBuilder().analyze()).violations).toEqual([]);
 });

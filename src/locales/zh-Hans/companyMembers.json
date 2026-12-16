@@ -75,6 +75,7 @@
   "devices": {
     "label": "成员设备",
     "empty": "该成员还没有设备。",
+    "emptyAtCap": "此成员的设备均不在最新的 {{count}} 台设备中。",
     "columns": {
       "device": "设备",
       "requested": "申请时间",

@@ -9,7 +9,7 @@ test('approve a pending device from the queue', async ({ page }) => {
   await signIn(page, 'companyadmin', '/c/company-a/devices');
   await expect(page.getByRole('heading', { level: 1, name: 'Devices' })).toBeVisible();
 
-  const approve = page.getByRole('button', { name: 'Approve Pixel 8 of User 01' });
+  const approve = page.getByRole('button', { name: "Approve User 01's Pixel 8 of User 01" });
   await expect(approve).toBeVisible();
   await approve.click();
 
@@ -20,7 +20,7 @@ test('approve a pending device from the queue', async ({ page }) => {
 
 test('reject a device with a reason', async ({ page }) => {
   await signIn(page, 'companyadmin', '/c/company-a/devices');
-  await page.getByRole('button', { name: 'Reject Pixel 8 of User 01' }).click();
+  await page.getByRole('button', { name: "Reject User 01's Pixel 8 of User 01" }).click();
 
   const dialog = page.getByRole('dialog', { name: 'Reject this device?' });
   await expect(dialog).toBeVisible();
@@ -29,7 +29,9 @@ test('reject a device with a reason', async ({ page }) => {
 
   await expect(dialog).toBeHidden();
   await expect(page.getByText('Device rejected.')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Reject Pixel 8 of User 01' })).toBeHidden();
+  await expect(
+    page.getByRole('button', { name: "Reject User 01's Pixel 8 of User 01" }),
+  ).toBeHidden();
 });
 
 test('add an app user and land on their page', async ({ page }) => {

@@ -72,6 +72,7 @@
         "title": "Lumpuhkan peranti ini?",
         "description": "{{member}} tidak lagi dapat menggunakan {{device}} untuk log masuk. Nyatakan sebabnya."
       }
-    }
+    },
+    "unknownMember": "Ahli tidak diketahui"
   }
 }
