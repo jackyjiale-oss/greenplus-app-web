@@ -1,5 +1,7 @@
 import type { MfaMethodResponse } from '@/api/generated/model';
 
+import { initialAdminUsers, type MockAdminUser } from './fixtures/admin-users';
+import { initialAuthAuditLogs, type MockAuthAuditLog } from './fixtures/auth-audit';
 import {
   initialAppRoutes,
   initialCatalogueApps,
@@ -18,6 +20,12 @@ import {
   type MockGrant,
 } from './fixtures/company-admin';
 import { initialCompanyDatabases, type MockDatabase } from './fixtures/console-companies';
+import {
+  initialPermissions,
+  initialRoles,
+  type MockPermission,
+  type MockRole,
+} from './fixtures/roles';
 import { MOCK_USER_IDS } from './fixtures/users';
 
 export interface MockSession {
@@ -84,6 +92,11 @@ interface MockDb {
   companyDatabases: MockDatabase[];
   catalogueApps: MockApp[];
   appRoutes: Record<string, MockAppRoutes>;
+  /** Staff console user administration (`/admin/auth/...`): users, roles, the permission list and the sign-in log. */
+  adminUsers: MockAdminUser[];
+  roles: MockRole[];
+  permissions: MockPermission[];
+  authAuditLogs: MockAuthAuditLog[];
   /** The first answer of each `Idempotency-Key`, by route scope and key: the same key and body replays it. */
   idempotency: Record<string, MockIdempotentAnswer>;
 }
@@ -140,6 +153,10 @@ export const mockDb: MockDb = {
   companyDatabases: initialCompanyDatabases(),
   catalogueApps: initialCatalogueApps(),
   appRoutes: initialAppRoutes(),
+  adminUsers: initialAdminUsers(),
+  roles: initialRoles(),
+  permissions: initialPermissions(),
+  authAuditLogs: initialAuthAuditLogs(),
   idempotency: {},
 };
 
@@ -157,5 +174,9 @@ export function resetMockDb(): void {
   mockDb.companyDatabases = initialCompanyDatabases();
   mockDb.catalogueApps = initialCatalogueApps();
   mockDb.appRoutes = initialAppRoutes();
+  mockDb.adminUsers = initialAdminUsers();
+  mockDb.roles = initialRoles();
+  mockDb.permissions = initialPermissions();
+  mockDb.authAuditLogs = initialAuthAuditLogs();
   mockDb.idempotency = {};
 }

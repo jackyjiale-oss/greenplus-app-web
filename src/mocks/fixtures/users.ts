@@ -34,7 +34,7 @@ export const DEMO_EMAILS = {
 } as const;
 
 /** The permissions the API's Admin role holds by default. */
-const ADMIN_ROLE_PERMISSIONS: readonly Permission[] = [
+export const ADMIN_ROLE_PERMISSIONS: readonly Permission[] = [
   'auth.user.view',
   'auth.user.create',
   'auth.user.lock',
