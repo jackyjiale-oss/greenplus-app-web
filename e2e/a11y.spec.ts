@@ -24,6 +24,8 @@ for (const path of ['/console/login', '/forgot-password', '/does-not-exist']) {
   });
 }
 
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 /** Signed-in pages: each is opened directly, so its guard sends the visitor to sign in and back. */
 const SIGNED_IN_PAGES: { path: string; account: AccountName; heading: string }[] = [
   { path: '/console', account: 'staff', heading: 'Console' },
@@ -38,12 +40,42 @@ const SIGNED_IN_PAGES: { path: string; account: AccountName; heading: string }[]
   },
   { path: '/c/company-a/devices', account: 'companyadmin', heading: 'Devices' },
   { path: '/c/company-a/apps', account: 'companyadmin', heading: 'Apps' },
+  // The staff console, as superadmin (every permission).
+  { path: '/console/companies', account: 'superadmin', heading: 'Companies' },
+  { path: '/console/companies/company-a', account: 'superadmin', heading: 'Acme Sdn Bhd' },
+  {
+    path: '/console/companies/company-a?tab=server',
+    account: 'superadmin',
+    heading: 'Acme Sdn Bhd',
+  },
+  {
+    path: '/console/companies/company-a?tab=databases',
+    account: 'superadmin',
+    heading: 'Acme Sdn Bhd',
+  },
+  { path: '/console/companies/company-a?tab=apps', account: 'superadmin', heading: 'Acme Sdn Bhd' },
+  { path: '/console/companies/company-a/members', account: 'superadmin', heading: 'Members' },
+  { path: '/console/catalogue/apps', account: 'superadmin', heading: 'App catalogue' },
+  {
+    path: '/console/catalogue/apps/app-warehouse?tab=routes',
+    account: 'superadmin',
+    heading: 'Warehouse',
+  },
+  { path: '/console/service-clients', account: 'superadmin', heading: 'Service clients' },
+  { path: '/console/users', account: 'superadmin', heading: 'Users' },
+  { path: '/console/users/user-acme-01', account: 'superadmin', heading: 'User 01' },
+  { path: '/console/roles', account: 'superadmin', heading: 'Roles' },
+  { path: '/console/roles/role-helpdesk', account: 'superadmin', heading: 'Help desk' },
+  { path: '/console/audit/trails', account: 'superadmin', heading: 'Audit trail' },
+  { path: '/console/audit/sign-ins', account: 'superadmin', heading: 'Sign-in log' },
+  { path: '/console/deliveries', account: 'superadmin', heading: 'Deliveries' },
+  { path: '/console/files', account: 'superadmin', heading: 'Files' },
 ];
 
 for (const { path, account, heading } of SIGNED_IN_PAGES) {
   test(`${path} has no WCAG A/AA violations`, async ({ page, makeAxeBuilder }) => {
     await signIn(page, account, path);
-    await expect(page).toHaveURL(new RegExp(`${path}$`));
+    await expect(page).toHaveURL(new RegExp(`${escapeRegExp(path)}$`));
     await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
     // Wait for the page's data: no skeleton left to scan.
     await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);

@@ -72,6 +72,16 @@ The account area (`src/features/account/api/`) shows the pattern for cursor list
 
 The generated client's mutator returns only the body, so it drops the response headers. A detail read whose update needs `If-Match` therefore calls `http.get` in a feature query function, validates the body with Zod, and returns `{ data, etag }` with `etagOf(response.headers)`. The update sends `withIfMatch(etag)` through `http.put` and writes the response (and its new ETag) back with `queryClient.setQueryData`. See `src/features/account/api/profile.ts` (query key `['account', 'profile']`).
 
+### The console's calls
+
+The staff console calls the generated client (`src/api/generated`), one function per operation, named after its `operationId` in camelCase.
+
+- **Conditional updates.** A detail read keeps the ETag (as above). The update passes `withIfMatch(etag)` as the generated function's `options` argument, then invalidates the detail query; the refetch brings the new ETag. A 412 shows the stale copy with **Reload**.
+- **Idempotent creates.** `createCompany` and `addCompanyDatabase` send `{ headers: { 'Idempotency-Key': key } }`, with the key from `newIdempotencyKey()` made when the dialog opens. A retry whose outcome is unknown (5xx, network, timeout) keeps the key. After a definite 4xx refusal the dialog makes a fresh key, because the refused request created nothing and a changed body under the old key would be refused as a key reuse. The dialog cannot close while the request is pending, so a second submit cannot start a second create.
+- **Numbers.** A field typed `number | string` in the spec is coerced with `z.coerce.number()` in the boundary schema.
+- **Query keys.** Every console key starts with `'console'`: `['console', '<area>', …]`.
+- **Date filters.** The URL keeps `yyyy-MM-dd`; the request sends the instants that start and end that local day.
+
 ## Rendering async state: `QueryState`
 
 Every async view handles loading, empty, error and success. `QueryState` does it for you:

@@ -270,12 +270,25 @@ The work goes on one branch, `feat/portals`, in the web repo, with Conventional 
    - portals and guards, the two login pages, the public pages
    - `PortalShell`, the account feature and the shared widgets
 2. **Company portal:** `company-members` and `company-devices`. Done.
-3. **Console**, in order:
+3. **Console**, in order. Done:
    - companies
    - users and roles
    - catalogue and service clients
    - audit, deliveries and files
-4. **API-side touches** on the API branch. Then docs and the full E2E run.
+
+   Plan 3 refined the spec as follows:
+
+   - **Members and devices are console pages.** A company's members, a member and its devices are `/console/companies/:companyId/members`, `…/members/:memberId` and `…/devices`, linked from the company page's header. The company tabs (Overview, Server, Databases, Apps) are unchanged. The API lets an Admin act on every company's members and devices (`cloudverify.member.manage`), so the company portal's pages are reused.
+   - **The member tabs stay internal.** The console reuses the whole `MemberPage`, so `MemberAppsTab` and `MemberDevicesTab` are not exported.
+   - **The generator keeps its layout.** It still writes `paths.<name>.list` and `src/app/routes/<name>/list.tsx`. The console features are written by hand.
+   - **Files is a list only**, as the route table says. Deleting another user's file (`files.files.delete`) is not offered.
+   - **An idempotency key is renewed after a refusal.** A create keeps its `Idempotency-Key` while the outcome is unknown and gets a fresh one after a 4xx, because the refused request created nothing.
+   - **A subscription edit keeps inactive bought modules.** They show ticked with an "Inactive" label, can be unticked, and are never newly ticked, so a save does not silently remove them or members' grants.
+   - **Permission groups are translated.** The role page's group headings are translated labels; an unknown module shows its raw name.
+   - **Date filters cover whole days.** The URL keeps `yyyy-MM-dd`; the request sends the instants that start and end that local day, because the API reads a bare date as UTC midnight.
+   - **The mock keeps fixed permissions.** A demo user's roles changed in the console do not change what the mock lets that user do.
+
+4. **API-side touches** on the API branch (done in plan 1). Then docs and the full E2E run (done: `e2e/console.spec.ts`, `e2e/a11y.spec.ts`).
 
 ## Out of scope
 

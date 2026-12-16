@@ -17,6 +17,15 @@ React Router v8, in data mode (`createBrowserRouter`). The tree lives in `src/ap
 │   └── page group (element: PageBoundary = AsyncBoundary; errorElement: RouteError, inside the shell)
 │       ├── /console → ConsoleHome
 │       ├── /console/account
+│       ├── /console/companies, /console/companies/:companyId (?tab=overview|server|databases|apps)
+│       ├── /console/companies/:companyId/members, …/members/:memberId, …/devices?status=
+│       ├── /console/catalogue/apps, /console/catalogue/apps/:appId (?tab=overview|modules|routes)
+│       ├── /console/service-clients
+│       ├── /console/users, /console/users/:userId
+│       ├── /console/roles, /console/roles/:roleId
+│       ├── /console/audit/trails, /console/audit/sign-ins
+│       ├── /console/deliveries
+│       ├── /console/files
 │       ├── (plop:routes: generated pages)
 │       └── /console/* → 404
 └── /c/:companyId (RequirePortalAuth + RequirePortal(company) + RequireCompanyMembership + AppShell
@@ -45,6 +54,29 @@ navigate(paths.company.login(location.pathname));
 ```
 
 Each builder carries its `.pattern` (e.g. `/c/:companyId/account`), which only the router uses. The portals' paths are grouped: `paths.console.*` for the staff console, `paths.company.*` for the company admin portal and `paths.public.*` for the email-link pages. `paths.test.ts` checks that every builder matches its pattern.
+
+### The console routes
+
+Every route below is a thin module in `src/app/routes/console/` that wraps its feature in `<RequirePermission>`. The builders are `paths.console.*`, each id segment passed through `encodeURIComponent`.
+
+| Builder                              | Path                                              | Permission                                       |
+| ------------------------------------ | ------------------------------------------------- | ------------------------------------------------ |
+| `companies()`                        | `/console/companies`                              | `cloudverify.company.view`                       |
+| `company(companyId)`                 | `/console/companies/:companyId`                   | same                                             |
+| `companyMembers(companyId)`          | `/console/companies/:companyId/members`           | same to read, `cloudverify.member.manage` to act |
+| `companyMember(companyId, memberId)` | `/console/companies/:companyId/members/:memberId` | same                                             |
+| `companyDevices(companyId, status?)` | `/console/companies/:companyId/devices`           | same; `?status=` only when it is not `Pending`   |
+| `catalogueApps()`                    | `/console/catalogue/apps`                         | `cloudverify.company.view`                       |
+| `catalogueApp(appId)`                | `/console/catalogue/apps/:appId`                  | same                                             |
+| `serviceClients()`                   | `/console/service-clients`                        | `cloudverify.service_client.manage`              |
+| `users()`, `user(userId)`            | `/console/users`, `/console/users/:userId`        | `auth.user.view`                                 |
+| `roles()`, `role(roleId)`            | `/console/roles`, `/console/roles/:roleId`        | `auth.role.view`                                 |
+| `auditTrails()`                      | `/console/audit/trails`                           | `audit.trails.view`                              |
+| `signIns()`                          | `/console/audit/sign-ins`                         | `auth.audit.view`                                |
+| `deliveries()`                       | `/console/deliveries`                             | `notifications.delivery.view`                    |
+| `files()`                            | `/console/files`                                  | `files.files.view`                               |
+
+The sidebar shows these in the order of `consoleNavigation` (Companies, App catalogue, Service clients, Users, Roles, Audit trail, Sign-in log, Deliveries, Files) and hides an entry the user lacks the permission for. A tab, a filter and a page's cursor live in the query string, so a link keeps them. A company's tab is `?tab=`, absent for Overview. The generator still writes `paths.<name>.list` and `src/app/routes/<name>/list.tsx`; the console areas above were written by hand because each needs the generated client, its own filters and mocks.
 
 ## Where to fetch data
 
