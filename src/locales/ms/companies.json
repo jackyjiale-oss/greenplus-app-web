@@ -41,5 +41,96 @@
     "address": "Alamat",
     "submit": "Cipta syarikat",
     "done": "Syarikat telah dicipta."
+  },
+  "company": {
+    "tabs": {
+      "overview": "Ringkasan",
+      "server": "Pelayan",
+      "databases": "Pangkalan data"
+    },
+    "actions": {
+      "members": "Ahli",
+      "devices": "Peranti",
+      "disable": "Lumpuhkan",
+      "enable": "Dayakan",
+      "edit": "Sunting"
+    },
+    "done": {
+      "disable": "Syarikat dilumpuhkan.",
+      "enable": "Syarikat didayakan."
+    },
+    "disable": {
+      "title": "Lumpuhkan syarikat",
+      "description": "Kakitangan dan peranti {{name}} tidak dapat menggunakan aplikasinya sehingga ia didayakan semula. Nyatakan sebabnya.",
+      "confirm": "Lumpuhkan syarikat"
+    },
+    "notFound": {
+      "title": "Syarikat tidak ditemui",
+      "description": "Syarikat ini tidak wujud atau telah dipadamkan.",
+      "back": "Kembali ke Syarikat"
+    },
+    "details": {
+      "code": "Kod",
+      "name": "Nama",
+      "registrationNumber": "Nombor pendaftaran",
+      "email": "E-mel",
+      "phoneNumber": "Nombor telefon",
+      "address": "Alamat",
+      "status": "Status",
+      "reason": "Sebab",
+      "statusChanged": "Status diubah",
+      "created": "Dicipta",
+      "changedBy": "{{when}} oleh {{who}}"
+    }
+  },
+  "edit": {
+    "title": "Sunting syarikat",
+    "description": "Ubah butiran syarikat. Kodnya tidak boleh diubah.",
+    "submit": "Simpan perubahan",
+    "saved": "Syarikat disimpan.",
+    "reload": "Muat semula"
+  },
+  "server": {
+    "server": "Pelayan",
+    "changed": "Log masuk diubah",
+    "none": "Belum ada log masuk pelayan.",
+    "set": "Tetapkan rentetan sambungan",
+    "replace": "Gantikan rentetan sambungan",
+    "description": "Rentetan sambungan disulitkan apabila disimpan dan tidak boleh dipaparkan lagi.",
+    "connectionString": "Rentetan sambungan",
+    "submit": "Simpan rentetan sambungan",
+    "saved": "Rentetan sambungan disimpan."
+  },
+  "databases": {
+    "label": "Pangkalan data",
+    "empty": "Belum ada pangkalan data.",
+    "add": "Tambah pangkalan data",
+    "edit": "Sunting",
+    "editNamed": "Sunting {{name}}",
+    "columns": {
+      "code": "Kod",
+      "databaseName": "Nama pangkalan data",
+      "label": "Label",
+      "status": "Status",
+      "actions": "Tindakan"
+    },
+    "status": {
+      "Active": "Aktif",
+      "Inactive": "Tidak aktif"
+    }
+  },
+  "databaseDialog": {
+    "addTitle": "Tambah pangkalan data",
+    "addDescription": "Tambah pangkalan data pada pelayan syarikat ini.",
+    "addSubmit": "Tambah pangkalan data",
+    "added": "Pangkalan data ditambah.",
+    "editTitle": "Sunting pangkalan data",
+    "editDescription": "Pangkalan data {{code}}. Kodnya tidak pernah diubah.",
+    "saved": "Pangkalan data disimpan.",
+    "code": "Kod",
+    "databaseName": "Nama pangkalan data",
+    "label": "Label",
+    "active": "Aktif",
+    "nameChars": "Tidak boleh mengandungi ; = tanda petikan atau kurungan"
   }
 }

@@ -41,5 +41,96 @@
     "address": "地址",
     "submit": "创建公司",
     "done": "公司已创建。"
+  },
+  "company": {
+    "tabs": {
+      "overview": "概览",
+      "server": "服务器",
+      "databases": "数据库"
+    },
+    "actions": {
+      "members": "成员",
+      "devices": "设备",
+      "disable": "停用",
+      "enable": "启用",
+      "edit": "编辑"
+    },
+    "done": {
+      "disable": "公司已停用。",
+      "enable": "公司已启用。"
+    },
+    "disable": {
+      "title": "停用公司",
+      "description": "在重新启用之前，{{name}} 的员工和设备将无法使用其应用。请说明原因。",
+      "confirm": "停用公司"
+    },
+    "notFound": {
+      "title": "未找到公司",
+      "description": "该公司不存在或已被删除。",
+      "back": "返回公司列表"
+    },
+    "details": {
+      "code": "代码",
+      "name": "名称",
+      "registrationNumber": "注册号",
+      "email": "电子邮件",
+      "phoneNumber": "电话号码",
+      "address": "地址",
+      "status": "状态",
+      "reason": "原因",
+      "statusChanged": "状态变更",
+      "created": "创建时间",
+      "changedBy": "{{when}}，由 {{who}}"
+    }
+  },
+  "edit": {
+    "title": "编辑公司",
+    "description": "修改公司资料。公司代码不可更改。",
+    "submit": "保存更改",
+    "saved": "公司已保存。",
+    "reload": "重新加载"
+  },
+  "server": {
+    "server": "服务器",
+    "changed": "登录信息变更",
+    "none": "尚未设置服务器登录。",
+    "set": "设置连接字符串",
+    "replace": "替换连接字符串",
+    "description": "连接字符串在保存时会被加密，之后无法再显示。",
+    "connectionString": "连接字符串",
+    "submit": "保存连接字符串",
+    "saved": "连接字符串已保存。"
+  },
+  "databases": {
+    "label": "数据库",
+    "empty": "暂无数据库。",
+    "add": "添加数据库",
+    "edit": "编辑",
+    "editNamed": "编辑 {{name}}",
+    "columns": {
+      "code": "代码",
+      "databaseName": "数据库名称",
+      "label": "标签",
+      "status": "状态",
+      "actions": "操作"
+    },
+    "status": {
+      "Active": "启用",
+      "Inactive": "未启用"
+    }
+  },
+  "databaseDialog": {
+    "addTitle": "添加数据库",
+    "addDescription": "在该公司的服务器上添加数据库。",
+    "addSubmit": "添加数据库",
+    "added": "数据库已添加。",
+    "editTitle": "编辑数据库",
+    "editDescription": "数据库 {{code}}。其代码不可更改。",
+    "saved": "数据库已保存。",
+    "code": "代码",
+    "databaseName": "数据库名称",
+    "label": "标签",
+    "active": "启用",
+    "nameChars": "不能包含 ; = 引号或括号"
   }
 }

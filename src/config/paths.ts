@@ -61,6 +61,17 @@ export const paths = {
       '/console/companies/:companyId',
       (companyId: string) => `/console/companies/${encodeURIComponent(companyId)}`,
     ),
+    companyMembers: route(
+      '/console/companies/:companyId/members',
+      (companyId: string) => `/console/companies/${encodeURIComponent(companyId)}/members`,
+    ),
+    companyDevices: route(
+      '/console/companies/:companyId/devices',
+      (companyId: string, status?: string) =>
+        `/console/companies/${encodeURIComponent(companyId)}/devices${
+          status && status !== 'Pending' ? `?${new URLSearchParams({ status }).toString()}` : ''
+        }`,
+    ),
   },
   // plop:paths
 };

@@ -41,5 +41,96 @@
     "address": "Address",
     "submit": "Create company",
     "done": "Company created."
+  },
+  "company": {
+    "tabs": {
+      "overview": "Overview",
+      "server": "Server",
+      "databases": "Databases"
+    },
+    "actions": {
+      "members": "Members",
+      "devices": "Devices",
+      "disable": "Disable",
+      "enable": "Enable",
+      "edit": "Edit"
+    },
+    "done": {
+      "disable": "Company disabled.",
+      "enable": "Company enabled."
+    },
+    "disable": {
+      "title": "Disable company",
+      "description": "Staff and devices of {{name}} can no longer use its apps until it is enabled again. Say why.",
+      "confirm": "Disable company"
+    },
+    "notFound": {
+      "title": "Company not found",
+      "description": "This company does not exist or was removed.",
+      "back": "Back to Companies"
+    },
+    "details": {
+      "code": "Code",
+      "name": "Name",
+      "registrationNumber": "Registration number",
+      "email": "Email",
+      "phoneNumber": "Phone number",
+      "address": "Address",
+      "status": "Status",
+      "reason": "Reason",
+      "statusChanged": "Status changed",
+      "created": "Created",
+      "changedBy": "{{when}} by {{who}}"
+    }
+  },
+  "edit": {
+    "title": "Edit company",
+    "description": "Change the company's details. Its code can't be changed.",
+    "submit": "Save changes",
+    "saved": "Company saved.",
+    "reload": "Reload"
+  },
+  "server": {
+    "server": "Server",
+    "changed": "Login changed",
+    "none": "No server login yet.",
+    "set": "Set connection string",
+    "replace": "Replace connection string",
+    "description": "The connection string is encrypted when saved and can't be shown again.",
+    "connectionString": "Connection string",
+    "submit": "Save connection string",
+    "saved": "Connection string saved."
+  },
+  "databases": {
+    "label": "Databases",
+    "empty": "No databases yet.",
+    "add": "Add database",
+    "edit": "Edit",
+    "editNamed": "Edit {{name}}",
+    "columns": {
+      "code": "Code",
+      "databaseName": "Database name",
+      "label": "Label",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "status": {
+      "Active": "Active",
+      "Inactive": "Inactive"
+    }
+  },
+  "databaseDialog": {
+    "addTitle": "Add database",
+    "addDescription": "Add a database on this company's server.",
+    "addSubmit": "Add database",
+    "added": "Database added.",
+    "editTitle": "Edit database",
+    "editDescription": "Database {{code}}. Its code is never changed.",
+    "saved": "Database saved.",
+    "code": "Code",
+    "databaseName": "Database name",
+    "label": "Label",
+    "active": "Active",
+    "nameChars": "Can't contain ; = quotes or brackets"
   }
 }
