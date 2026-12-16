@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { z } from 'zod';
@@ -9,39 +9,30 @@ import { PageHeader } from '@/components/layout';
 import { Button } from '@/components/ui/button';
 import { CursorTable } from '@/components/ui/cursor-table';
 import { createDataTableColumnHelper } from '@/components/ui/data-table';
-import { Label } from '@/components/ui/label';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { paths } from '@/config/paths';
 import { useAuth } from '@/core/auth';
-import { useCursorPagination } from '@/hooks/use-cursor-pagination';
-import { useUrlState } from '@/hooks/use-url-state';
 import { formatDateTime } from '@/lib/format';
 
 import { signInsQueryOptions } from '../api/sign-ins';
 import { AUTH_EVENT_TYPES } from '../constants';
+import { useAuditFilters } from '../hooks/use-audit-filters';
+import { useExpandedRows } from '../hooks/use-expanded-rows';
+import { dayParam } from '../lib/date-range';
 import type { SignInEntry } from '../types';
+import { AllSelect } from './all-select';
 import { DateRangeFilter } from './date-range-filter';
 import { TextFilter } from './text-filter';
-
-const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
 /** Filters in the URL. An unknown event, result or date parses to `undefined`, which is "All" or unset. */
 const urlShape = {
   userId: z.string().optional(),
   eventType: z.enum(AUTH_EVENT_TYPES).optional(),
   succeeded: z.enum(['true', 'false']).optional(),
-  from: day.optional(),
-  to: day.optional(),
+  from: dayParam,
+  to: dayParam,
 } satisfies Record<string, z.ZodType>;
 
-const ALL = 'all';
 const RESULT_TONE = { succeeded: 'success', failed: 'danger' } as const;
 
 const column = createDataTableColumnHelper<SignInEntry>();
@@ -52,19 +43,10 @@ export function SignInsPage() {
   const { t } = useTranslation('audit');
   const { hasPermission } = useAuth();
   const canViewUsers = hasPermission('auth.user.view');
-  const [filters, setUrlState] = useUrlState(urlShape);
+  const { filters, setFilters, pagination, rangeInvalid } = useAuditFilters(urlShape);
   const { userId, eventType, succeeded, from, to } = filters;
-  const pagination = useCursorPagination({ defaultSort: '-occurredAt' });
-  const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
+  const { expanded, toggle } = useExpandedRows();
 
-  /** A change of any filter returns to the first page. */
-  const setFilters = (update: Parameters<typeof setUrlState>[0]) => {
-    setUrlState(update);
-    pagination.reset();
-  };
-
-  // To before From: nothing is requested, and the message shows next to To.
-  const rangeInvalid = from !== undefined && to !== undefined && to < from;
   const query = useQuery({
     ...signInsQueryOptions({
       ...pagination.params,
@@ -138,11 +120,7 @@ export function SignInsPage() {
                     size="sm"
                     aria-expanded={open}
                     onClick={() => {
-                      setExpanded((current) => {
-                        const next = new Set(current);
-                        if (!next.delete(id)) next.add(id);
-                        return next;
-                      });
+                      toggle(id);
                     }}
                   >
                     {open ? t('signIns.hideDetails') : t('signIns.showDetails')}
@@ -161,7 +139,7 @@ export function SignInsPage() {
           },
         }),
       ]),
-    [t, canViewUsers, expanded],
+    [t, canViewUsers, expanded, toggle],
   );
 
   return (
@@ -176,47 +154,28 @@ export function SignInsPage() {
             setFilters({ userId: next });
           }}
         />
-        <div className="grid min-w-56 gap-2">
-          <Label htmlFor="sign-in-event">{t('filters.event')}</Label>
-          <Select
-            value={eventType ?? ALL}
-            onValueChange={(next) => {
-              setFilters({ eventType: next === ALL ? null : z.enum(AUTH_EVENT_TYPES).parse(next) });
-            }}
-          >
-            <SelectTrigger id="sign-in-event" className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={ALL}>{t('filters.all')}</SelectItem>
-              {AUTH_EVENT_TYPES.map((value) => (
-                <SelectItem key={value} value={value}>
-                  {value}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        <div className="grid min-w-44 gap-2">
-          <Label htmlFor="sign-in-result">{t('filters.result')}</Label>
-          <Select
-            value={succeeded ?? ALL}
-            onValueChange={(next) => {
-              setFilters({
-                succeeded: next === ALL ? null : z.enum(['true', 'false']).parse(next),
-              });
-            }}
-          >
-            <SelectTrigger id="sign-in-result" className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={ALL}>{t('filters.all')}</SelectItem>
-              <SelectItem value="true">{t('result.succeeded')}</SelectItem>
-              <SelectItem value="false">{t('result.failed')}</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
+        <AllSelect
+          id="sign-in-event"
+          label={t('filters.event')}
+          className="min-w-56"
+          value={eventType}
+          options={AUTH_EVENT_TYPES.map((value) => ({ value, label: value }))}
+          onChange={(next) => {
+            setFilters({ eventType: next === null ? null : z.enum(AUTH_EVENT_TYPES).parse(next) });
+          }}
+        />
+        <AllSelect
+          id="sign-in-result"
+          label={t('filters.result')}
+          value={succeeded}
+          options={[
+            { value: 'true', label: t('result.succeeded') },
+            { value: 'false', label: t('result.failed') },
+          ]}
+          onChange={(next) => {
+            setFilters({ succeeded: next === null ? null : z.enum(['true', 'false']).parse(next) });
+          }}
+        />
         <DateRangeFilter from={from} to={to} invalid={rangeInvalid} onChange={setFilters} />
       </div>
       {rangeInvalid ? null : query.data === undefined && query.isError ? (

@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { z } from 'zod';
@@ -9,29 +9,21 @@ import { PageHeader } from '@/components/layout';
 import { Button } from '@/components/ui/button';
 import { CursorTable } from '@/components/ui/cursor-table';
 import { createDataTableColumnHelper } from '@/components/ui/data-table';
-import { Label } from '@/components/ui/label';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { paths } from '@/config/paths';
 import { useAuth } from '@/core/auth';
-import { useCursorPagination } from '@/hooks/use-cursor-pagination';
-import { useUrlState } from '@/hooks/use-url-state';
 import { formatDateTime } from '@/lib/format';
 
 import { auditTrailsQueryOptions } from '../api/trails';
 import { ENTITY_CHANGE_ACTIONS } from '../constants';
+import { useAuditFilters } from '../hooks/use-audit-filters';
+import { useExpandedRows } from '../hooks/use-expanded-rows';
+import { dayParam } from '../lib/date-range';
 import { entityChangeActionSchema } from '../schemas/trail';
 import type { AuditTrailEntry } from '../types';
+import { AllSelect } from './all-select';
 import { ChangesTable } from './changes-table';
 import { DateRangeFilter } from './date-range-filter';
 import { TextFilter } from './text-filter';
-
-const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
 /** Filters in the URL. An unknown action or date parses to `undefined`, which is "All" or unset. */
 const urlShape = {
@@ -40,11 +32,9 @@ const urlShape = {
   entityId: z.string().optional(),
   userId: z.string().optional(),
   action: entityChangeActionSchema.optional(),
-  from: day.optional(),
-  to: day.optional(),
+  from: dayParam,
+  to: dayParam,
 } satisfies Record<string, z.ZodType>;
-
-const ALL = 'all';
 
 const column = createDataTableColumnHelper<AuditTrailEntry>();
 const getRowId = (row: AuditTrailEntry) => row.id;
@@ -54,21 +44,10 @@ export function AuditTrailsPage() {
   const { t } = useTranslation('audit');
   const { hasPermission } = useAuth();
   const canViewUsers = hasPermission('auth.user.view');
-  const [filters, setUrlState] = useUrlState(urlShape);
+  const { filters, setFilters, pagination, rangeInvalid } = useAuditFilters(urlShape);
   const { module, entityType, entityId, userId, action, from, to } = filters;
-  const pagination = useCursorPagination({ defaultSort: '-occurredAt' });
-  // The ids of the rows whose changes are open. Kept here, not in the query, so paging a row's neighbour
-  // open or closed neither refetches nor closes it.
-  const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
+  const { expanded, toggle } = useExpandedRows();
 
-  /** A change of any filter returns to the first page. */
-  const setFilters = (update: Parameters<typeof setUrlState>[0]) => {
-    setUrlState(update);
-    pagination.reset();
-  };
-
-  // To before From: nothing is requested, and the message shows next to To.
-  const rangeInvalid = from !== undefined && to !== undefined && to < from;
   const query = useQuery({
     ...auditTrailsQueryOptions({
       ...pagination.params,
@@ -145,11 +124,7 @@ export function AuditTrailsPage() {
                     size="sm"
                     aria-expanded={open}
                     onClick={() => {
-                      setExpanded((current) => {
-                        const next = new Set(current);
-                        if (!next.delete(id)) next.add(id);
-                        return next;
-                      });
+                      toggle(id);
                     }}
                   >
                     {open ? t('trails.hideChanges') : t('trails.showChanges')}
@@ -161,7 +136,7 @@ export function AuditTrailsPage() {
           },
         }),
       ]),
-    [t, canViewUsers, expanded],
+    [t, canViewUsers, expanded, toggle],
   );
 
   return (
@@ -200,27 +175,15 @@ export function AuditTrailsPage() {
             setFilters({ userId: next });
           }}
         />
-        <div className="grid min-w-44 gap-2">
-          <Label htmlFor="trail-action">{t('filters.action')}</Label>
-          <Select
-            value={action ?? ALL}
-            onValueChange={(next) => {
-              setFilters({ action: next === ALL ? null : entityChangeActionSchema.parse(next) });
-            }}
-          >
-            <SelectTrigger id="trail-action" className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={ALL}>{t('filters.all')}</SelectItem>
-              {ENTITY_CHANGE_ACTIONS.map((value) => (
-                <SelectItem key={value} value={value}>
-                  {t(`actions.${value}`)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
+        <AllSelect
+          id="trail-action"
+          label={t('filters.action')}
+          value={action}
+          options={ENTITY_CHANGE_ACTIONS.map((value) => ({ value, label: t(`actions.${value}`) }))}
+          onChange={(next) => {
+            setFilters({ action: next === null ? null : entityChangeActionSchema.parse(next) });
+          }}
+        />
         <DateRangeFilter from={from} to={to} invalid={rangeInvalid} onChange={setFilters} />
       </div>
       {rangeInvalid ? null : query.data === undefined && query.isError ? (

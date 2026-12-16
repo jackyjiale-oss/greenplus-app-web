@@ -1,11 +1,13 @@
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import {
   AUTH_EVENT_TYPES as MOCK_EVENT_TYPES,
   initialAuthAuditLogs,
 } from '@/mocks/fixtures/auth-audit';
-import { render, screen, within } from '@/test/render';
+import { server } from '@/mocks/server';
+import { mePermissions } from '@/test/permissions';
+import { render, screen, waitFor, within } from '@/test/render';
 
 import { AUTH_EVENT_TYPES } from '../constants';
 import { SignInsPage } from './sign-ins-page';
@@ -22,6 +24,10 @@ const dataRows = () => screen.getAllByRole('row').slice(1);
 const all = initialAuthAuditLogs();
 
 describe('sign-in log page', () => {
+  afterEach(() => {
+    server.events.removeAllListeners();
+  });
+
   it('offers the same event types as the mock accepts', () => {
     expect([...AUTH_EVENT_TYPES]).toEqual([...MOCK_EVENT_TYPES]);
   });
@@ -55,5 +61,46 @@ describe('sign-in log page', () => {
     await user.click(screen.getAllByRole('button', { name: 'Show details' })[0]!);
     expect(screen.getAllByText(/Mozilla\/5\.0/)[0]).toBeVisible();
     expect(screen.getAllByText(/totp/)[0]).toBeVisible();
+  });
+
+  it('a To date before From is refused before sending', async () => {
+    const requests: string[] = [];
+    server.events.on('request:start', ({ request }) => {
+      if (request.url.includes('/admin/auth/audit-logs')) requests.push(request.url);
+    });
+    renderPage('?from=2026-12-10&to=2026-12-05');
+    expect(await screen.findByText('To must not be earlier than From.')).toBeVisible();
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    expect(requests).toEqual([]);
+    expect(screen.queryByText('30 total')).not.toBeInTheDocument();
+  });
+
+  it('a user id links to the user with auth.user.view', async () => {
+    renderPage();
+    await screen.findByText('30 total');
+    expect(screen.getAllByRole('link', { name: 'user-superadmin' })[0]).toHaveAttribute(
+      'href',
+      '/console/users/user-superadmin',
+    );
+  });
+
+  it('a user id is plain text without auth.user.view', async () => {
+    server.use(mePermissions(['auth.audit.view']));
+    renderPage();
+    await screen.findByText('30 total');
+    await waitFor(() => {
+      expect(screen.getAllByText('user-superadmin').length).toBeGreaterThan(0);
+    });
+    expect(screen.queryByRole('link', { name: 'user-superadmin' })).not.toBeInTheDocument();
+  });
+
+  it('typing a user id lands in the URL after the debounce and returns to the first page', async () => {
+    const user = userEvent.setup();
+    const { router } = renderPage('?cursor=abc&userId=');
+    await user.type(await screen.findByRole('textbox', { name: 'User id' }), 'user-staff');
+    const expected = all.filter((l) => l.userId === 'user-staff').length;
+    await screen.findByText(`${expected} total`);
+    expect(router.state.location.search).toContain('userId=user-staff');
+    expect(router.state.location.search).not.toContain('cursor=');
   });
 });

@@ -1,6 +1,7 @@
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
+import { mockDb } from '@/mocks/db';
 import { initialAuditTrails } from '@/mocks/fixtures/audit-trails';
 import { server } from '@/mocks/server';
 import { mePermissions } from '@/test/permissions';
@@ -20,6 +21,10 @@ const dataRows = () => screen.getAllByRole('row').slice(1);
 const all = initialAuditTrails();
 
 describe('audit trail page', () => {
+  afterEach(() => {
+    server.events.removeAllListeners();
+  });
+
   it('lists the trail newest first and filters by entity type Company', async () => {
     const user = userEvent.setup();
     const { router } = renderPage();
@@ -71,7 +76,19 @@ describe('audit trail page', () => {
     await new Promise((resolve) => setTimeout(resolve, 400));
     expect(requests).toEqual([]);
     expect(screen.queryByText('25 total')).not.toBeInTheDocument();
-    server.events.removeAllListeners();
+  });
+
+  it('To = 10 December still returns an entry from 12:00 local on the 10th', async () => {
+    const base = mockDb.auditTrails[0]!;
+    mockDb.auditTrails.push({
+      ...base,
+      id: 999,
+      entityId: 'noon-entry',
+      occurredAt: new Date(2026, 11, 10, 12, 0).toISOString(),
+    });
+    renderPage('?entityId=noon-entry&from=2026-12-10&to=2026-12-10');
+    await screen.findByText('1 total');
+    expect(dataRows()[0]).toHaveTextContent('noon-entry');
   });
 
   it('a user id links to the user only with auth.user.view', async () => {

@@ -5,6 +5,7 @@ import { listAuditLogs } from '@/api/generated/endpoints/auth-administration/aut
 import { type CursorPage, toCursorPage } from '@/core/api';
 import type { CursorParams } from '@/hooks/use-cursor-pagination';
 
+import { dayRangeParams } from '../lib/date-range';
 import { signInEntrySchema } from '../schemas/trail';
 import type { SignInEntry } from '../types';
 
@@ -16,7 +17,7 @@ export interface SignInFilters {
   userId?: string;
   eventType?: string;
   succeeded?: boolean;
-  /** `yyyy-MM-dd`, inclusive. */
+  /** `yyyy-MM-dd`, a whole local day: the request sends the local start of From and the local end of To. */
   from?: string;
   to?: string;
 }
@@ -26,7 +27,11 @@ export function signInsQueryOptions(params: CursorParams & SignInFilters) {
   return queryOptions({
     queryKey: [...signInsQueryKey, 'list', params],
     queryFn: async ({ signal }): Promise<CursorPage<SignInEntry>> => {
-      const raw = await listAuditLogs(params, undefined, signal);
+      const raw = await listAuditLogs(
+        { ...params, ...dayRangeParams(params.from, params.to) },
+        undefined,
+        signal,
+      );
       return toCursorPage({ ...raw, items: signInsSchema.parse(raw.items) });
     },
     placeholderData: (previous) => previous,
