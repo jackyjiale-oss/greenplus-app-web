@@ -1,0 +1,45 @@
+{
+  "list": {
+    "title": "Syarikat",
+    "description": "Setiap syarikat yang menggunakan GreenPlus.",
+    "label": "Syarikat",
+    "empty": "Tiada syarikat sepadan dengan penapis ini.",
+    "create": "Cipta syarikat",
+    "filters": {
+      "search": "Cari",
+      "searchPlaceholder": "Kod atau nama",
+      "status": "Status",
+      "sort": "Isih mengikut"
+    },
+    "status": {
+      "all": "Semua",
+      "Active": "Aktif",
+      "Disabled": "Dilumpuhkan"
+    },
+    "sort": {
+      "name": "Nama A–Z",
+      "-name": "Nama Z–A",
+      "-createdAt": "Terbaharu",
+      "createdAt": "Terlama"
+    },
+    "columns": {
+      "code": "Kod",
+      "name": "Nama",
+      "status": "Status",
+      "created": "Dicipta"
+    }
+  },
+  "create": {
+    "title": "Cipta syarikat",
+    "description": "Tambah syarikat. Anda boleh menyediakan pelayan, pangkalan data dan aplikasinya di halamannya selepas ini.",
+    "code": "Kod",
+    "codeHint": "Huruf dan digit; disimpan dalam huruf besar dan tidak boleh diubah.",
+    "name": "Nama",
+    "registrationNumber": "Nombor pendaftaran",
+    "email": "E-mel",
+    "phoneNumber": "Nombor telefon",
+    "address": "Alamat",
+    "submit": "Cipta syarikat",
+    "done": "Syarikat telah dicipta."
+  }
+}

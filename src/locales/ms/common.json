@@ -87,6 +87,7 @@
     "members": "Ahli",
     "devices": "Peranti",
     "apps": "Aplikasi",
+    "companies": "Syarikat",
     "users": "Pengguna"
   },
   "a11y": {
@@ -128,6 +129,7 @@
     "forgotPassword": "Lupa kata laluan",
     "resetPassword": "Tetapkan kata laluan anda",
     "confirmEmail": "Sahkan e-mel",
+    "companies": "Syarikat",
     "consoleHome": "Konsol",
     "selectCompany": "Pilih syarikat",
     "overview": "Gambaran keseluruhan",

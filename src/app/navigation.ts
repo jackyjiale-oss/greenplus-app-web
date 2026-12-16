@@ -1,5 +1,5 @@
 import type { NavItem } from '@/components/layout';
-import { Apps, Dashboard, Devices, Home, Members } from '@/components/ui/icons';
+import { Apps, Company, Dashboard, Devices, Home, Members } from '@/components/ui/icons';
 import { paths } from '@/config/paths';
 // plop:nav-imports
 
@@ -9,6 +9,12 @@ import { paths } from '@/config/paths';
  */
 export const consoleNavigation: NavItem[] = [
   { labelKey: 'nav.home', icon: Home, to: paths.console.home(), end: true },
+  {
+    labelKey: 'nav.companies',
+    icon: Company,
+    to: paths.console.companies(),
+    permission: 'cloudverify.company.view',
+  },
   // plop:nav
 ];
 

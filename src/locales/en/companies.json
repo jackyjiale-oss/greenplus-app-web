@@ -1,0 +1,45 @@
+{
+  "list": {
+    "title": "Companies",
+    "description": "Every company that uses GreenPlus.",
+    "label": "Companies",
+    "empty": "No companies match these filters.",
+    "create": "Create company",
+    "filters": {
+      "search": "Search",
+      "searchPlaceholder": "Code or name",
+      "status": "Status",
+      "sort": "Sort by"
+    },
+    "status": {
+      "all": "All",
+      "Active": "Active",
+      "Disabled": "Disabled"
+    },
+    "sort": {
+      "name": "Name A–Z",
+      "-name": "Name Z–A",
+      "-createdAt": "Newest",
+      "createdAt": "Oldest"
+    },
+    "columns": {
+      "code": "Code",
+      "name": "Name",
+      "status": "Status",
+      "created": "Created"
+    }
+  },
+  "create": {
+    "title": "Create company",
+    "description": "Add a company. You can set up its server, databases and apps on its page afterwards.",
+    "code": "Code",
+    "codeHint": "Letters and digits; saved in capitals and never changed.",
+    "name": "Name",
+    "registrationNumber": "Registration number",
+    "email": "Email",
+    "phoneNumber": "Phone number",
+    "address": "Address",
+    "submit": "Create company",
+    "done": "Company created."
+  }
+}

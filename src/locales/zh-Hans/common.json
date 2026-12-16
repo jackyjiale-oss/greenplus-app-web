@@ -87,6 +87,7 @@
     "members": "成员",
     "devices": "设备",
     "apps": "应用",
+    "companies": "公司",
     "users": "用户"
   },
   "a11y": {
@@ -128,6 +129,7 @@
     "forgotPassword": "忘记密码",
     "resetPassword": "设置密码",
     "confirmEmail": "确认电子邮箱",
+    "companies": "公司",
     "consoleHome": "控制台",
     "selectCompany": "选择公司",
     "overview": "概览",

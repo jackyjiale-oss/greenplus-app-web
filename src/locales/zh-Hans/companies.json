@@ -1,0 +1,45 @@
+{
+  "list": {
+    "title": "公司",
+    "description": "所有使用 GreenPlus 的公司。",
+    "label": "公司",
+    "empty": "没有符合这些筛选条件的公司。",
+    "create": "创建公司",
+    "filters": {
+      "search": "搜索",
+      "searchPlaceholder": "代码或名称",
+      "status": "状态",
+      "sort": "排序方式"
+    },
+    "status": {
+      "all": "全部",
+      "Active": "启用",
+      "Disabled": "已停用"
+    },
+    "sort": {
+      "name": "名称 A–Z",
+      "-name": "名称 Z–A",
+      "-createdAt": "最新",
+      "createdAt": "最早"
+    },
+    "columns": {
+      "code": "代码",
+      "name": "名称",
+      "status": "状态",
+      "created": "创建时间"
+    }
+  },
+  "create": {
+    "title": "创建公司",
+    "description": "添加一家公司。之后可在其页面设置服务器、数据库和应用。",
+    "code": "代码",
+    "codeHint": "字母和数字；以大写保存，且不可更改。",
+    "name": "名称",
+    "registrationNumber": "注册号",
+    "email": "电子邮箱",
+    "phoneNumber": "电话号码",
+    "address": "地址",
+    "submit": "创建公司",
+    "done": "公司已创建。"
+  }
+}

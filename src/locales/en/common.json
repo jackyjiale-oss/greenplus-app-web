@@ -87,6 +87,7 @@
     "members": "Members",
     "devices": "Devices",
     "apps": "Apps",
+    "companies": "Companies",
     "users": "Users"
   },
   "a11y": {
@@ -128,6 +129,7 @@
     "forgotPassword": "Forgot password",
     "resetPassword": "Set your password",
     "confirmEmail": "Confirm email",
+    "companies": "Companies",
     "consoleHome": "Console",
     "selectCompany": "Choose a company",
     "overview": "Overview",

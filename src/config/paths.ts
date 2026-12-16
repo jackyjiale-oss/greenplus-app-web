@@ -56,6 +56,11 @@ export const paths = {
     login: route('/console/login', (returnTo?: string) => withReturnTo('/console/login', returnTo)),
     home: route('/console', () => '/console'),
     account: route('/console/account', () => '/console/account'),
+    companies: route('/console/companies', () => '/console/companies'),
+    company: route(
+      '/console/companies/:companyId',
+      (companyId: string) => `/console/companies/${encodeURIComponent(companyId)}`,
+    ),
   },
   // plop:paths
 };

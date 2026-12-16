@@ -2,6 +2,7 @@ import type { Locale } from '@/config/constants';
 import enAccount from '@/locales/en/account.json';
 import enAuth from '@/locales/en/auth.json';
 import enCommon from '@/locales/en/common.json';
+import enCompanies from '@/locales/en/companies.json';
 import enCompanyDevices from '@/locales/en/companyDevices.json';
 import enCompanyMembers from '@/locales/en/companyMembers.json';
 import enErrors from '@/locales/en/errors.json';
@@ -9,6 +10,7 @@ import enValidation from '@/locales/en/validation.json';
 import msAccount from '@/locales/ms/account.json';
 import msAuth from '@/locales/ms/auth.json';
 import msCommon from '@/locales/ms/common.json';
+import msCompanies from '@/locales/ms/companies.json';
 import msCompanyDevices from '@/locales/ms/companyDevices.json';
 import msCompanyMembers from '@/locales/ms/companyMembers.json';
 import msErrors from '@/locales/ms/errors.json';
@@ -16,6 +18,7 @@ import msValidation from '@/locales/ms/validation.json';
 import zhHansAccount from '@/locales/zh-Hans/account.json';
 import zhHansAuth from '@/locales/zh-Hans/auth.json';
 import zhHansCommon from '@/locales/zh-Hans/common.json';
+import zhHansCompanies from '@/locales/zh-Hans/companies.json';
 import zhHansCompanyDevices from '@/locales/zh-Hans/companyDevices.json';
 import zhHansCompanyMembers from '@/locales/zh-Hans/companyMembers.json';
 import zhHansErrors from '@/locales/zh-Hans/errors.json';
@@ -27,6 +30,7 @@ const en = {
   account: enAccount,
   auth: enAuth,
   common: enCommon,
+  companies: enCompanies,
   companyDevices: enCompanyDevices,
   companyMembers: enCompanyMembers,
   errors: enErrors,
@@ -43,6 +47,7 @@ const ms: typeof en = {
   account: msAccount,
   auth: msAuth,
   common: msCommon,
+  companies: msCompanies,
   companyDevices: msCompanyDevices,
   companyMembers: msCompanyMembers,
   errors: msErrors,
@@ -54,6 +59,7 @@ const zhHans: typeof en = {
   account: zhHansAccount,
   auth: zhHansAuth,
   common: zhHansCommon,
+  companies: zhHansCompanies,
   companyDevices: zhHansCompanyDevices,
   companyMembers: zhHansCompanyMembers,
   errors: zhHansErrors,

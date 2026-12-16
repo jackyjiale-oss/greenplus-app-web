@@ -134,7 +134,7 @@ const profileOf = (user: MockUser): MockProfile =>
     version: 1,
   };
 
-function meResponse(user: MockUser): MeResponse {
+export function meResponse(user: MockUser): MeResponse {
   const profile = profileOf(user);
   return {
     id: user.id,
