@@ -46,7 +46,8 @@
     "tabs": {
       "overview": "Ringkasan",
       "server": "Pelayan",
-      "databases": "Pangkalan data"
+      "databases": "Pangkalan data",
+      "apps": "Aplikasi"
     },
     "actions": {
       "members": "Ahli",
@@ -131,5 +132,72 @@
     "label": "Label",
     "active": "Aktif",
     "nameChars": "Tidak boleh mengandungi ; = tanda petikan atau kurungan"
+  },
+  "apps": {
+    "label": "Aplikasi yang dilanggan",
+    "empty": "Syarikat ini belum melanggan sebarang aplikasi.",
+    "columns": {
+      "app": "Aplikasi",
+      "database": "Pangkalan data",
+      "validFrom": "Sah dari",
+      "validTo": "Sah hingga",
+      "seats": "Tempat",
+      "status": "Status",
+      "modules": "Modul",
+      "actions": "Tindakan"
+    },
+    "noEndDate": "Tiada tarikh tamat",
+    "unlimited": "Tanpa had",
+    "seats": "{{used}} / {{max}}",
+    "noModules": "Tiada modul aktif",
+    "status": {
+      "Active": "Aktif",
+      "Disabled": "Dilumpuhkan"
+    },
+    "subscribe": "Langgan",
+    "edit": "Sunting",
+    "editNamed": "Sunting {{name}}",
+    "disable": "Lumpuhkan",
+    "disableNamed": "Lumpuhkan {{name}}",
+    "enable": "Dayakan",
+    "enableNamed": "Dayakan {{name}}",
+    "disableDialog": {
+      "title": "Lumpuhkan aplikasi untuk syarikat ini",
+      "description": "Ahli mengekalkan akses mereka dan mendapatkannya semula apabila ia didayakan.",
+      "confirm": "Lumpuhkan"
+    },
+    "done": {
+      "disable": "Aplikasi dilumpuhkan untuk syarikat ini.",
+      "enable": "Aplikasi didayakan untuk syarikat ini."
+    }
+  },
+  "subscription": {
+    "app": "Aplikasi",
+    "appPlaceholder": "Pilih aplikasi",
+    "database": "Pangkalan data",
+    "databasePlaceholder": "Pilih pangkalan data",
+    "noDatabase": "Tambah pangkalan data aktif dahulu",
+    "startDate": "Tarikh mula",
+    "expiryDate": "Tamat tempoh",
+    "pickDate": "Pilih tarikh",
+    "noEndDate": "Tiada tarikh tamat",
+    "clearExpiry": "Kosongkan tarikh tamat",
+    "maxUsers": "Pengguna maksimum",
+    "maxUsersHint": "Biarkan kosong untuk tempat tanpa had.",
+    "maxUsersInvalid": "Masukkan nombor bulat sekurang-kurangnya 1",
+    "unlimited": "Tanpa had",
+    "modules": "Modul",
+    "chooseAppFirst": "Pilih aplikasi untuk melihat modulnya.",
+    "modulesRequired": "Pilih sekurang-kurangnya satu modul",
+    "expiryBeforeStart": "Tarikh tamat tidak boleh sebelum tarikh mula",
+    "removeModuleNote": "Mengeluarkan modul juga mengeluarkannya daripada setiap ahli yang diberi akses kepadanya.",
+    "lowerSeatsNote": "Had tempat yang lebih rendah mengekalkan akses sedia ada.",
+    "subscribeTitle": "Melanggan aplikasi",
+    "subscribeDescription": "Berikan syarikat ini sebuah aplikasi, pada salah satu pangkalan datanya.",
+    "subscribeSubmit": "Langgan",
+    "subscribed": "Langganan ditambah.",
+    "editTitle": "Sunting langganan",
+    "editDescription": "Langganan {{app}}. Aplikasi itu sendiri tidak boleh diubah.",
+    "saved": "Langganan disimpan."
   }
 }

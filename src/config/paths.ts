@@ -65,6 +65,11 @@ export const paths = {
       '/console/companies/:companyId/members',
       (companyId: string) => `/console/companies/${encodeURIComponent(companyId)}/members`,
     ),
+    companyMember: route(
+      '/console/companies/:companyId/members/:memberId',
+      (companyId: string, memberId: string) =>
+        `/console/companies/${encodeURIComponent(companyId)}/members/${encodeURIComponent(memberId)}`,
+    ),
     companyDevices: route(
       '/console/companies/:companyId/devices',
       (companyId: string, status?: string) =>

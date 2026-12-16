@@ -13,6 +13,7 @@ import { isAppError } from '@/core/api';
 import { Can, useAuth } from '@/core/auth';
 import { notify } from '@/core/notify';
 
+import { CompanyAppsTab } from './company-apps-tab';
 import { CompanyDatabasesTab } from './company-databases-tab';
 import { CompanyOverviewTab } from './company-overview-tab';
 import { CompanyServerTab } from './company-server-tab';
@@ -59,6 +60,11 @@ function CompanyDetails({
       id: 'databases',
       label: t('company.tabs.databases'),
       content: <CompanyDatabasesTab company={data} />,
+    },
+    {
+      id: 'apps',
+      label: t('company.tabs.apps'),
+      content: <CompanyAppsTab company={data} />,
     },
   ];
 

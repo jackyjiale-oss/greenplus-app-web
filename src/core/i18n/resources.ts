@@ -1,6 +1,7 @@
 import type { Locale } from '@/config/constants';
 import enAccount from '@/locales/en/account.json';
 import enAuth from '@/locales/en/auth.json';
+import enCatalogue from '@/locales/en/catalogue.json';
 import enCommon from '@/locales/en/common.json';
 import enCompanies from '@/locales/en/companies.json';
 import enCompanyDevices from '@/locales/en/companyDevices.json';
@@ -9,6 +10,7 @@ import enErrors from '@/locales/en/errors.json';
 import enValidation from '@/locales/en/validation.json';
 import msAccount from '@/locales/ms/account.json';
 import msAuth from '@/locales/ms/auth.json';
+import msCatalogue from '@/locales/ms/catalogue.json';
 import msCommon from '@/locales/ms/common.json';
 import msCompanies from '@/locales/ms/companies.json';
 import msCompanyDevices from '@/locales/ms/companyDevices.json';
@@ -17,6 +19,7 @@ import msErrors from '@/locales/ms/errors.json';
 import msValidation from '@/locales/ms/validation.json';
 import zhHansAccount from '@/locales/zh-Hans/account.json';
 import zhHansAuth from '@/locales/zh-Hans/auth.json';
+import zhHansCatalogue from '@/locales/zh-Hans/catalogue.json';
 import zhHansCommon from '@/locales/zh-Hans/common.json';
 import zhHansCompanies from '@/locales/zh-Hans/companies.json';
 import zhHansCompanyDevices from '@/locales/zh-Hans/companyDevices.json';
@@ -29,6 +32,7 @@ import zhHansValidation from '@/locales/zh-Hans/validation.json';
 const en = {
   account: enAccount,
   auth: enAuth,
+  catalogue: enCatalogue,
   common: enCommon,
   companies: enCompanies,
   companyDevices: enCompanyDevices,
@@ -46,6 +50,7 @@ const en = {
 const ms: typeof en = {
   account: msAccount,
   auth: msAuth,
+  catalogue: msCatalogue,
   common: msCommon,
   companies: msCompanies,
   companyDevices: msCompanyDevices,
@@ -58,6 +63,7 @@ const ms: typeof en = {
 const zhHans: typeof en = {
   account: zhHansAccount,
   auth: zhHansAuth,
+  catalogue: zhHansCatalogue,
   common: zhHansCommon,
   companies: zhHansCompanies,
   companyDevices: zhHansCompanyDevices,

@@ -111,6 +111,21 @@ export const routes: RouteObject[] = [
               lazy: () => import('./routes/console/company'),
               handle: titled((i18n) => i18n.t('common:pages.company')),
             },
+            {
+              path: paths.console.companyMembers.pattern,
+              lazy: () => import('./routes/console/company-members'),
+              handle: titled((i18n) => i18n.t('common:pages.members')),
+            },
+            {
+              path: paths.console.companyMember.pattern,
+              lazy: () => import('./routes/console/company-member'),
+              handle: titled((i18n) => i18n.t('common:pages.member')),
+            },
+            {
+              path: paths.console.companyDevices.pattern,
+              lazy: () => import('./routes/console/company-devices'),
+              handle: titled((i18n) => i18n.t('common:pages.devices')),
+            },
             // plop:routes
             {
               path: `${paths.console.home.pattern}/*`,

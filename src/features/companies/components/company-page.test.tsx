@@ -28,7 +28,7 @@ describe('company page', () => {
       '/console/companies/company-a/devices',
     );
     const tabs = screen.getAllByRole('tab').map((tab) => tab.textContent);
-    expect(tabs).toEqual(['Overview', 'Server', 'Databases']);
+    expect(tabs).toEqual(['Overview', 'Server', 'Databases', 'Apps']);
 
     await user.click(screen.getByRole('tab', { name: 'Databases' }));
     const table = await screen.findByRole('table');

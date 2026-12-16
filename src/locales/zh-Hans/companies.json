@@ -46,7 +46,8 @@
     "tabs": {
       "overview": "概览",
       "server": "服务器",
-      "databases": "数据库"
+      "databases": "数据库",
+      "apps": "应用"
     },
     "actions": {
       "members": "成员",
@@ -131,5 +132,72 @@
     "label": "标签",
     "active": "启用",
     "nameChars": "不能包含 ; = 引号或括号"
+  },
+  "apps": {
+    "label": "已订阅的应用",
+    "empty": "该公司尚未订阅任何应用。",
+    "columns": {
+      "app": "应用",
+      "database": "数据库",
+      "validFrom": "生效日期",
+      "validTo": "截止日期",
+      "seats": "席位",
+      "status": "状态",
+      "modules": "模块",
+      "actions": "操作"
+    },
+    "noEndDate": "无结束日期",
+    "unlimited": "不限",
+    "seats": "{{used}} / {{max}}",
+    "noModules": "没有启用的模块",
+    "status": {
+      "Active": "启用",
+      "Disabled": "已停用"
+    },
+    "subscribe": "订阅",
+    "edit": "编辑",
+    "editNamed": "编辑 {{name}}",
+    "disable": "停用",
+    "disableNamed": "停用 {{name}}",
+    "enable": "启用",
+    "enableNamed": "启用 {{name}}",
+    "disableDialog": {
+      "title": "为此公司停用应用",
+      "description": "成员保留其授权，应用重新启用后即可恢复使用。",
+      "confirm": "停用"
+    },
+    "done": {
+      "disable": "已为此公司停用该应用。",
+      "enable": "已为此公司启用该应用。"
+    }
+  },
+  "subscription": {
+    "app": "应用",
+    "appPlaceholder": "选择应用",
+    "database": "数据库",
+    "databasePlaceholder": "选择数据库",
+    "noDatabase": "请先添加一个启用的数据库",
+    "startDate": "开始日期",
+    "expiryDate": "到期日期",
+    "pickDate": "选择日期",
+    "noEndDate": "无结束日期",
+    "clearExpiry": "清除到期日期",
+    "maxUsers": "最大用户数",
+    "maxUsersHint": "留空表示席位不限。",
+    "maxUsersInvalid": "请输入不小于 1 的整数",
+    "unlimited": "不限",
+    "modules": "模块",
+    "chooseAppFirst": "选择应用后可查看其模块。",
+    "modulesRequired": "请至少选择一个模块",
+    "expiryBeforeStart": "到期日期不能早于开始日期",
+    "removeModuleNote": "移除模块的同时，也会从已获授权的每位成员处移除该模块。",
+    "lowerSeatsNote": "调低席位上限不会影响已有授权。",
+    "subscribeTitle": "订阅应用",
+    "subscribeDescription": "在该公司的某个数据库上为其开通一个应用。",
+    "subscribeSubmit": "订阅",
+    "subscribed": "订阅已添加。",
+    "editTitle": "编辑订阅",
+    "editDescription": "{{app}} 订阅。应用本身不可更改。",
+    "saved": "订阅已保存。"
   }
 }

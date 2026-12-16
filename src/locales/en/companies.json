@@ -46,7 +46,8 @@
     "tabs": {
       "overview": "Overview",
       "server": "Server",
-      "databases": "Databases"
+      "databases": "Databases",
+      "apps": "Apps"
     },
     "actions": {
       "members": "Members",
@@ -131,5 +132,72 @@
     "label": "Label",
     "active": "Active",
     "nameChars": "Can't contain ; = quotes or brackets"
+  },
+  "apps": {
+    "label": "Subscribed apps",
+    "empty": "This company has no app subscriptions yet.",
+    "columns": {
+      "app": "App",
+      "database": "Database",
+      "validFrom": "Valid from",
+      "validTo": "Valid to",
+      "seats": "Seats",
+      "status": "Status",
+      "modules": "Modules",
+      "actions": "Actions"
+    },
+    "noEndDate": "No end date",
+    "unlimited": "Unlimited",
+    "seats": "{{used}} / {{max}}",
+    "noModules": "No active modules",
+    "status": {
+      "Active": "Active",
+      "Disabled": "Disabled"
+    },
+    "subscribe": "Subscribe",
+    "edit": "Edit",
+    "editNamed": "Edit {{name}}",
+    "disable": "Disable",
+    "disableNamed": "Disable {{name}}",
+    "enable": "Enable",
+    "enableNamed": "Enable {{name}}",
+    "disableDialog": {
+      "title": "Disable app for this company",
+      "description": "Members keep their grants and get them back when it is enabled.",
+      "confirm": "Disable"
+    },
+    "done": {
+      "disable": "App disabled for this company.",
+      "enable": "App enabled for this company."
+    }
+  },
+  "subscription": {
+    "app": "App",
+    "appPlaceholder": "Choose an app",
+    "database": "Database",
+    "databasePlaceholder": "Choose a database",
+    "noDatabase": "Add an active database first",
+    "startDate": "Start date",
+    "expiryDate": "Expiry",
+    "pickDate": "Pick a date",
+    "noEndDate": "No end date",
+    "clearExpiry": "Clear expiry",
+    "maxUsers": "Max users",
+    "maxUsersHint": "Leave empty for unlimited seats.",
+    "maxUsersInvalid": "Enter a whole number of at least 1",
+    "unlimited": "Unlimited",
+    "modules": "Modules",
+    "chooseAppFirst": "Choose an app to see its modules.",
+    "modulesRequired": "Choose at least one module",
+    "expiryBeforeStart": "The expiry can’t be before the start date",
+    "removeModuleNote": "Removing a module also removes it from every member who was granted it.",
+    "lowerSeatsNote": "A lower seat limit keeps the existing grants.",
+    "subscribeTitle": "Subscribe to an app",
+    "subscribeDescription": "Give this company an app, on one of its databases.",
+    "subscribeSubmit": "Subscribe",
+    "subscribed": "Subscription added.",
+    "editTitle": "Edit subscription",
+    "editDescription": "The {{app}} subscription. The app itself can’t be changed.",
+    "saved": "Subscription saved."
   }
 }

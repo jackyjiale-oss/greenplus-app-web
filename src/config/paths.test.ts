@@ -22,6 +22,9 @@ describe('paths', () => {
       '/console/login?returnTo=%2Fconsole%2Fusers',
     );
     expect(paths.console.login()).toBe('/console/login');
+    expect(paths.console.companyMember('company-a', 'member a/1')).toBe(
+      '/console/companies/company-a/members/member%20a%2F1',
+    );
   });
 
   it('keeps every builder in sync with its route pattern', () => {
@@ -37,6 +40,9 @@ describe('paths', () => {
       [paths.console.login, paths.console.login()],
       [paths.console.home, paths.console.home()],
       [paths.console.account, paths.console.account()],
+      [paths.console.companyMembers, paths.console.companyMembers('company-a')],
+      [paths.console.companyMember, paths.console.companyMember('company-a', 'member-1')],
+      [paths.console.companyDevices, paths.console.companyDevices('company-a', 'Approved')],
     ] as const;
     for (const [builder, built] of cases) {
       expect(
