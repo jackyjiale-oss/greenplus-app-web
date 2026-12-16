@@ -97,7 +97,8 @@
     "roles": "角色",
     "auditTrails": "审计追踪",
     "signIns": "登录日志",
-    "deliveries": "投递记录"
+    "deliveries": "投递记录",
+    "files": "文件"
   },
   "a11y": {
     "skipToContent": "跳到主要内容"
@@ -158,7 +159,8 @@
     "serviceClients": "服务客户端",
     "auditTrails": "审计追踪",
     "signIns": "登录日志",
-    "deliveries": "投递记录"
+    "deliveries": "投递记录",
+    "files": "文件"
   },
   "consoleHome": {
     "noAreas": "您的账户暂时没有可用的功能区。"

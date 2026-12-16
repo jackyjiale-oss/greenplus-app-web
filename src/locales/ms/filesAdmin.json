@@ -1,0 +1,31 @@
+{
+  "title": "Fail",
+  "description": "Semua fail yang dimuat naik oleh pengguna. Senarai ini untuk dibaca sahaja.",
+  "label": "Fail",
+  "empty": "Tiada fail sepadan dengan penapis ini.",
+  "none": "—",
+  "filters": {
+    "owner": "ID pengguna pemilik",
+    "status": "Status"
+  },
+  "columns": {
+    "name": "Nama",
+    "kind": "Jenis fail",
+    "type": "Jenis kandungan",
+    "size": "Saiz",
+    "dimensions": "Dimensi",
+    "status": "Status",
+    "owner": "Pemilik",
+    "uploaded": "Dimuat naik"
+  },
+  "kind": {
+    "Image": "Imej",
+    "Document": "Dokumen",
+    "Video": "Video"
+  },
+  "status": {
+    "Available": "Tersedia",
+    "Scanning": "Sedang diimbas",
+    "Quarantined": "Dikuarantin"
+  }
+}

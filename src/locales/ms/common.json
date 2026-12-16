@@ -97,7 +97,8 @@
     "roles": "Peranan",
     "auditTrails": "Jejak audit",
     "signIns": "Log log masuk",
-    "deliveries": "Penghantaran"
+    "deliveries": "Penghantaran",
+    "files": "Fail"
   },
   "a11y": {
     "skipToContent": "Langkau ke kandungan utama"
@@ -158,7 +159,8 @@
     "serviceClients": "Klien perkhidmatan",
     "auditTrails": "Jejak audit",
     "signIns": "Log log masuk",
-    "deliveries": "Penghantaran"
+    "deliveries": "Penghantaran",
+    "files": "Fail"
   },
   "consoleHome": {
     "noAreas": "Belum ada bahagian yang tersedia untuk akaun anda."

@@ -101,3 +101,25 @@ export function formatPercent(
 ): string {
   return new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits }).format(ratio);
 }
+
+const BYTE_UNITS = ['B', 'KB', 'MB', 'GB', 'TB'] as const;
+
+/**
+ * A size in binary units (1 KB is 1024 bytes) with at most one decimal, numbers in the UI locale:
+ * 1536 → "1.5 KB", 5 GiB → "5 GB". Anything that is not a size (negative, NaN) reads "0 B".
+ */
+export function formatBytes(
+  bytes: number,
+  { locale = getFormatLocale() }: FormatOptions = {},
+): string {
+  let value = Number.isFinite(bytes) && bytes > 0 ? bytes : 0;
+  let unit = 0;
+  while (value >= 1024 && unit < BYTE_UNITS.length - 1) {
+    value /= 1024;
+    unit += 1;
+  }
+  const number = new Intl.NumberFormat(locale, {
+    maximumFractionDigits: unit === 0 ? 0 : 1,
+  }).format(value);
+  return `${number} ${BYTE_UNITS[unit]}`;
+}

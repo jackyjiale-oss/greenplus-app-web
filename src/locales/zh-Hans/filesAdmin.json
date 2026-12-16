@@ -1,0 +1,31 @@
+{
+  "title": "文件",
+  "description": "用户上传的所有文件。此列表为只读。",
+  "label": "文件",
+  "empty": "没有符合这些筛选条件的文件。",
+  "none": "—",
+  "filters": {
+    "owner": "所有者用户 ID",
+    "status": "状态"
+  },
+  "columns": {
+    "name": "名称",
+    "kind": "种类",
+    "type": "类型",
+    "size": "大小",
+    "dimensions": "尺寸",
+    "status": "状态",
+    "owner": "所有者",
+    "uploaded": "上传时间"
+  },
+  "kind": {
+    "Image": "图片",
+    "Document": "文档",
+    "Video": "视频"
+  },
+  "status": {
+    "Available": "可用",
+    "Scanning": "扫描中",
+    "Quarantined": "已隔离"
+  }
+}

@@ -1,5 +1,6 @@
 import type { MfaMethodResponse } from '@/api/generated/model';
 
+import { initialAdminFiles, type MockAdminFile } from './fixtures/admin-files';
 import { initialAdminUsers, type MockAdminUser } from './fixtures/admin-users';
 import { initialAuditTrails, type MockAuditTrail } from './fixtures/audit-trails';
 import { initialAuthAuditLogs, type MockAuthAuditLog } from './fixtures/auth-audit';
@@ -105,6 +106,8 @@ interface MockDb {
   auditTrails: MockAuditTrail[];
   /** Notification deliveries (`/admin/notifications/deliveries`), with the dead letters that can be retried. */
   deliveries: MockDelivery[];
+  /** Every user's files (`/admin/files`), read-only. */
+  adminFiles: MockAdminFile[];
   /** The first answer of each `Idempotency-Key`, by route scope and key: the same key and body replays it. */
   idempotency: Record<string, MockIdempotentAnswer>;
 }
@@ -168,6 +171,7 @@ export const mockDb: MockDb = {
   authAuditLogs: initialAuthAuditLogs(),
   auditTrails: initialAuditTrails(),
   deliveries: initialDeliveries(),
+  adminFiles: initialAdminFiles(),
   idempotency: {},
 };
 
@@ -192,5 +196,6 @@ export function resetMockDb(): void {
   mockDb.authAuditLogs = initialAuthAuditLogs();
   mockDb.auditTrails = initialAuditTrails();
   mockDb.deliveries = initialDeliveries();
+  mockDb.adminFiles = initialAdminFiles();
   mockDb.idempotency = {};
 }

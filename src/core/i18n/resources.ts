@@ -9,6 +9,7 @@ import enCompanyDevices from '@/locales/en/companyDevices.json';
 import enCompanyMembers from '@/locales/en/companyMembers.json';
 import enDeliveries from '@/locales/en/deliveries.json';
 import enErrors from '@/locales/en/errors.json';
+import enFilesAdmin from '@/locales/en/filesAdmin.json';
 import enRoles from '@/locales/en/roles.json';
 import enServiceClients from '@/locales/en/serviceClients.json';
 import enUsers from '@/locales/en/users.json';
@@ -23,6 +24,7 @@ import msCompanyDevices from '@/locales/ms/companyDevices.json';
 import msCompanyMembers from '@/locales/ms/companyMembers.json';
 import msDeliveries from '@/locales/ms/deliveries.json';
 import msErrors from '@/locales/ms/errors.json';
+import msFilesAdmin from '@/locales/ms/filesAdmin.json';
 import msRoles from '@/locales/ms/roles.json';
 import msServiceClients from '@/locales/ms/serviceClients.json';
 import msUsers from '@/locales/ms/users.json';
@@ -37,6 +39,7 @@ import zhHansCompanyDevices from '@/locales/zh-Hans/companyDevices.json';
 import zhHansCompanyMembers from '@/locales/zh-Hans/companyMembers.json';
 import zhHansDeliveries from '@/locales/zh-Hans/deliveries.json';
 import zhHansErrors from '@/locales/zh-Hans/errors.json';
+import zhHansFilesAdmin from '@/locales/zh-Hans/filesAdmin.json';
 import zhHansRoles from '@/locales/zh-Hans/roles.json';
 import zhHansServiceClients from '@/locales/zh-Hans/serviceClients.json';
 import zhHansUsers from '@/locales/zh-Hans/users.json';
@@ -56,6 +59,7 @@ const en = {
   deliveries: enDeliveries,
   errors: enErrors,
   validation: enValidation,
+  filesAdmin: enFilesAdmin,
   roles: enRoles,
   serviceClients: enServiceClients,
   users: enUsers,
@@ -79,6 +83,7 @@ const ms: typeof en = {
   deliveries: msDeliveries,
   errors: msErrors,
   validation: msValidation,
+  filesAdmin: msFilesAdmin,
   roles: msRoles,
   serviceClients: msServiceClients,
   users: msUsers,
@@ -97,6 +102,7 @@ const zhHans: typeof en = {
   deliveries: zhHansDeliveries,
   errors: zhHansErrors,
   validation: zhHansValidation,
+  filesAdmin: zhHansFilesAdmin,
   roles: zhHansRoles,
   serviceClients: zhHansServiceClients,
   users: zhHansUsers,

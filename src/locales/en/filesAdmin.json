@@ -1,0 +1,31 @@
+{
+  "title": "Files",
+  "description": "Every file users have uploaded. This list is read-only.",
+  "label": "Files",
+  "empty": "No files match these filters.",
+  "none": "—",
+  "filters": {
+    "owner": "Owner user id",
+    "status": "Status"
+  },
+  "columns": {
+    "name": "Name",
+    "kind": "Kind",
+    "type": "Type",
+    "size": "Size",
+    "dimensions": "Dimensions",
+    "status": "Status",
+    "owner": "Owner",
+    "uploaded": "Uploaded"
+  },
+  "kind": {
+    "Image": "Image",
+    "Document": "Document",
+    "Video": "Video"
+  },
+  "status": {
+    "Available": "Available",
+    "Scanning": "Scanning",
+    "Quarantined": "Quarantined"
+  }
+}

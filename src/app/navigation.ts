@@ -6,6 +6,7 @@ import {
   Dashboard,
   Deliveries,
   Devices,
+  Files,
   Home,
   Members,
   Package,
@@ -69,6 +70,12 @@ export const consoleNavigation: NavItem[] = [
     icon: Deliveries,
     to: paths.console.deliveries(),
     permission: 'notifications.delivery.view',
+  },
+  {
+    labelKey: 'nav.files',
+    icon: Files,
+    to: paths.console.files(),
+    permission: 'files.files.view',
   },
   // plop:nav
 ];

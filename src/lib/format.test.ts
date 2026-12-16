@@ -7,6 +7,7 @@ import {
   formatDate,
   formatDateTime,
   formatISODate,
+  formatBytes,
   formatNumber,
   formatPercent,
   formatRelative,
@@ -70,6 +71,21 @@ describe('format helpers', () => {
       '1,234,567.9',
     );
     expect(formatPercent(0.256, { locale: 'en' })).toBe('25.6%');
+  });
+
+  it('formats byte sizes in binary units with at most one decimal', () => {
+    expect(formatBytes(0)).toBe('0 B');
+    expect(formatBytes(1023)).toBe('1,023 B');
+    expect(formatBytes(1024)).toBe('1 KB');
+    expect(formatBytes(1536)).toBe('1.5 KB');
+    expect(formatBytes(1024 ** 2 * 2.25)).toBe('2.3 MB');
+    expect(formatBytes(5 * 1024 ** 3)).toBe('5 GB');
+    expect(formatBytes(3 * 1024 ** 4)).toBe('3 TB');
+    expect(formatBytes(2048 * 1024 ** 4)).toBe('2,048 TB');
+    expect(formatBytes(-5)).toBe('0 B');
+    expect(formatBytes(Number.NaN)).toBe('0 B');
+    expect(formatBytes(1536, { locale: 'zh-Hans' })).toBe('1.5 KB');
+    expect(formatBytes(1_048_576 * 1000, { locale: 'ms' })).toBe('1,000 MB');
   });
 
   it('follows the current UI locale when none is given', () => {
