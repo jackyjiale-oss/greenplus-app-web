@@ -9,6 +9,9 @@
     "backToHome": "Back to home",
     "goToSignIn": "Go to sign in"
   },
+  "filters": {
+    "all": "All"
+  },
   "status": {
     "loading": "Loading",
     "navigating": "Loading page"

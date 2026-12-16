@@ -47,7 +47,6 @@
     "action": "Action",
     "event": "Event",
     "result": "Result",
-    "all": "All",
     "from": "From",
     "to": "To",
     "toBeforeFrom": "To must not be earlier than From."

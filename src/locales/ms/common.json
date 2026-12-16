@@ -9,6 +9,9 @@
     "backToHome": "Kembali ke laman utama",
     "goToSignIn": "Pergi ke log masuk"
   },
+  "filters": {
+    "all": "Semua"
+  },
   "status": {
     "loading": "Memuatkan",
     "navigating": "Memuatkan halaman"

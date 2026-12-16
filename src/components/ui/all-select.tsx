@@ -25,7 +25,7 @@ export interface AllSelectProps {
 
 /** A filter select whose first choice is "All" (no filter). */
 export function AllSelect({ id, label, value, options, onChange, className }: AllSelectProps) {
-  const { t } = useTranslation('audit');
+  const { t } = useTranslation();
   return (
     <div className={cn('grid min-w-44 gap-2', className)}>
       <Label htmlFor={id}>{label}</Label>

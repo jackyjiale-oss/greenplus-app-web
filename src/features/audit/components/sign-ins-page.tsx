@@ -6,10 +6,12 @@ import { z } from 'zod';
 
 import { ListErrorState } from '@/components/feedback';
 import { PageHeader } from '@/components/layout';
+import { AllSelect } from '@/components/ui/all-select';
 import { Button } from '@/components/ui/button';
 import { CursorTable } from '@/components/ui/cursor-table';
 import { createDataTableColumnHelper } from '@/components/ui/data-table';
 import { StatusBadge } from '@/components/ui/status-badge';
+import { TextFilter } from '@/components/ui/text-filter';
 import { paths } from '@/config/paths';
 import { useAuth } from '@/core/auth';
 import { formatDateTime } from '@/lib/format';
@@ -20,9 +22,7 @@ import { useAuditFilters } from '../hooks/use-audit-filters';
 import { useExpandedRows } from '../hooks/use-expanded-rows';
 import { dayParam } from '../lib/date-range';
 import type { SignInEntry } from '../types';
-import { AllSelect } from './all-select';
 import { DateRangeFilter } from './date-range-filter';
-import { TextFilter } from './text-filter';
 
 /** Filters in the URL. An unknown event, result or date parses to `undefined`, which is "All" or unset. */
 const urlShape = {

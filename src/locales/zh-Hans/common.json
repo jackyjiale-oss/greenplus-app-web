@@ -9,6 +9,9 @@
     "backToHome": "返回首页",
     "goToSignIn": "前往登录"
   },
+  "filters": {
+    "all": "全部"
+  },
   "status": {
     "loading": "加载中",
     "navigating": "正在加载页面"
