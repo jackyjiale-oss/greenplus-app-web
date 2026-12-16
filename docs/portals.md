@@ -50,11 +50,11 @@ The code is in `src/features/company-members` and `src/features/company-devices`
 
 ### What a company admin can and cannot do
 
-- **Only app users.** A company admin manages app users. The website offers no Disable or Enable on another company admin or on yourself, because the API refuses both (409 and 403). Adding a member always adds an app user.
-- **Seats.** Granting an app takes a seat. When an app has a seat limit and all seats are used, the API refuses the grant and the dialog shows its message, with the module choices kept. An app with no limit shows "Unlimited". Editing or removing a grant frees or keeps the seat as the API decides.
-- **Modules and end date.** A grant needs at least one module the company subscribes to. The optional end date cannot be in the past or after the subscription ends.
-- **Reject only when pending.** A pending device can be approved or rejected. An approved device can be disabled. A rejected device can be approved. A disabled device can be enabled or approved. Reject and disable ask for a reason.
-- **The newest 200 devices.** The device list is one request for the newest 200 devices of a status, with no paging. The page says so when the cap is reached ("Showing the 200 most recent devices"), and the overview shows `200+` pending devices at the cap.
+- **Only app users.** A company admin manages app users. The website offers no Disable or Enable on another company admin or on yourself, because the API refuses both (403 for another company admin, 409 for yourself). Adding a member always adds an app user: the API refuses to let a company admin add a company admin (403).
+- **Seats.** Granting an app takes a seat. When an app has a seat limit and all seats are used, the API refuses the grant and the dialog shows its message, with the module choices kept. An app with no limit shows "Unlimited". Replacing a grant keeps its seat; removing it frees the seat. When every seat is used, the Apps tab says "No seats left" next to **Grant** (and in the dialog's seat line) for a member without the app, but still lets the admin try: the API decides. The dialog reads the app from the query, so after a refusal its seat line shows the refreshed count.
+- **Modules and end date.** A grant needs at least one module the company subscribes to. The dialog offers only the app's active modules, and keeps only those of the current grant, so a module that is no longer active is dropped when the grant is replaced. The optional end date cannot be in the past or after the subscription ends.
+- **Reject only when pending.** A pending device can be approved or rejected. An approved device can be disabled. A rejected device can be approved. A disabled device can be enabled or approved. Reject and disable ask for a reason. The reason dialog belongs to the list, not the row (`useDeviceReasonDialog` and `DeviceReasonDialog` from `@/features/company-devices`, passed to `DeviceActions` as `onAsk`): a refused reject refetches the list first, and a row that drops out of it must not take the dialog, and its error, with it. Each button's accessible name starts with its visible text and names the device as the row does, for example "Approve User 01's Pixel 8 of User 01".
+- **The newest 200 devices.** The device list is one request for the newest 200 devices of a status, with no paging. The page says so when the cap is reached ("Showing the 200 most recent devices"), and the overview shows `200+` pending devices at the cap. A member's Devices tab filters that list, so at the cap it says "None of this member's devices are among the newest 200" rather than "no devices yet".
 
 These checks only decide what the website offers. The API enforces them and the website shows its message when it refuses.
 
@@ -64,7 +64,7 @@ The generators only move console pages, so a company page is added by hand:
 
 1. Add a builder to `paths.company` in `src/config/paths.ts`, taking the `companyId`.
 2. Add a thin route module in `src/app/routes/company/` that exports `Component` and delegates to a feature.
-3. Register the route in the `/c/:companyId` group of `src/app/router.tsx`, with `handle: titled(�)`.
+3. Register the route in the `/c/:companyId` group of `src/app/router.tsx`, with `handle: titled(…)`.
 4. Add an entry to `companyNavigation(companyId)` in `src/app/navigation.ts`, and its label to `nav.*` in every locale's `common.json`.
 5. Cover it in `e2e/company-portal.spec.ts`, and add its path to `SIGNED_IN_PAGES` in `e2e/a11y.spec.ts`.
 
