@@ -71,7 +71,13 @@ interface Ctx {
 function authorize(request: Request, companyId: string, write: boolean): Ctx | Response {
   const session = requireSession(request);
   if (session instanceof Response) return session;
-  return requireCompanyActor(session, companyId, write) ?? { session, companyId };
+  const refused = requireCompanyActor(session, companyId, write);
+  if (refused) return refused;
+  // Only a permission holder gets this far for a company that does not exist.
+  if (!mockDb.companies.some((c) => c.id === companyId)) {
+    return notFound('cloudverify.company_not_found', 'Company not found.');
+  }
+  return { session, companyId };
 }
 
 const validationFailed = (field: string, message: string): Response =>
@@ -337,16 +343,31 @@ export const companyAdminHandlers = [
       const app = mockDb.companyApps.find(
         (a) => a.companyId === ctx.companyId && a.id === companyAppId,
       );
-      if (!app) return notFound('cloudverify.company_app_not_found', 'App not found.');
+      if (!app) return notFound('cloudverify.subscription_not_found', 'Subscription not found.');
 
       const body = (await request.json().catch(() => null)) as {
         moduleIds?: unknown;
         expiryDate?: unknown;
       } | null;
-      // No module list means every module of the subscription (the inactive ones stay out: the UI hides them).
-      const moduleIds = Array.isArray(body?.moduleIds)
-        ? body.moduleIds.filter((id): id is string => typeof id === 'string')
-        : app.modules.filter((m) => m.isActive).map((m) => m.id);
+      if (!Array.isArray(body?.moduleIds)) {
+        return validationFailed('ModuleIds', "The 'ModuleIds' field is required.");
+      }
+      const moduleIds = body.moduleIds.filter((id): id is string => typeof id === 'string');
+      const expiry = body.expiryDate;
+      if (
+        expiry !== null &&
+        expiry !== undefined &&
+        !(
+          typeof expiry === 'string' &&
+          /^\d{4}-\d{2}-\d{2}$/.test(expiry) &&
+          !Number.isNaN(Date.parse(expiry))
+        )
+      ) {
+        return validationFailed(
+          'ExpiryDate',
+          "The 'ExpiryDate' field must be a date (yyyy-mm-dd).",
+        );
+      }
       // An inactive module counts as subscribed: the UI hides it and the API decides.
       if (moduleIds.some((id) => !app.modules.some((m) => m.id === id))) {
         return problem(
@@ -365,7 +386,7 @@ export const companyAdminHandlers = [
         memberId: member.id,
         companyAppId: app.id,
         moduleIds,
-        expiryDate: textOf(body?.expiryDate) || null,
+        expiryDate: textOf(body.expiryDate) || null,
         grantedAt: nowIso(),
         grantedBy: ctx.session.userId,
       };
@@ -383,11 +404,10 @@ export const companyAdminHandlers = [
       const ctx = authorize(request, params(raw).companyId, true);
       if (ctx instanceof Response) return ctx;
       const member = findMember(ctx.companyId, memberId);
-      const index = member
-        ? mockDb.memberGrants.findIndex(
-            (g) => g.memberId === member.id && g.companyAppId === companyAppId,
-          )
-        : -1;
+      if (!member) return notFound('cloudverify.member_not_found', 'Member not found.');
+      const index = mockDb.memberGrants.findIndex(
+        (g) => g.memberId === member.id && g.companyAppId === companyAppId,
+      );
       if (index < 0)
         return notFound('cloudverify.access_not_found', 'This member has no such access.');
       mockDb.memberGrants.splice(index, 1);
@@ -419,8 +439,10 @@ export const companyAdminHandlers = [
         const { memberId, deviceId } = params(raw);
         const ctx = authorize(request, params(raw).companyId, true);
         if (ctx instanceof Response) return ctx;
+        const member = findMember(ctx.companyId, memberId);
+        if (!member) return notFound('cloudverify.member_not_found', 'Member not found.');
         const device = mockDb.companyDevices.find(
-          (d) => d.companyId === ctx.companyId && d.memberId === memberId && d.id === deviceId,
+          (d) => d.companyId === ctx.companyId && d.memberId === member.id && d.id === deviceId,
         );
         if (!device) return notFound('cloudverify.device_not_found', 'Device not found.');
 

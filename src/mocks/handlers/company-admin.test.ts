@@ -190,10 +190,118 @@ describe('company admin mock handlers', () => {
     expect(times).toEqual([...times].sort().reverse());
   });
 
-  it('keeps companies apart', async () => {
-    const response = await fetch(apiUrl('/cloud-verify/companies/company-b/devices'), {
-      headers: { authorization: `Bearer ${signInMock('companyadmin').accessToken}` },
+  it('answers 404 subscription_not_found for an unknown company app', async () => {
+    const response = await admin('/members/member-a-user04/apps/capp-nope/grant', 'POST', {
+      moduleIds: [],
+      expiryDate: null,
     });
+    expect(response.status).toBe(404);
+    expect(await code(response)).toBe('cloudverify.subscription_not_found');
+  });
+
+  it('answers 404 member_not_found for a missing or foreign member on revoke and device actions', async () => {
+    const revoke = await admin('/members/member-b-user01/apps/capp-a-wh', 'DELETE');
+    expect(revoke.status).toBe(404);
+    expect(await code(revoke)).toBe('cloudverify.member_not_found');
+    const approve = await admin('/members/member-nope/devices/device-a-01/approve', 'POST');
+    expect(approve.status).toBe(404);
+    expect(await code(approve)).toBe('cloudverify.member_not_found');
+  });
+
+  it('validates the grant body: ModuleIds required, ExpiryDate a yyyy-mm-dd date', async () => {
+    const path = '/members/member-a-user01/apps/capp-a-wh/grant';
+    const noModules = await admin(path, 'POST', { moduleIds: null, expiryDate: null });
+    expect(noModules.status).toBe(400);
+    const body = (await noModules.json()) as { code: string; errors: Record<string, string[]> };
+    expect(body.code).toBe('validation.failed');
+    expect(body.errors.ModuleIds).toBeDefined();
+
+    const badDate = await admin(path, 'POST', { moduleIds: [], expiryDate: '31/12/2027' });
+    expect(badDate.status).toBe(400);
+    expect(
+      ((await badDate.json()) as { errors: Record<string, string[]> }).errors.ExpiryDate,
+    ).toBeDefined();
+  });
+
+  it('accepts the inactive Stocktake module on grant', async () => {
+    const response = await admin('/members/member-a-user01/apps/capp-a-wh/grant', 'POST', {
+      moduleIds: ['mod-wh-stocktake'],
+      expiryDate: '2026-12-31',
+    });
+    expect(response.status).toBe(204);
+  });
+
+  it('a permission holder gets 404 company_not_found for an unknown company', async () => {
+    const response = await fetch(apiUrl('/cloud-verify/companies/company-x/apps'), {
+      headers: { authorization: `Bearer ${signInMock('superadmin').accessToken}` },
+    });
+    expect(response.status).toBe(404);
+    expect(await code(response)).toBe('cloudverify.company_not_found');
+  });
+
+  it('superadmin (permission holder) can add and disable a CompanyAdmin', async () => {
+    const added = await call('superadmin', '/members', 'POST', {
+      email: 'boss@acme.test',
+      displayName: 'Boss',
+      memberType: 'CompanyAdmin',
+      employeeCode: null,
+    });
+    expect(added.status).toBe(201);
+    const { id } = (await added.json()) as { id: string };
+    const disabled = await call('superadmin', `/members/${id}/disable`, 'POST', { reason: 'Test' });
+    expect(disabled.status).toBe(204);
+  });
+
+  it('a company admin cannot disable another CompanyAdmin', async () => {
+    mockDb.companyMembers.push({
+      id: 'member-a-boss',
+      companyId: 'company-a',
+      userId: 'user-boss',
+      email: 'boss@acme.test',
+      displayName: 'Boss',
+      memberType: 'CompanyAdmin',
+      employeeCode: null,
+      status: 'Active',
+      statusChangedAt: null,
+      statusReason: null,
+      createdAt: '2026-02-01T00:00:00.000Z',
+    });
+    const response = await admin('/members/member-a-boss/disable', 'POST', { reason: 'Test' });
+    expect(response.status).toBe(403);
+    expect(await code(response)).toBe('cloudverify.company_admin_requires_admin');
+  });
+
+  it('status=Disabled returns user24 with its reason', async () => {
+    const page = (await (
+      await admin('/members?status=Disabled')
+    ).json()) as CursorPageOfCompanyMemberListItemResponse;
+    expect(page.items.map((m) => m.email)).toEqual(['user24@acme.test']);
+    const member = (await (
+      await admin('/members/member-a-user24')
+    ).json()) as CompanyMemberResponse;
+    expect(member.statusReason).toBe('Left the company');
+  });
+
+  it('keeps companies apart: a company-b-only admin is refused on company-a', async () => {
+    mockDb.companyMembers.push({
+      id: 'member-b-plain',
+      companyId: 'company-b',
+      userId: 'user-plain',
+      email: 'user@example.com',
+      displayName: 'Uma User',
+      memberType: 'CompanyAdmin',
+      employeeCode: null,
+      status: 'Active',
+      statusChangedAt: null,
+      statusReason: null,
+      createdAt: '2026-02-01T00:00:00.000Z',
+    });
+    const own = await call('user', '/devices');
+    expect(own.status).toBe(403);
+    const response = await fetch(apiUrl('/cloud-verify/companies/company-b/devices'), {
+      headers: { authorization: `Bearer ${signInMock('user').accessToken}` },
+    });
+    expect(response.status).toBe(200);
     expect(((await response.json()) as unknown[]).length).toBe(1);
   });
 });
