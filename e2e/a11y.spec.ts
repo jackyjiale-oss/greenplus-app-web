@@ -1,4 +1,20 @@
+import type { Locator } from '@playwright/test';
+
 import { type AccountName, expect, signIn, test } from './fixtures';
+
+/**
+ * Waits until a dialog is open and has finished animating, so axe never reads a colour from the middle
+ * of the fade-in (which has failed color-contrast on a half-transparent text).
+ */
+async function dialogSettled(dialog: Locator): Promise<void> {
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toHaveAttribute('data-state', 'open');
+  await dialog.evaluate(async (element) => {
+    await Promise.all(
+      element.getAnimations({ subtree: true }).map((a) => a.finished.catch(() => undefined)),
+    );
+  });
+}
 
 test('the login page has no WCAG A/AA violations, in light and dark', async ({
   page,
@@ -104,21 +120,21 @@ test('the member page tabs and the company dialogs have no violations', async ({
     .filter({ hasText: 'HR Mobile' })
     .getByRole('button', { name: 'Grant' })
     .click();
-  await expect(page.getByRole('dialog', { name: 'Grant HR Mobile access' })).toBeVisible();
+  await dialogSettled(page.getByRole('dialog', { name: 'Grant HR Mobile access' }));
   expect((await makeAxeBuilder().analyze()).violations, 'Grant dialog').toEqual([]);
 });
 
 test('the add member dialog has no violations', async ({ page, makeAxeBuilder }) => {
   await signIn(page, 'companyadmin', '/c/company-a/members');
   await page.getByRole('button', { name: 'Add member' }).click();
-  await expect(page.getByRole('dialog', { name: 'Add member' })).toBeVisible();
+  await dialogSettled(page.getByRole('dialog', { name: 'Add member' }));
   expect((await makeAxeBuilder().analyze()).violations, 'Add member').toEqual([]);
 });
 
 test('the reject device dialog has no violations', async ({ page, makeAxeBuilder }) => {
   await signIn(page, 'companyadmin', '/c/company-a/devices');
   await page.getByRole('button', { name: "Reject User 01's Pixel 8 of User 01" }).click();
-  await expect(page.getByRole('dialog', { name: 'Reject this device?' })).toBeVisible();
+  await dialogSettled(page.getByRole('dialog', { name: 'Reject this device?' }));
   expect((await makeAxeBuilder().analyze()).violations).toEqual([]);
 });
 
@@ -189,7 +205,7 @@ test('the step-up and authenticator setup dialogs have no violations', async ({
   await page.getByRole('button', { name: 'Set up authenticator app' }).click();
 
   const stepUp = page.getByRole('dialog', { name: "Confirm it's you" });
-  await expect(stepUp).toBeVisible();
+  await dialogSettled(stepUp);
   expect((await makeAxeBuilder().analyze()).violations).toEqual([]);
 
   await stepUp.getByLabel('Your password').fill('demo1234');
@@ -198,5 +214,6 @@ test('the step-up and authenticator setup dialogs have no violations', async ({
   await expect(
     setup.getByRole('img', { name: 'QR code for your authenticator app' }),
   ).toBeVisible();
+  await dialogSettled(setup);
   expect((await makeAxeBuilder().analyze()).violations).toEqual([]);
 });

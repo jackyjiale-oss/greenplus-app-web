@@ -36,6 +36,9 @@ const recordPuts = () => {
   return puts;
 };
 
+/** A wait for steps that load a lazy chunk or open a Select, which a loaded machine can slow. */
+const SLOW = 10_000;
+
 const prefixOf = (n: number) => screen.getByLabelText(`Route ${String(n)} path prefix`);
 
 const addRoute = async (
@@ -44,7 +47,12 @@ const addRoute = async (
   rowNumber: number,
 ) => {
   await user.click(screen.getByRole('button', { name: 'Add route' }));
-  await user.type(await screen.findByLabelText(`Route ${String(rowNumber)} path prefix`), prefix);
+  await user.type(
+    await screen.findByLabelText(`Route ${String(rowNumber)} path prefix`, undefined, {
+      timeout: SLOW,
+    }),
+    prefix,
+  );
 };
 
 afterEach(() => {
@@ -73,11 +81,14 @@ describe('app routes tab', () => {
     const user = userEvent.setup();
     const puts = recordPuts();
     renderTab();
-    await screen.findByLabelText('Route 1 path prefix');
+    // The lazy tab chunk and the Select's options can be slow under load: wait longer than the default.
+    await screen.findByLabelText('Route 1 path prefix', undefined, { timeout: SLOW });
     await addRoute(user, 'stock-count', 4);
-    await user.click(screen.getByRole('combobox', { name: 'Route 4 module' }));
-    await user.click(await screen.findByRole('option', { name: 'Stocktake (Inactive)' }));
-    await user.type(screen.getByLabelText('Route 4 timeout (seconds)'), '45');
+    await user.click(await screen.findByRole('combobox', { name: 'Route 4 module' }));
+    await user.click(
+      await screen.findByRole('option', { name: 'Stocktake (Inactive)' }, { timeout: SLOW }),
+    );
+    await user.type(await screen.findByLabelText('Route 4 timeout (seconds)'), '45');
     await user.click(screen.getByRole('button', { name: 'Save routes' }));
     await waitFor(() => {
       expect(puts).toHaveLength(1);
@@ -117,7 +128,10 @@ describe('app routes tab', () => {
     await user.type(fourth, 'Picking');
     await user.click(screen.getByRole('button', { name: 'Save routes' }));
     expect(await screen.findByText(/listed more than once/)).toBeVisible();
-    expect(puts).toHaveLength(1);
+    // The recorder reads the body asynchronously, so the PUT may be noted a moment later.
+    await waitFor(() => {
+      expect(puts).toHaveLength(1);
+    });
     expect(prefixOf(1)).toHaveValue('receiving');
     expect(prefixOf(4)).toHaveValue('Picking');
     // Both rows of the pair are marked, whichever spelling the API names.
