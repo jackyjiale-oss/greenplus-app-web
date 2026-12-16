@@ -1,0 +1,7 @@
+{
+  "picker": {
+    "label": "Roles",
+    "empty": "There are no roles to choose from.",
+    "loading": "Loading roles…"
+  }
+}

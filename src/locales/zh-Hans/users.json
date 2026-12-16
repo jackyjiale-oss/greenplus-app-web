@@ -1,0 +1,49 @@
+{
+  "list": {
+    "title": "用户",
+    "description": "所有可以登录 GreenPlus 的人员。",
+    "label": "用户",
+    "empty": "没有符合这些筛选条件的用户。",
+    "create": "创建用户",
+    "filters": {
+      "search": "搜索",
+      "searchPlaceholder": "邮箱开头为…",
+      "status": "状态",
+      "sort": "排序方式"
+    },
+    "status": {
+      "all": "全部",
+      "Active": "正常",
+      "Suspended": "已停用",
+      "lockedOut": "已锁定"
+    },
+    "sort": {
+      "-createdAt": "最新",
+      "createdAt": "最早",
+      "email": "邮箱 A–Z",
+      "-email": "邮箱 Z–A"
+    },
+    "columns": {
+      "email": "邮箱",
+      "name": "姓名",
+      "status": "状态",
+      "emailConfirmed": "邮箱已验证",
+      "lastSignIn": "上次登录",
+      "created": "创建时间"
+    },
+    "yes": "是",
+    "no": "否",
+    "never": "从未"
+  },
+  "create": {
+    "title": "创建用户",
+    "description": "用户会收到一封邮件，其中有设置密码的链接。",
+    "email": "邮箱",
+    "displayName": "显示名称",
+    "locale": "语言",
+    "roles": "角色",
+    "rolesHint": "该用户将获得“用户”角色",
+    "submit": "创建用户",
+    "done": "已向 {{email}} 发送邀请"
+  }
+}

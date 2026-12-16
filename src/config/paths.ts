@@ -77,6 +77,11 @@ export const paths = {
           status && status !== 'Pending' ? `?${new URLSearchParams({ status }).toString()}` : ''
         }`,
     ),
+    users: route('/console/users', () => '/console/users'),
+    user: route(
+      '/console/users/:userId',
+      (userId: string) => `/console/users/${encodeURIComponent(userId)}`,
+    ),
   },
   // plop:paths
 };

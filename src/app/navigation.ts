@@ -15,6 +15,12 @@ export const consoleNavigation: NavItem[] = [
     to: paths.console.companies(),
     permission: 'cloudverify.company.view',
   },
+  {
+    labelKey: 'nav.users',
+    icon: Members,
+    to: paths.console.users(),
+    permission: 'auth.user.view',
+  },
   // plop:nav
 ];
 

@@ -1,0 +1,49 @@
+{
+  "list": {
+    "title": "Users",
+    "description": "Every person who can sign in to GreenPlus.",
+    "label": "Users",
+    "empty": "No users match these filters.",
+    "create": "Create user",
+    "filters": {
+      "search": "Search",
+      "searchPlaceholder": "Email starts with…",
+      "status": "Status",
+      "sort": "Sort by"
+    },
+    "status": {
+      "all": "All",
+      "Active": "Active",
+      "Suspended": "Suspended",
+      "lockedOut": "Locked out"
+    },
+    "sort": {
+      "-createdAt": "Newest",
+      "createdAt": "Oldest",
+      "email": "Email A–Z",
+      "-email": "Email Z–A"
+    },
+    "columns": {
+      "email": "Email",
+      "name": "Name",
+      "status": "Status",
+      "emailConfirmed": "Email confirmed",
+      "lastSignIn": "Last sign-in",
+      "created": "Created"
+    },
+    "yes": "Yes",
+    "no": "No",
+    "never": "Never"
+  },
+  "create": {
+    "title": "Create user",
+    "description": "The user gets an email with a link to set a password.",
+    "email": "Email",
+    "displayName": "Display name",
+    "locale": "Language",
+    "roles": "Roles",
+    "rolesHint": "The user gets the User role",
+    "submit": "Create user",
+    "done": "Invitation sent to {{email}}"
+  }
+}

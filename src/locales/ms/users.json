@@ -1,0 +1,49 @@
+{
+  "list": {
+    "title": "Pengguna",
+    "description": "Setiap orang yang boleh log masuk ke GreenPlus.",
+    "label": "Pengguna",
+    "empty": "Tiada pengguna sepadan dengan penapis ini.",
+    "create": "Cipta pengguna",
+    "filters": {
+      "search": "Cari",
+      "searchPlaceholder": "E-mel bermula dengan…",
+      "status": "Status",
+      "sort": "Isih mengikut"
+    },
+    "status": {
+      "all": "Semua",
+      "Active": "Aktif",
+      "Suspended": "Digantung",
+      "lockedOut": "Dikunci"
+    },
+    "sort": {
+      "-createdAt": "Terbaharu",
+      "createdAt": "Terlama",
+      "email": "E-mel A–Z",
+      "-email": "E-mel Z–A"
+    },
+    "columns": {
+      "email": "E-mel",
+      "name": "Nama",
+      "status": "Status",
+      "emailConfirmed": "E-mel disahkan",
+      "lastSignIn": "Log masuk terakhir",
+      "created": "Dicipta"
+    },
+    "yes": "Ya",
+    "no": "Tidak",
+    "never": "Tidak pernah"
+  },
+  "create": {
+    "title": "Cipta pengguna",
+    "description": "Pengguna menerima e-mel dengan pautan untuk menetapkan kata laluan.",
+    "email": "E-mel",
+    "displayName": "Nama paparan",
+    "locale": "Bahasa",
+    "roles": "Peranan",
+    "rolesHint": "Pengguna mendapat peranan Pengguna",
+    "submit": "Cipta pengguna",
+    "done": "Jemputan dihantar kepada {{email}}"
+  }
+}

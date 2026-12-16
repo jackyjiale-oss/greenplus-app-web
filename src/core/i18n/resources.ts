@@ -7,6 +7,8 @@ import enCompanies from '@/locales/en/companies.json';
 import enCompanyDevices from '@/locales/en/companyDevices.json';
 import enCompanyMembers from '@/locales/en/companyMembers.json';
 import enErrors from '@/locales/en/errors.json';
+import enRoles from '@/locales/en/roles.json';
+import enUsers from '@/locales/en/users.json';
 import enValidation from '@/locales/en/validation.json';
 import msAccount from '@/locales/ms/account.json';
 import msAuth from '@/locales/ms/auth.json';
@@ -16,6 +18,8 @@ import msCompanies from '@/locales/ms/companies.json';
 import msCompanyDevices from '@/locales/ms/companyDevices.json';
 import msCompanyMembers from '@/locales/ms/companyMembers.json';
 import msErrors from '@/locales/ms/errors.json';
+import msRoles from '@/locales/ms/roles.json';
+import msUsers from '@/locales/ms/users.json';
 import msValidation from '@/locales/ms/validation.json';
 import zhHansAccount from '@/locales/zh-Hans/account.json';
 import zhHansAuth from '@/locales/zh-Hans/auth.json';
@@ -25,6 +29,8 @@ import zhHansCompanies from '@/locales/zh-Hans/companies.json';
 import zhHansCompanyDevices from '@/locales/zh-Hans/companyDevices.json';
 import zhHansCompanyMembers from '@/locales/zh-Hans/companyMembers.json';
 import zhHansErrors from '@/locales/zh-Hans/errors.json';
+import zhHansRoles from '@/locales/zh-Hans/roles.json';
+import zhHansUsers from '@/locales/zh-Hans/users.json';
 import zhHansValidation from '@/locales/zh-Hans/validation.json';
 // plop:resources-imports
 
@@ -39,6 +45,8 @@ const en = {
   companyMembers: enCompanyMembers,
   errors: enErrors,
   validation: enValidation,
+  roles: enRoles,
+  users: enUsers,
   // plop:resources-en
 };
 
@@ -57,6 +65,8 @@ const ms: typeof en = {
   companyMembers: msCompanyMembers,
   errors: msErrors,
   validation: msValidation,
+  roles: msRoles,
+  users: msUsers,
   // plop:resources-ms
 };
 
@@ -70,6 +80,8 @@ const zhHans: typeof en = {
   companyMembers: zhHansCompanyMembers,
   errors: zhHansErrors,
   validation: zhHansValidation,
+  roles: zhHansRoles,
+  users: zhHansUsers,
   // plop:resources-zh-Hans
 };
 

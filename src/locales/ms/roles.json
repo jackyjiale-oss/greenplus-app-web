@@ -1,0 +1,7 @@
+{
+  "picker": {
+    "label": "Peranan",
+    "empty": "Tiada peranan untuk dipilih.",
+    "loading": "Memuatkan peranan…"
+  }
+}
