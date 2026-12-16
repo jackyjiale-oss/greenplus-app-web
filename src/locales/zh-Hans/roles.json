@@ -65,6 +65,13 @@
     "superAdmin": "SuperAdmin 始终拥有所有权限。",
     "deprecated": "已弃用",
     "save": "保存权限",
-    "saved": "权限已保存"
+    "saved": "权限已保存",
+    "modules": {
+      "auth": "账户与访问",
+      "companies": "公司",
+      "files": "文件",
+      "notifications": "通知",
+      "audit": "审计记录"
+    }
   }
 }

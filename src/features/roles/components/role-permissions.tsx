@@ -24,6 +24,10 @@ const valuesOf = (role: RoleDetail): PermissionValues => ({
   permissionIds: role.permissions.map((p) => p.id),
 });
 
+const KNOWN_MODULES = ['auth', 'companies', 'files', 'notifications', 'audit'] as const;
+const isKnownModule = (module: string): module is (typeof KNOWN_MODULES)[number] =>
+  (KNOWN_MODULES as readonly string[]).includes(module);
+
 /** The one role that always holds everything and cannot be changed. */
 const isSuperAdmin = (role: RoleDetail) => role.isSystem && role.name === 'SuperAdmin';
 
@@ -78,6 +82,9 @@ function PermissionsEditor({ role, etag: propsEtag }: RolePermissionsProps) {
   const { t } = useTranslation('roles');
   const { t: tCommon } = useTranslation();
   const idPrefix = useId();
+  // An unknown module (a new one the API declares) shows under its own name.
+  const moduleLabel = (module: string) =>
+    isKnownModule(module) ? t(`permissions.modules.${module}`) : module;
   const save = useSetRolePermissions(role.id);
   const { refetch } = useQuery(roleQueryOptions(role.id));
   const query = useQuery(allPermissionsQueryOptions());
@@ -171,7 +178,7 @@ function PermissionsEditor({ role, etag: propsEtag }: RolePermissionsProps) {
           <div className="grid gap-4">
             {groupPermissions([...permissions, ...heldDeprecated]).map((group) => (
               <fieldset key={group.module} className="grid gap-3 rounded-md border p-4">
-                <legend className="px-1 text-sm font-semibold">{group.module}</legend>
+                <legend className="px-1 text-sm font-semibold">{moduleLabel(group.module)}</legend>
                 {group.permissions.map((permission) => {
                   const id = `${idPrefix}-${permission.id}`;
                   return (

@@ -36,10 +36,14 @@ describe('role permissions', () => {
     const legends = screen
       .getAllByRole('group')
       .map((group) => group.querySelector('legend')?.textContent);
-    expect(legends.slice().sort()).toEqual(
-      ['audit', 'auth', 'companies', 'files', 'notifications'].sort(),
-    );
-    const auth = screen.getByRole('group', { name: 'auth' });
+    expect(legends).toEqual([
+      'Audit trail',
+      'Accounts and access',
+      'Companies',
+      'Files',
+      'Notifications',
+    ]);
+    const auth = screen.getByRole('group', { name: 'Accounts and access' });
     expect(within(auth).getByRole('checkbox', { name: /auth\.user\.view/ })).toBeChecked();
     expect(within(auth).getByRole('checkbox', { name: /auth\.user\.lock/ })).not.toBeChecked();
     expect(within(auth).queryByRole('checkbox', { name: /auth\.legacy\.export/ })).toBeNull();
@@ -134,7 +138,7 @@ describe('role permissions', () => {
     renderPage();
     const legacy = await screen.findByRole('checkbox', { name: /auth\.legacy\.export/ });
     expect(legacy).toBeChecked();
-    const auth = screen.getByRole('group', { name: 'auth' });
+    const auth = screen.getByRole('group', { name: 'Accounts and access' });
     expect(within(auth).getByText('Deprecated')).toBeInTheDocument();
 
     await user.click(legacy);

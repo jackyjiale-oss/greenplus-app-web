@@ -65,6 +65,13 @@
     "superAdmin": "SuperAdmin always holds every permission.",
     "deprecated": "Deprecated",
     "save": "Save permissions",
-    "saved": "Permissions saved"
+    "saved": "Permissions saved",
+    "modules": {
+      "auth": "Accounts and access",
+      "companies": "Companies",
+      "files": "Files",
+      "notifications": "Notifications",
+      "audit": "Audit trail"
+    }
   }
 }

@@ -65,6 +65,13 @@
     "superAdmin": "SuperAdmin sentiasa memegang setiap kebenaran.",
     "deprecated": "Ditamatkan",
     "save": "Simpan kebenaran",
-    "saved": "Kebenaran disimpan"
+    "saved": "Kebenaran disimpan",
+    "modules": {
+      "auth": "Akaun dan akses",
+      "companies": "Syarikat",
+      "files": "Fail",
+      "notifications": "Pemberitahuan",
+      "audit": "Jejak audit"
+    }
   }
 }
