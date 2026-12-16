@@ -83,6 +83,25 @@ describe('create user dialog', () => {
     expect(body).not.toHaveProperty('roleIds');
   });
 
+  it('with assign_roles but without role.view there is no picker and no roleIds', async () => {
+    const user = userEvent.setup();
+    let body: unknown;
+    server.use(
+      mePermissions(['auth.user.view', 'auth.user.create', 'auth.user.assign_roles']),
+      http.post(apiUrl('/admin/auth/users'), async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json({ id: 'user-new' }, { status: 201 });
+      }),
+    );
+    renderPage();
+    const dialog = await openDialog(user);
+    expect(within(dialog).queryByRole('checkbox')).not.toBeInTheDocument();
+    await fill(user, dialog, 'plain2@acme.test', 'Plain Two');
+    await user.click(within(dialog).getByRole('button', { name: 'Create user' }));
+    await screen.findByText('User page');
+    expect(body).not.toHaveProperty('roleIds');
+  });
+
   it('an existing email shows the message and keeps the dialog', async () => {
     const user = userEvent.setup();
     renderPage();

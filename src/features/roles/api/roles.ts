@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 import { listRoles } from '@/api/generated/endpoints/auth-administration/auth-administration';
 import { type CursorPage, toCursorPage } from '@/core/api';
+import { logger } from '@/core/logger';
 import type { CursorParams } from '@/hooks/use-cursor-pagination';
 
 import { roleListItemSchema } from '../schemas/role';
@@ -29,7 +30,7 @@ const ALL_PAGE_SIZE = 100;
 
 /**
  * Every role, by name, for a picker: follows `nextCursor` until there is none. A cursor the API repeats
- * ends the loop rather than spinning.
+ * would loop for ever and a stop there would hide roles, so it fails (and is logged) instead.
  */
 export function allRolesQueryOptions() {
   return queryOptions({
@@ -46,7 +47,12 @@ export function allRolesQueryOptions() {
         );
         roles.push(...rolesSchema.parse(raw.items));
         const next = raw.nextCursor ?? undefined;
-        if (!next || seen.has(next)) break;
+        if (!next) break;
+        if (seen.has(next)) {
+          const error = new Error('The roles list repeated a page cursor.');
+          logger.error('Roles pager looped', { error, cursor: next });
+          throw error;
+        }
         seen.add(next);
         cursor = next;
       }
