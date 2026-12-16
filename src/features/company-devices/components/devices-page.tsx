@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useParams } from 'react-router';
+import { Link, useParams } from 'react-router';
 import { z } from 'zod';
 
 import { EmptyState, QueryState, TableSkeleton } from '@/components/feedback';
@@ -15,6 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { paths } from '@/config/paths';
 import { useUrlState } from '@/hooks/use-url-state';
 import { formatRelative } from '@/lib/format';
 
@@ -49,7 +50,12 @@ export function DevicesPage() {
           header: t('devices.columns.member'),
           cell: ({ row }) => (
             <div className="grid">
-              <span className="font-medium">{row.original.displayName ?? row.original.email}</span>
+              <Link
+                to={paths.company.member(companyId, row.original.memberId)}
+                className="font-medium underline-offset-4 hover:underline"
+              >
+                {row.original.displayName ?? row.original.email}
+              </Link>
               {row.original.displayName && (
                 <span className="text-xs text-muted-foreground">{row.original.email}</span>
               )}

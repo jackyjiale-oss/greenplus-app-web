@@ -44,5 +44,66 @@
     "employeeCode": "Kod pekerja (pilihan)",
     "submit": "Tambah ahli",
     "done": "Ahli ditambah."
+  },
+  "member": {
+    "tabs": {
+      "apps": "Aplikasi"
+    },
+    "actions": {
+      "disable": "Lumpuhkan",
+      "enable": "Dayakan"
+    },
+    "done": {
+      "disable": "Ahli dilumpuhkan.",
+      "enable": "Ahli didayakan."
+    },
+    "details": {
+      "reason": "Sebab",
+      "statusChanged": "Status diubah"
+    },
+    "disable": {
+      "title": "Lumpuhkan ahli",
+      "description": "{{name}} tidak lagi dapat menggunakan aplikasi anda. Nyatakan sebabnya."
+    },
+    "notFound": {
+      "title": "Ahli tidak ditemui",
+      "description": "Ahli ini tiada dalam syarikat ini.",
+      "back": "Kembali ke ahli"
+    }
+  },
+  "apps": {
+    "label": "Akses aplikasi",
+    "empty": "Syarikat ini belum mempunyai langganan aplikasi.",
+    "granted": "Diberikan",
+    "notGranted": "Tidak diberikan",
+    "subscriptionDisabled": "Langganan dilumpuhkan",
+    "expires": "Tamat {{date}}",
+    "noEndDate": "Tiada tarikh tamat",
+    "grant": "Beri akses",
+    "edit": "Ubah akses",
+    "remove": {
+      "title": "Alih keluar akses ke {{app}}?",
+      "description": "Ahli ini akan kehilangan akses ke {{app}} dan kerusi dibebaskan.",
+      "confirm": "Alih keluar akses",
+      "done": "Akses ke {{app}} dialih keluar."
+    }
+  },
+  "grant": {
+    "title": "Beri akses {{app}}",
+    "titleEdit": "Ubah akses {{app}}",
+    "modules": "Modul",
+    "modulesRequired": "Pilih sekurang-kurangnya satu modul.",
+    "seats": "{{used}} daripada {{max}} kerusi digunakan",
+    "seatsUnlimited": "{{used}} kerusi digunakan · Tanpa had",
+    "takesSeat": "Memberi akses menggunakan satu kerusi.",
+    "expiry": "Akses tamat (pilihan)",
+    "noExpiry": "Tiada tarikh tamat",
+    "clearExpiry": "Kosongkan",
+    "expiryHelp": "Biarkan kosong untuk akses tanpa tarikh tamat.",
+    "expiryPast": "Tarikh tamat tidak boleh pada masa lalu.",
+    "expiryAfterSubscription": "Tarikh tamat tidak boleh selepas langganan tamat pada {{date}}.",
+    "submit": "Beri akses",
+    "save": "Simpan",
+    "done": "Akses ke {{app}} disimpan."
   }
 }

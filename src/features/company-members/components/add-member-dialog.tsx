@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -21,6 +22,7 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import { paths } from '@/config/paths';
 import { applyServerErrors, getErrorMessage, isStepUpCancelled } from '@/core/api';
 import { notify } from '@/core/notify';
 
@@ -43,6 +45,7 @@ const EMPTY: AddMemberFormValues = { email: '', displayName: '', employeeCode: '
 export function AddMemberDialog({ companyId, open, onOpenChange }: AddMemberDialogProps) {
   const { t } = useTranslation('companyMembers');
   const { t: tCommon } = useTranslation();
+  const navigate = useNavigate();
   const add = useAddMember(companyId);
   const form = useForm<AddMemberFormValues>({
     resolver: zodResolver(addMemberFormSchema),
@@ -59,8 +62,9 @@ export function AddMemberDialog({ companyId, open, onOpenChange }: AddMemberDial
 
   const submit = form.handleSubmit(async ({ email, displayName, employeeCode }) => {
     form.clearErrors('root');
+    let created: { id: string };
     try {
-      await add.mutateAsync({ email, displayName, employeeCode: employeeCode || null });
+      created = await add.mutateAsync({ email, displayName, employeeCode: employeeCode || null });
     } catch (error) {
       if (isStepUpCancelled(error)) return;
       if (!applyServerErrors(form, error)) {
@@ -71,6 +75,7 @@ export function AddMemberDialog({ companyId, open, onOpenChange }: AddMemberDial
     form.reset(EMPTY);
     notify.success(t('add.done'));
     onOpenChange(false);
+    void navigate(paths.company.member(companyId, created.id));
   });
 
   return (

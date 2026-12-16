@@ -34,6 +34,11 @@ export const paths = {
       '/c/:companyId/members',
       (companyId: string) => `/c/${encodeURIComponent(companyId)}/members`,
     ),
+    member: route(
+      '/c/:companyId/members/:memberId',
+      (companyId: string, memberId: string) =>
+        `/c/${encodeURIComponent(companyId)}/members/${encodeURIComponent(memberId)}`,
+    ),
     devices: route(
       '/c/:companyId/devices',
       (companyId: string, status?: string) =>

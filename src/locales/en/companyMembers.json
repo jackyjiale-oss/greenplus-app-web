@@ -44,5 +44,66 @@
     "employeeCode": "Employee code (optional)",
     "submit": "Add member",
     "done": "Member added."
+  },
+  "member": {
+    "tabs": {
+      "apps": "Apps"
+    },
+    "actions": {
+      "disable": "Disable",
+      "enable": "Enable"
+    },
+    "done": {
+      "disable": "Member disabled.",
+      "enable": "Member enabled."
+    },
+    "details": {
+      "reason": "Reason",
+      "statusChanged": "Status changed"
+    },
+    "disable": {
+      "title": "Disable member",
+      "description": "{{name}} will no longer be able to use your apps. Tell us why."
+    },
+    "notFound": {
+      "title": "Member not found",
+      "description": "This member does not exist in this company.",
+      "back": "Back to members"
+    }
+  },
+  "apps": {
+    "label": "App access",
+    "empty": "This company has no app subscriptions yet.",
+    "granted": "Granted",
+    "notGranted": "Not granted",
+    "subscriptionDisabled": "Subscription disabled",
+    "expires": "Expires {{date}}",
+    "noEndDate": "No end date",
+    "grant": "Grant",
+    "edit": "Edit access",
+    "remove": {
+      "title": "Remove access to {{app}}?",
+      "description": "This member will lose access to {{app}} and the seat is freed.",
+      "confirm": "Remove access",
+      "done": "Access to {{app}} removed."
+    }
+  },
+  "grant": {
+    "title": "Grant {{app}} access",
+    "titleEdit": "Edit {{app}} access",
+    "modules": "Modules",
+    "modulesRequired": "Choose at least one module.",
+    "seats": "{{used}} of {{max}} seats used",
+    "seatsUnlimited": "{{used}} seats used · Unlimited",
+    "takesSeat": "Granting takes a seat.",
+    "expiry": "Access ends (optional)",
+    "noExpiry": "No end date",
+    "clearExpiry": "Clear",
+    "expiryHelp": "Leave empty for access with no end date.",
+    "expiryPast": "The end date cannot be in the past.",
+    "expiryAfterSubscription": "The end date cannot be after the subscription ends on {{date}}.",
+    "submit": "Grant",
+    "save": "Save",
+    "done": "Access to {{app}} saved."
   }
 }

@@ -14,6 +14,7 @@ const renderPage = () =>
     auth: 'companyadmin',
     route: '/c/company-a/members',
     path: '/c/:companyId/members',
+    routes: [{ path: '/c/:companyId/members/:memberId', element: <p>Member page</p> }],
   });
 
 const openDialog = async (user: ReturnType<typeof userEvent.setup>) => {
@@ -47,7 +48,7 @@ describe('add member dialog', () => {
         return HttpResponse.json({ id: 'member-new' }, { status: 201 });
       }),
     );
-    renderPage();
+    const { router } = renderPage();
     let dialog = await openDialog(user);
     await user.type(within(dialog).getByLabelText('Email'), '  trim@acme.test  ');
     await user.type(within(dialog).getByLabelText('Display name'), 'Trim Me');
@@ -60,7 +61,10 @@ describe('add member dialog', () => {
       displayName: 'Trim Me',
       memberType: 'AppUser',
     });
-    await user.click(screen.getByRole('button', { name: 'Add member' }));
+    // A successful add opens the new member; come back to the list to add again.
+    await screen.findByText('Member page');
+    await router.navigate(-1);
+    await user.click(await screen.findByRole('button', { name: 'Add member' }));
     dialog = await screen.findByRole('dialog', { name: 'Add member' });
     expect(within(dialog).getByLabelText('Email')).toHaveValue('');
     expect(within(dialog).getByLabelText('Display name')).toHaveValue('');
@@ -69,7 +73,7 @@ describe('add member dialog', () => {
   it('adding a member closes the dialog and the list refetches', async () => {
     const user = userEvent.setup();
     const success = vi.spyOn(notify, 'success');
-    renderPage();
+    const { router } = renderPage();
     const dialog = await openDialog(user);
     await user.type(within(dialog).getByLabelText('Email'), 'new.person@acme.test');
     await user.type(within(dialog).getByLabelText('Display name'), 'New Person');
@@ -79,6 +83,12 @@ describe('add member dialog', () => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
     expect(success).toHaveBeenCalledWith('Member added.');
+    expect(await screen.findByText('Member page')).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe(
+      '/c/company-a/members/member-a-new-person-acme-test',
+    );
+
+    await router.navigate(-1);
     expect(await screen.findByText('27 total')).toBeInTheDocument();
   });
 

@@ -18,6 +18,31 @@ export const companyMemberSchema = z.looseObject({
   createdAt: z.string(),
 });
 
+/** One module of a granted app. */
+const grantedModuleSchema = z.looseObject({
+  id: z.string(),
+  code: z.string(),
+  name: z.string(),
+  sortOrder: z.coerce.number(),
+  isActive: z.boolean(),
+});
+
+/** One app a member holds (`apps` of `GET .../members/{memberId}`). */
+export const memberGrantSchema = z.looseObject({
+  companyAppId: z.string(),
+  appCode: z.string(),
+  expiryDate: z.string().nullable(),
+  grantedAt: z.string(),
+  modules: z.array(grantedModuleSchema),
+});
+
+/** `GET /cloud-verify/companies/{companyId}/members/{memberId}`. */
+export const companyMemberDetailSchema = companyMemberSchema.extend({
+  statusChangedAt: z.string().nullable(),
+  statusReason: z.string().nullable(),
+  apps: z.array(memberGrantSchema),
+});
+
 export const ADD_MEMBER_LIMITS = { displayName: 100, employeeCode: 50 } as const;
 
 /** The add-member form. The type is not a field: a company admin adds app users only. */

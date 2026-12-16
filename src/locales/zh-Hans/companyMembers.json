@@ -44,5 +44,66 @@
     "employeeCode": "员工编号（可选）",
     "submit": "添加成员",
     "done": "成员已添加。"
+  },
+  "member": {
+    "tabs": {
+      "apps": "应用"
+    },
+    "actions": {
+      "disable": "停用",
+      "enable": "启用"
+    },
+    "done": {
+      "disable": "成员已停用。",
+      "enable": "成员已启用。"
+    },
+    "details": {
+      "reason": "原因",
+      "statusChanged": "状态变更时间"
+    },
+    "disable": {
+      "title": "停用成员",
+      "description": "{{name}} 将无法再使用您的应用。请说明原因。"
+    },
+    "notFound": {
+      "title": "未找到成员",
+      "description": "此公司中没有该成员。",
+      "back": "返回成员"
+    }
+  },
+  "apps": {
+    "label": "应用权限",
+    "empty": "此公司尚未订阅任何应用。",
+    "granted": "已授权",
+    "notGranted": "未授权",
+    "subscriptionDisabled": "订阅已停用",
+    "expires": "{{date}} 到期",
+    "noEndDate": "无结束日期",
+    "grant": "授权",
+    "edit": "编辑权限",
+    "remove": {
+      "title": "移除对 {{app}} 的权限？",
+      "description": "该成员将失去对 {{app}} 的访问权限，并释放一个席位。",
+      "confirm": "移除权限",
+      "done": "已移除对 {{app}} 的权限。"
+    }
+  },
+  "grant": {
+    "title": "授予 {{app}} 权限",
+    "titleEdit": "编辑 {{app}} 权限",
+    "modules": "模块",
+    "modulesRequired": "请至少选择一个模块。",
+    "seats": "已使用 {{used}} / {{max}} 个席位",
+    "seatsUnlimited": "已使用 {{used}} 个席位 · 不限",
+    "takesSeat": "授权将占用一个席位。",
+    "expiry": "权限结束日期（可选）",
+    "noExpiry": "无结束日期",
+    "clearExpiry": "清除",
+    "expiryHelp": "留空表示权限没有结束日期。",
+    "expiryPast": "结束日期不能是过去的日期。",
+    "expiryAfterSubscription": "结束日期不能晚于订阅结束日期 {{date}}。",
+    "submit": "授权",
+    "save": "保存",
+    "done": "已保存对 {{app}} 的权限。"
   }
 }

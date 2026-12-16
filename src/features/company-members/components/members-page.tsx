@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useParams } from 'react-router';
+import { Link, useParams } from 'react-router';
 import { z } from 'zod';
 
 import { ErrorState } from '@/components/feedback';
@@ -18,6 +18,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { paths } from '@/config/paths';
 import { useCursorPagination } from '@/hooks/use-cursor-pagination';
 import { useUrlState } from '@/hooks/use-url-state';
 import { formatDate } from '@/lib/format';
@@ -72,8 +73,14 @@ export function MembersPage() {
         column.display({
           id: 'name',
           header: t('members.columns.name'),
-          // Task 6 turns this into a link to the member.
-          cell: ({ row }) => <span className="font-medium">{nameOf(row.original)}</span>,
+          cell: ({ row }) => (
+            <Link
+              to={paths.company.member(companyId, row.original.id)}
+              className="font-medium underline-offset-4 hover:underline"
+            >
+              {nameOf(row.original)}
+            </Link>
+          ),
         }),
         column.display({
           id: 'email',
@@ -101,7 +108,7 @@ export function MembersPage() {
           cell: ({ row }) => formatDate(row.original.createdAt),
         }),
       ]),
-    [t],
+    [t, companyId],
   );
 
   return (

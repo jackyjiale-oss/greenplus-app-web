@@ -157,6 +157,23 @@ describe('app routes', () => {
     );
   });
 
+  it("switching company on a member page goes to the new company's home", async () => {
+    const user = userEvent.setup();
+    seedMockSession('companyadmin');
+    const router = renderApp('/c/company-a/members/member-a-superadmin');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Sara Superadmin' }),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('combobox', { name: 'Company' }));
+    await user.click(await screen.findByRole('option', { name: 'Beta Trading' }));
+
+    // member-a-superadmin does not exist in Beta Trading, so the switcher falls back to its home.
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/c/company-b');
+    });
+  });
+
   it('the user menu links to the account page of the portal it is in', async () => {
     const user = userEvent.setup();
     seedMockSession('companyadmin');
