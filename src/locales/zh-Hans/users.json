@@ -45,5 +45,77 @@
     "rolesHint": "该用户将获得“用户”角色",
     "submit": "创建用户",
     "done": "已向 {{email}} 发送邀请"
+  },
+  "user": {
+    "notFound": {
+      "title": "找不到该用户",
+      "description": "该用户不存在或已被删除。",
+      "back": "返回用户列表"
+    },
+    "details": {
+      "email": "电子邮件",
+      "confirmed": "已确认",
+      "unconfirmed": "未确认",
+      "language": "语言",
+      "timeZone": "时区",
+      "status": "状态",
+      "lockedUntil": "锁定至",
+      "mfa": "两步验证",
+      "on": "已开启",
+      "off": "未开启",
+      "password": "密码",
+      "passwordNotSet": "尚未设置",
+      "passwordChanged": "修改于 {{when}}",
+      "lastSignIn": "上次登录",
+      "created": "创建时间"
+    },
+    "roles": {
+      "heading": "角色",
+      "edit": "编辑角色",
+      "none": "该用户没有角色。"
+    }
+  },
+  "actions": {
+    "lock": {
+      "title": "锁定 {{name}}？",
+      "description": "他们会在所有设备上退出登录，解锁前无法登录。",
+      "confirm": "锁定",
+      "done": "已锁定 {{name}}"
+    },
+    "unlock": {
+      "confirm": "解锁",
+      "done": "已解锁 {{name}}"
+    },
+    "forcePasswordReset": {
+      "title": "强制 {{name}} 重置密码？",
+      "description": "他们会在所有设备上退出登录，并收到一封用于设置新密码的电子邮件。",
+      "confirm": "强制重置密码",
+      "done": "已向 {{name}} 发送重置密码邮件",
+      "suspended": "请先解锁该账户"
+    },
+    "revokeSessions": {
+      "title": "让 {{name}} 在所有设备上退出登录？",
+      "description": "他们登录的每台设备都会退出登录。",
+      "confirm": "在所有设备上退出登录",
+      "done": "{{name}} 已在所有设备上退出登录"
+    },
+    "resetMfa": {
+      "title": "重置 {{name}} 的两步验证？",
+      "description": "仅在他们丢失了验证器和所有恢复码时使用。他们会在所有设备上退出登录，之后只用密码登录。",
+      "confirm": "重置两步验证",
+      "done": "已重置 {{name}} 的两步验证"
+    }
+  },
+  "roles": {
+    "title": "编辑角色",
+    "description": "选择 {{name}} 拥有的角色。所选角色将替换他们现有的角色。",
+    "submit": "保存角色",
+    "saved": "角色已保存",
+    "system": "系统",
+    "none": {
+      "title": "移除所有角色？",
+      "description": "该用户将没有任何权限。",
+      "confirm": "移除所有角色"
+    }
   }
 }

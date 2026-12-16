@@ -45,5 +45,77 @@
     "rolesHint": "The user gets the User role",
     "submit": "Create user",
     "done": "Invitation sent to {{email}}"
+  },
+  "user": {
+    "notFound": {
+      "title": "User not found",
+      "description": "This user does not exist or was removed.",
+      "back": "Back to Users"
+    },
+    "details": {
+      "email": "Email",
+      "confirmed": "confirmed",
+      "unconfirmed": "not confirmed",
+      "language": "Language",
+      "timeZone": "Time zone",
+      "status": "Status",
+      "lockedUntil": "Locked until",
+      "mfa": "Two-step verification",
+      "on": "On",
+      "off": "Off",
+      "password": "Password",
+      "passwordNotSet": "Not set yet",
+      "passwordChanged": "Changed {{when}}",
+      "lastSignIn": "Last sign-in",
+      "created": "Created"
+    },
+    "roles": {
+      "heading": "Roles",
+      "edit": "Edit roles",
+      "none": "This user has no roles."
+    }
+  },
+  "actions": {
+    "lock": {
+      "title": "Lock {{name}}?",
+      "description": "They are signed out everywhere and can't sign in until unlocked.",
+      "confirm": "Lock",
+      "done": "{{name}} is locked"
+    },
+    "unlock": {
+      "confirm": "Unlock",
+      "done": "{{name}} is unlocked"
+    },
+    "forcePasswordReset": {
+      "title": "Force a password reset for {{name}}?",
+      "description": "They are signed out everywhere and get an email to choose a new password.",
+      "confirm": "Force password reset",
+      "done": "{{name}} was sent a password reset email",
+      "suspended": "Unlock the account first"
+    },
+    "revokeSessions": {
+      "title": "Sign {{name}} out everywhere?",
+      "description": "Every device they are signed in on is signed out.",
+      "confirm": "Sign out everywhere",
+      "done": "{{name}} is signed out everywhere"
+    },
+    "resetMfa": {
+      "title": "Reset two-step verification for {{name}}?",
+      "description": "Use this only when they lost their authenticator and every recovery code. They are signed out everywhere and sign in with their password alone.",
+      "confirm": "Reset two-step verification",
+      "done": "Two-step verification was reset for {{name}}"
+    }
+  },
+  "roles": {
+    "title": "Edit roles",
+    "description": "Choose the roles {{name}} holds. The roles replace the ones they have now.",
+    "submit": "Save roles",
+    "saved": "Roles saved",
+    "system": "System",
+    "none": {
+      "title": "Remove every role?",
+      "description": "The user keeps no permissions.",
+      "confirm": "Remove every role"
+    }
   }
 }

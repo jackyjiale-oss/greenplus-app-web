@@ -25,3 +25,22 @@ export const createUserFormSchema = z.object({
   roleIds: z.array(z.string()),
 });
 export type CreateUserValues = z.infer<typeof createUserFormSchema>;
+
+/** `GET /admin/auth/users/{id}`: the whole account. */
+export const userDetailSchema = z.looseObject({
+  id: z.string(),
+  email: z.string(),
+  emailConfirmed: z.boolean(),
+  displayName: z.string(),
+  locale: z.string(),
+  timeZone: z.string(),
+  status: userStatusSchema,
+  hasPassword: z.boolean(),
+  isLockedOut: z.boolean(),
+  lockoutEnd: z.string().nullable(),
+  lastLoginAt: z.string().nullable(),
+  passwordChangedAt: z.string().nullable(),
+  createdAt: z.string(),
+  mfaEnabled: z.boolean(),
+  roles: z.array(z.looseObject({ id: z.string(), name: z.string() })),
+});

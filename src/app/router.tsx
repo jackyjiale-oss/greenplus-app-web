@@ -131,6 +131,11 @@ export const routes: RouteObject[] = [
               lazy: () => import('./routes/console/users'),
               handle: titled((i18n) => i18n.t('common:pages.users')),
             },
+            {
+              path: paths.console.user.pattern,
+              lazy: () => import('./routes/console/user'),
+              handle: titled((i18n) => i18n.t('common:pages.user')),
+            },
             // plop:routes
             {
               path: `${paths.console.home.pattern}/*`,

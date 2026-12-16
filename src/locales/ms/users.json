@@ -45,5 +45,77 @@
     "rolesHint": "Pengguna mendapat peranan Pengguna",
     "submit": "Cipta pengguna",
     "done": "Jemputan dihantar kepada {{email}}"
+  },
+  "user": {
+    "notFound": {
+      "title": "Pengguna tidak ditemui",
+      "description": "Pengguna ini tidak wujud atau telah dibuang.",
+      "back": "Kembali ke Pengguna"
+    },
+    "details": {
+      "email": "E-mel",
+      "confirmed": "disahkan",
+      "unconfirmed": "belum disahkan",
+      "language": "Bahasa",
+      "timeZone": "Zon waktu",
+      "status": "Status",
+      "lockedUntil": "Dikunci sehingga",
+      "mfa": "Pengesahan dua langkah",
+      "on": "Hidup",
+      "off": "Mati",
+      "password": "Kata laluan",
+      "passwordNotSet": "Belum ditetapkan",
+      "passwordChanged": "Ditukar {{when}}",
+      "lastSignIn": "Log masuk terakhir",
+      "created": "Dicipta"
+    },
+    "roles": {
+      "heading": "Peranan",
+      "edit": "Ubah peranan",
+      "none": "Pengguna ini tiada peranan."
+    }
+  },
+  "actions": {
+    "lock": {
+      "title": "Kunci {{name}}?",
+      "description": "Mereka dilog keluar di mana-mana dan tidak boleh log masuk sehingga dibuka kunci.",
+      "confirm": "Kunci",
+      "done": "{{name}} telah dikunci"
+    },
+    "unlock": {
+      "confirm": "Buka kunci",
+      "done": "Kunci {{name}} telah dibuka"
+    },
+    "forcePasswordReset": {
+      "title": "Paksa tetapan semula kata laluan untuk {{name}}?",
+      "description": "Mereka dilog keluar di mana-mana dan menerima e-mel untuk memilih kata laluan baharu.",
+      "confirm": "Paksa tetapan semula kata laluan",
+      "done": "E-mel tetapan semula kata laluan telah dihantar kepada {{name}}",
+      "suspended": "Buka kunci akaun dahulu"
+    },
+    "revokeSessions": {
+      "title": "Log keluar {{name}} di mana-mana?",
+      "description": "Setiap peranti yang mereka log masuk akan dilog keluar.",
+      "confirm": "Log keluar di mana-mana",
+      "done": "{{name}} telah dilog keluar di mana-mana"
+    },
+    "resetMfa": {
+      "title": "Tetapkan semula pengesahan dua langkah untuk {{name}}?",
+      "description": "Gunakan ini hanya apabila mereka kehilangan pengesah dan setiap kod pemulihan. Mereka dilog keluar di mana-mana dan log masuk dengan kata laluan sahaja.",
+      "confirm": "Tetapkan semula pengesahan dua langkah",
+      "done": "Pengesahan dua langkah {{name}} telah ditetapkan semula"
+    }
+  },
+  "roles": {
+    "title": "Ubah peranan",
+    "description": "Pilih peranan yang dipegang oleh {{name}}. Peranan ini menggantikan peranan mereka sekarang.",
+    "submit": "Simpan peranan",
+    "saved": "Peranan disimpan",
+    "system": "Sistem",
+    "none": {
+      "title": "Buang setiap peranan?",
+      "description": "Pengguna tidak lagi mempunyai sebarang kebenaran.",
+      "confirm": "Buang setiap peranan"
+    }
   }
 }
