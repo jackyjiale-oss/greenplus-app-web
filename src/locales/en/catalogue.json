@@ -1,6 +1,9 @@
 {
   "title": "App catalogue",
-  "status": { "Active": "Active", "Inactive": "Inactive" },
+  "status": {
+    "Active": "Active",
+    "Inactive": "Inactive"
+  },
   "fields": {
     "code": "Code",
     "name": "Name",
@@ -45,8 +48,14 @@
     "inactiveNote": "An inactive app takes no new subscriptions. Existing ones keep working."
   },
   "app": {
-    "actions": { "edit": "Edit" },
-    "tabs": { "overview": "Overview", "modules": "Modules" },
+    "actions": {
+      "edit": "Edit"
+    },
+    "tabs": {
+      "overview": "Overview",
+      "modules": "Modules",
+      "routes": "Routes"
+    },
     "notFound": {
       "title": "App not found",
       "description": "This app does not exist or was removed from the catalogue.",
@@ -76,5 +85,49 @@
     "editTitle": "Edit module",
     "editDescription": "Change the details of {{code}}.",
     "saved": "Module saved."
+  },
+  "routes": {
+    "label": "Routes",
+    "description": "A request to /api/v1/gateway/{code}/{prefix}/… goes to the route with the longest matching prefix.",
+    "empty": "This app has no routes yet.",
+    "add": "Add route",
+    "save": "Save routes",
+    "saved": "Routes saved.",
+    "anyModule": "Any module",
+    "inactiveModule": "{{name}} (Inactive)",
+    "noLimit": "No limit",
+    "seconds": "{{count}} s",
+    "kilobytes": "{{count}} KB",
+    "limitsHint": "Leave a limit empty for no limit. The timeout is 1 to {{max}} seconds.",
+    "columns": {
+      "prefix": "Path prefix",
+      "module": "Module",
+      "timeout": "Timeout (seconds)",
+      "maxBody": "Max body (KB)",
+      "status": "Status",
+      "active": "Active",
+      "actions": "Actions"
+    },
+    "row": {
+      "prefix": "Route {{n}} path prefix",
+      "module": "Route {{n}} module",
+      "timeout": "Route {{n}} timeout (seconds)",
+      "maxBody": "Route {{n}} max body (KB)",
+      "active": "Route {{n}} active",
+      "remove": "Remove route {{n}}"
+    },
+    "remove": {
+      "action": "Remove",
+      "title": "Remove routes?",
+      "confirm": "Remove",
+      "description_one": "{{count}} route will be removed. Requests to it will no longer reach the backend.",
+      "description_other": "{{count}} routes will be removed. Requests to them will no longer reach the backend."
+    },
+    "validation": {
+      "duplicate": "Listed twice",
+      "leadingSlash": "Write the prefix without a leading /",
+      "timeout": "Enter a whole number from 1 to {{max}}",
+      "maxBody": "Enter a whole number of at least 1"
+    }
   }
 }

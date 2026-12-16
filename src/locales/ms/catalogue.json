@@ -1,6 +1,9 @@
 {
   "title": "Katalog aplikasi",
-  "status": { "Active": "Aktif", "Inactive": "Tidak aktif" },
+  "status": {
+    "Active": "Aktif",
+    "Inactive": "Tidak aktif"
+  },
   "fields": {
     "code": "Kod",
     "name": "Nama",
@@ -45,8 +48,14 @@
     "inactiveNote": "Aplikasi yang tidak aktif tidak menerima langganan baharu. Langganan sedia ada terus berfungsi."
   },
   "app": {
-    "actions": { "edit": "Sunting" },
-    "tabs": { "overview": "Ringkasan", "modules": "Modul" },
+    "actions": {
+      "edit": "Sunting"
+    },
+    "tabs": {
+      "overview": "Ringkasan",
+      "modules": "Modul",
+      "routes": "Laluan"
+    },
     "notFound": {
       "title": "Aplikasi tidak ditemui",
       "description": "Aplikasi ini tidak wujud atau telah dikeluarkan daripada katalog.",
@@ -76,5 +85,49 @@
     "editTitle": "Sunting modul",
     "editDescription": "Ubah butiran {{code}}.",
     "saved": "Modul disimpan."
+  },
+  "routes": {
+    "label": "Laluan",
+    "description": "Permintaan ke /api/v1/gateway/{code}/{prefix}/… dihantar ke laluan dengan awalan padanan terpanjang.",
+    "empty": "Aplikasi ini belum mempunyai laluan.",
+    "add": "Tambah laluan",
+    "save": "Simpan laluan",
+    "saved": "Laluan disimpan.",
+    "anyModule": "Mana-mana modul",
+    "inactiveModule": "{{name}} (Tidak aktif)",
+    "noLimit": "Tiada had",
+    "seconds": "{{count}} s",
+    "kilobytes": "{{count}} KB",
+    "limitsHint": "Biarkan had kosong untuk tiada had. Tamat masa ialah 1 hingga {{max}} saat.",
+    "columns": {
+      "prefix": "Awalan laluan",
+      "module": "Modul",
+      "timeout": "Tamat masa (saat)",
+      "maxBody": "Badan maksimum (KB)",
+      "status": "Status",
+      "active": "Aktif",
+      "actions": "Tindakan"
+    },
+    "row": {
+      "prefix": "Awalan laluan {{n}}",
+      "module": "Modul laluan {{n}}",
+      "timeout": "Tamat masa laluan {{n}} (saat)",
+      "maxBody": "Badan maksimum laluan {{n}} (KB)",
+      "active": "Laluan {{n}} aktif",
+      "remove": "Buang laluan {{n}}"
+    },
+    "remove": {
+      "action": "Buang",
+      "title": "Buang laluan?",
+      "confirm": "Buang",
+      "description_one": "{{count}} laluan akan dibuang. Permintaan kepadanya tidak lagi sampai ke bahagian belakang.",
+      "description_other": "{{count}} laluan akan dibuang. Permintaan kepadanya tidak lagi sampai ke bahagian belakang."
+    },
+    "validation": {
+      "duplicate": "Disenaraikan dua kali",
+      "leadingSlash": "Tulis awalan tanpa / di hadapan",
+      "timeout": "Masukkan nombor bulat dari 1 hingga {{max}}",
+      "maxBody": "Masukkan nombor bulat sekurang-kurangnya 1"
+    }
   }
 }

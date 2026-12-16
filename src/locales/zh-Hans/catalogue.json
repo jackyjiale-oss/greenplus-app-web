@@ -1,6 +1,9 @@
 {
   "title": "应用目录",
-  "status": { "Active": "启用", "Inactive": "停用" },
+  "status": {
+    "Active": "启用",
+    "Inactive": "停用"
+  },
   "fields": {
     "code": "代码",
     "name": "名称",
@@ -45,8 +48,14 @@
     "inactiveNote": "停用的应用不再接受新订阅，现有订阅继续有效。"
   },
   "app": {
-    "actions": { "edit": "编辑" },
-    "tabs": { "overview": "概览", "modules": "模块" },
+    "actions": {
+      "edit": "编辑"
+    },
+    "tabs": {
+      "overview": "概览",
+      "modules": "模块",
+      "routes": "路由"
+    },
     "notFound": {
       "title": "找不到该应用",
       "description": "该应用不存在，或已从目录中移除。",
@@ -76,5 +85,49 @@
     "editTitle": "编辑模块",
     "editDescription": "修改 {{code}} 的详细信息。",
     "saved": "模块已保存。"
+  },
+  "routes": {
+    "label": "路由",
+    "description": "对 /api/v1/gateway/{code}/{prefix}/… 的请求会转到前缀匹配最长的路由。",
+    "empty": "此应用还没有路由。",
+    "add": "添加路由",
+    "save": "保存路由",
+    "saved": "路由已保存。",
+    "anyModule": "任意模块",
+    "inactiveModule": "{{name}}（未启用）",
+    "noLimit": "不限",
+    "seconds": "{{count}} 秒",
+    "kilobytes": "{{count}} KB",
+    "limitsHint": "限制留空表示不限。超时为 1 到 {{max}} 秒。",
+    "columns": {
+      "prefix": "路径前缀",
+      "module": "模块",
+      "timeout": "超时（秒）",
+      "maxBody": "请求体上限（KB）",
+      "status": "状态",
+      "active": "启用",
+      "actions": "操作"
+    },
+    "row": {
+      "prefix": "路由 {{n}} 路径前缀",
+      "module": "路由 {{n}} 模块",
+      "timeout": "路由 {{n}} 超时（秒）",
+      "maxBody": "路由 {{n}} 请求体上限（KB）",
+      "active": "路由 {{n}} 启用",
+      "remove": "删除路由 {{n}}"
+    },
+    "remove": {
+      "action": "删除",
+      "title": "删除路由？",
+      "confirm": "删除",
+      "description_one": "将删除 {{count}} 条路由。发往这些路由的请求将不再到达后端。",
+      "description_other": "将删除 {{count}} 条路由。发往这些路由的请求将不再到达后端。"
+    },
+    "validation": {
+      "duplicate": "重复列出",
+      "leadingSlash": "前缀开头不要加 /",
+      "timeout": "请输入 1 到 {{max}} 的整数",
+      "maxBody": "请输入不小于 1 的整数"
+    }
   }
 }

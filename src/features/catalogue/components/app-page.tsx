@@ -13,6 +13,7 @@ import { Can } from '@/core/auth';
 
 import { ActiveBadge } from './active-badge';
 import { AppModulesTab } from './app-modules-tab';
+import { AppRoutesTab } from './app-routes-tab';
 import { EditAppDialog } from './edit-app-dialog';
 import { type AppWithEtag, catalogueAppQueryOptions } from '../api/app';
 
@@ -56,7 +57,7 @@ function AppDetails({ app, refetch }: { app: AppWithEtag; refetch: Refetch }) {
   const { t } = useTranslation('catalogue');
   const { data } = app;
 
-  // Add a tab by adding an entry: the Routes tab joins here.
+  // Add a tab by adding an entry.
   const tabs = [
     {
       id: 'overview',
@@ -67,6 +68,11 @@ function AppDetails({ app, refetch }: { app: AppWithEtag; refetch: Refetch }) {
       id: 'modules',
       label: t('app.tabs.modules'),
       content: <AppModulesTab app={data} />,
+    },
+    {
+      id: 'routes',
+      label: t('app.tabs.routes'),
+      content: <AppRoutesTab app={data} />,
     },
   ];
 
