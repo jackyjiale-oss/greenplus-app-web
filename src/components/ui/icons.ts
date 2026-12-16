@@ -12,6 +12,7 @@ export {
   UserIcon as Account,
   LayoutGridIcon as Apps,
   SmartphoneIcon as Devices,
+  UsersIcon as Members,
   PackageIcon as Package,
   LogOutIcon as SignOut,
   LayersIcon as Logo,

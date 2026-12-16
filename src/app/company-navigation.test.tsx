@@ -18,4 +18,16 @@ describe('company navigation', () => {
     const apps = screen.getByRole('link', { name: 'Apps' });
     expect(link.compareDocumentPosition(apps) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
+
+  it('the sidebar order is Overview, Members, Devices, Apps', async () => {
+    render(<div />, { auth: 'companyadmin', route: '/c/company-a/members', routes });
+    const members = await screen.findByRole('link', { name: 'Members' });
+    expect(members).toHaveAttribute('href', '/c/company-a/members');
+    const names = ['Overview', 'Members', 'Devices', 'Apps'];
+    const links = names.map((name) => screen.getByRole('link', { name }));
+    links.slice(1).forEach((link, i) => {
+      const before = links[i]!;
+      expect(before.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+  });
 });

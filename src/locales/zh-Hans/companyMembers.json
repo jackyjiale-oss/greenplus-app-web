@@ -1,0 +1,48 @@
+{
+  "members": {
+    "title": "成员",
+    "description": "贵公司的人员以及他们使用应用的情况。",
+    "label": "成员",
+    "empty": "没有符合这些筛选条件的成员。",
+    "add": "添加成员",
+    "filters": {
+      "type": "类型",
+      "status": "状态",
+      "sort": "排序方式"
+    },
+    "type": {
+      "all": "全部",
+      "CompanyAdmin": "公司管理员",
+      "AppUser": "应用用户"
+    },
+    "status": {
+      "all": "全部",
+      "Active": "启用",
+      "Disabled": "已禁用"
+    },
+    "sort": {
+      "createdAt": "最早优先",
+      "-createdAt": "最新优先"
+    },
+    "columns": {
+      "name": "姓名",
+      "email": "邮箱",
+      "employeeCode": "员工编号",
+      "type": "类型",
+      "status": "状态",
+      "added": "添加时间"
+    },
+    "list": {
+      "backToFirstPage": "返回第一页"
+    }
+  },
+  "add": {
+    "title": "添加成员",
+    "description": "该成员将作为应用用户添加。如果他们还没有 GreenPlus 登录账号，将收到一封设置密码的邮件。",
+    "email": "邮箱",
+    "displayName": "显示名称",
+    "employeeCode": "员工编号（可选）",
+    "submit": "添加成员",
+    "done": "成员已添加。"
+  }
+}

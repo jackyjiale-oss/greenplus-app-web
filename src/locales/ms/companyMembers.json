@@ -1,0 +1,48 @@
+{
+  "members": {
+    "title": "Ahli",
+    "description": "Orang dalam syarikat anda dan cara mereka menggunakan aplikasi anda.",
+    "label": "Ahli",
+    "empty": "Tiada ahli sepadan dengan penapis ini.",
+    "add": "Tambah ahli",
+    "filters": {
+      "type": "Jenis",
+      "status": "Status",
+      "sort": "Isih mengikut"
+    },
+    "type": {
+      "all": "Semua",
+      "CompanyAdmin": "Pentadbir syarikat",
+      "AppUser": "Pengguna aplikasi"
+    },
+    "status": {
+      "all": "Semua",
+      "Active": "Aktif",
+      "Disabled": "Dilumpuhkan"
+    },
+    "sort": {
+      "createdAt": "Terlama dahulu",
+      "-createdAt": "Terbaharu dahulu"
+    },
+    "columns": {
+      "name": "Nama",
+      "email": "E-mel",
+      "employeeCode": "Kod pekerja",
+      "type": "Jenis",
+      "status": "Status",
+      "added": "Ditambah"
+    },
+    "list": {
+      "backToFirstPage": "Kembali ke halaman pertama"
+    }
+  },
+  "add": {
+    "title": "Tambah ahli",
+    "description": "Ahli ditambah sebagai pengguna aplikasi. Jika mereka belum mempunyai log masuk GreenPlus, mereka akan menerima e-mel untuk menetapkan kata laluan.",
+    "email": "E-mel",
+    "displayName": "Nama paparan",
+    "employeeCode": "Kod pekerja (pilihan)",
+    "submit": "Tambah ahli",
+    "done": "Ahli ditambah."
+  }
+}

@@ -84,6 +84,7 @@
     "expand": "展开侧边栏",
     "home": "首页",
     "overview": "概览",
+    "members": "成员",
     "devices": "设备",
     "apps": "应用",
     "users": "用户"
@@ -131,6 +132,7 @@
     "selectCompany": "选择公司",
     "overview": "概览",
     "account": "账户",
+    "members": "成员",
     "devices": "设备",
     "apps": "应用",
     "notFound": "页面未找到"

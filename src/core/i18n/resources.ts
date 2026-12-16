@@ -3,18 +3,21 @@ import enAccount from '@/locales/en/account.json';
 import enAuth from '@/locales/en/auth.json';
 import enCommon from '@/locales/en/common.json';
 import enCompanyDevices from '@/locales/en/companyDevices.json';
+import enCompanyMembers from '@/locales/en/companyMembers.json';
 import enErrors from '@/locales/en/errors.json';
 import enValidation from '@/locales/en/validation.json';
 import msAccount from '@/locales/ms/account.json';
 import msAuth from '@/locales/ms/auth.json';
 import msCommon from '@/locales/ms/common.json';
 import msCompanyDevices from '@/locales/ms/companyDevices.json';
+import msCompanyMembers from '@/locales/ms/companyMembers.json';
 import msErrors from '@/locales/ms/errors.json';
 import msValidation from '@/locales/ms/validation.json';
 import zhHansAccount from '@/locales/zh-Hans/account.json';
 import zhHansAuth from '@/locales/zh-Hans/auth.json';
 import zhHansCommon from '@/locales/zh-Hans/common.json';
 import zhHansCompanyDevices from '@/locales/zh-Hans/companyDevices.json';
+import zhHansCompanyMembers from '@/locales/zh-Hans/companyMembers.json';
 import zhHansErrors from '@/locales/zh-Hans/errors.json';
 import zhHansValidation from '@/locales/zh-Hans/validation.json';
 // plop:resources-imports
@@ -25,6 +28,7 @@ const en = {
   auth: enAuth,
   common: enCommon,
   companyDevices: enCompanyDevices,
+  companyMembers: enCompanyMembers,
   errors: enErrors,
   validation: enValidation,
   // plop:resources-en
@@ -40,6 +44,7 @@ const ms: typeof en = {
   auth: msAuth,
   common: msCommon,
   companyDevices: msCompanyDevices,
+  companyMembers: msCompanyMembers,
   errors: msErrors,
   validation: msValidation,
   // plop:resources-ms
@@ -50,6 +55,7 @@ const zhHans: typeof en = {
   auth: zhHansAuth,
   common: zhHansCommon,
   companyDevices: zhHansCompanyDevices,
+  companyMembers: zhHansCompanyMembers,
   errors: zhHansErrors,
   validation: zhHansValidation,
   // plop:resources-zh-Hans

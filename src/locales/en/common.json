@@ -84,6 +84,7 @@
     "expand": "Expand sidebar",
     "home": "Home",
     "overview": "Overview",
+    "members": "Members",
     "devices": "Devices",
     "apps": "Apps",
     "users": "Users"
@@ -131,6 +132,7 @@
     "selectCompany": "Choose a company",
     "overview": "Overview",
     "account": "Account",
+    "members": "Members",
     "devices": "Devices",
     "apps": "Apps",
     "notFound": "Page not found"

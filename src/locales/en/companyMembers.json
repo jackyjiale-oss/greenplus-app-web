@@ -1,0 +1,48 @@
+{
+  "members": {
+    "title": "Members",
+    "description": "The people in your company and how they use your apps.",
+    "label": "Members",
+    "empty": "No members match these filters.",
+    "add": "Add member",
+    "filters": {
+      "type": "Type",
+      "status": "Status",
+      "sort": "Sort by"
+    },
+    "type": {
+      "all": "All",
+      "CompanyAdmin": "Company admin",
+      "AppUser": "App user"
+    },
+    "status": {
+      "all": "All",
+      "Active": "Active",
+      "Disabled": "Disabled"
+    },
+    "sort": {
+      "createdAt": "Oldest first",
+      "-createdAt": "Newest first"
+    },
+    "columns": {
+      "name": "Name",
+      "email": "Email",
+      "employeeCode": "Employee code",
+      "type": "Type",
+      "status": "Status",
+      "added": "Added"
+    },
+    "list": {
+      "backToFirstPage": "Back to the first page"
+    }
+  },
+  "add": {
+    "title": "Add member",
+    "description": "The member is added as an app user. If they have no GreenPlus login yet, they get an email to set a password.",
+    "email": "Email",
+    "displayName": "Display name",
+    "employeeCode": "Employee code (optional)",
+    "submit": "Add member",
+    "done": "Member added."
+  }
+}

@@ -1,0 +1,29 @@
+import { z } from 'zod';
+
+export const MEMBER_TYPES = ['CompanyAdmin', 'AppUser'] as const;
+export const memberTypeSchema = z.enum(MEMBER_TYPES);
+
+export const MEMBER_STATUSES = ['Active', 'Disabled'] as const;
+export const memberStatusSchema = z.enum(MEMBER_STATUSES);
+
+/** One row of `GET /cloud-verify/companies/{companyId}/members`. */
+export const companyMemberSchema = z.looseObject({
+  id: z.string(),
+  userId: z.string(),
+  email: z.string().nullable(),
+  displayName: z.string().nullable(),
+  memberType: memberTypeSchema,
+  status: memberStatusSchema,
+  employeeCode: z.string().nullable(),
+  createdAt: z.string(),
+});
+
+export const ADD_MEMBER_LIMITS = { displayName: 100, employeeCode: 50 } as const;
+
+/** The add-member form. The type is not a field: a company admin adds app users only. */
+export const addMemberFormSchema = z.object({
+  email: z.string().trim().min(1).pipe(z.email()),
+  displayName: z.string().trim().min(1).max(ADD_MEMBER_LIMITS.displayName),
+  employeeCode: z.string().trim().max(ADD_MEMBER_LIMITS.employeeCode),
+});
+export type AddMemberFormValues = z.infer<typeof addMemberFormSchema>;
