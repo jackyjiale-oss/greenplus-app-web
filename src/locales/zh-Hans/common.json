@@ -88,6 +88,7 @@
     "devices": "设备",
     "apps": "应用",
     "companies": "公司",
+    "catalogue": "应用目录",
     "users": "用户",
     "roles": "角色"
   },
@@ -144,7 +145,9 @@
     "apps": "应用",
     "notFound": "页面未找到",
     "roles": "角色",
-    "role": "角色详情"
+    "role": "角色详情",
+    "catalogueApps": "应用目录",
+    "catalogueApp": "应用"
   },
   "consoleHome": {
     "noAreas": "您的账户暂时没有可用的功能区。"

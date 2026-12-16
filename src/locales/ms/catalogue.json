@@ -1,3 +1,80 @@
 {
-  "title": "Katalog aplikasi"
+  "title": "Katalog aplikasi",
+  "status": { "Active": "Aktif", "Inactive": "Tidak aktif" },
+  "fields": {
+    "code": "Kod",
+    "name": "Nama",
+    "description": "Penerangan",
+    "sortOrder": "Susunan",
+    "status": "Status",
+    "active": "Aktif",
+    "minAppVersion": "Versi minimum",
+    "latestAppVersion": "Versi terkini"
+  },
+  "validation": {
+    "code": "Gunakan huruf kecil, digit dan sempang",
+    "sortOrder": "Masukkan nombor bulat"
+  },
+  "list": {
+    "description": "Aplikasi yang boleh dilanggan oleh syarikat, mengikut susunan paparan.",
+    "label": "Aplikasi",
+    "empty": "Katalog belum mempunyai aplikasi.",
+    "create": "Tambah aplikasi",
+    "noVersion": "—",
+    "columns": {
+      "name": "Nama",
+      "code": "Kod",
+      "status": "Status",
+      "modules": "Modul aktif",
+      "minAppVersion": "Versi minimum",
+      "latestAppVersion": "Versi terkini"
+    }
+  },
+  "create": {
+    "title": "Tambah aplikasi",
+    "description": "Tambah aplikasi ke dalam katalog. Anda boleh menambah modul dan laluannya di halamannya selepas ini.",
+    "codeHint": "Digunakan dalam alamat get laluan; tidak boleh diubah",
+    "submit": "Tambah aplikasi",
+    "done": "Aplikasi ditambah."
+  },
+  "edit": {
+    "title": "Sunting aplikasi",
+    "description": "Ubah butiran {{code}}.",
+    "submit": "Simpan perubahan",
+    "saved": "Aplikasi disimpan.",
+    "inactiveNote": "Aplikasi yang tidak aktif tidak menerima langganan baharu. Langganan sedia ada terus berfungsi."
+  },
+  "app": {
+    "actions": { "edit": "Sunting" },
+    "tabs": { "overview": "Ringkasan", "modules": "Modul" },
+    "notFound": {
+      "title": "Aplikasi tidak ditemui",
+      "description": "Aplikasi ini tidak wujud atau telah dikeluarkan daripada katalog.",
+      "back": "Kembali ke Katalog aplikasi"
+    }
+  },
+  "modules": {
+    "label": "Modul",
+    "empty": "Aplikasi ini belum mempunyai modul.",
+    "add": "Tambah modul",
+    "edit": "Sunting",
+    "editNamed": "Sunting {{name}}",
+    "columns": {
+      "code": "Kod",
+      "name": "Nama",
+      "sortOrder": "Susunan",
+      "status": "Status",
+      "actions": "Tindakan"
+    }
+  },
+  "moduleDialog": {
+    "addTitle": "Tambah modul",
+    "addDescription": "Tambah modul kepada {{name}}.",
+    "addSubmit": "Tambah modul",
+    "added": "Modul ditambah.",
+    "storedAs": "Disimpan sebagai {{code}}",
+    "editTitle": "Sunting modul",
+    "editDescription": "Ubah butiran {{code}}.",
+    "saved": "Modul disimpan."
+  }
 }

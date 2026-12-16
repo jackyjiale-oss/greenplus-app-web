@@ -1,3 +1,80 @@
 {
-  "title": "App catalogue"
+  "title": "App catalogue",
+  "status": { "Active": "Active", "Inactive": "Inactive" },
+  "fields": {
+    "code": "Code",
+    "name": "Name",
+    "description": "Description",
+    "sortOrder": "Sort order",
+    "status": "Status",
+    "active": "Active",
+    "minAppVersion": "Minimum version",
+    "latestAppVersion": "Latest version"
+  },
+  "validation": {
+    "code": "Use lower-case letters, digits and hyphens",
+    "sortOrder": "Enter a whole number"
+  },
+  "list": {
+    "description": "The apps companies can subscribe to, in the order they are shown.",
+    "label": "Apps",
+    "empty": "The catalogue has no apps yet.",
+    "create": "Add app",
+    "noVersion": "—",
+    "columns": {
+      "name": "Name",
+      "code": "Code",
+      "status": "Status",
+      "modules": "Active modules",
+      "minAppVersion": "Minimum version",
+      "latestAppVersion": "Latest version"
+    }
+  },
+  "create": {
+    "title": "Add app",
+    "description": "Add an app to the catalogue. You can add its modules and routes on its page afterwards.",
+    "codeHint": "Used in the gateway's address; never changed",
+    "submit": "Add app",
+    "done": "App added."
+  },
+  "edit": {
+    "title": "Edit app",
+    "description": "Change the details of {{code}}.",
+    "submit": "Save changes",
+    "saved": "App saved.",
+    "inactiveNote": "An inactive app takes no new subscriptions. Existing ones keep working."
+  },
+  "app": {
+    "actions": { "edit": "Edit" },
+    "tabs": { "overview": "Overview", "modules": "Modules" },
+    "notFound": {
+      "title": "App not found",
+      "description": "This app does not exist or was removed from the catalogue.",
+      "back": "Back to the App catalogue"
+    }
+  },
+  "modules": {
+    "label": "Modules",
+    "empty": "This app has no modules yet.",
+    "add": "Add module",
+    "edit": "Edit",
+    "editNamed": "Edit {{name}}",
+    "columns": {
+      "code": "Code",
+      "name": "Name",
+      "sortOrder": "Sort order",
+      "status": "Status",
+      "actions": "Actions"
+    }
+  },
+  "moduleDialog": {
+    "addTitle": "Add module",
+    "addDescription": "Add a module to {{name}}.",
+    "addSubmit": "Add module",
+    "added": "Module added.",
+    "storedAs": "Stored as {{code}}",
+    "editTitle": "Edit module",
+    "editDescription": "Change the details of {{code}}.",
+    "saved": "Module saved."
+  }
 }

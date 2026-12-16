@@ -1,3 +1,80 @@
 {
-  "title": "应用目录"
+  "title": "应用目录",
+  "status": { "Active": "启用", "Inactive": "停用" },
+  "fields": {
+    "code": "代码",
+    "name": "名称",
+    "description": "说明",
+    "sortOrder": "排序",
+    "status": "状态",
+    "active": "启用",
+    "minAppVersion": "最低版本",
+    "latestAppVersion": "最新版本"
+  },
+  "validation": {
+    "code": "请使用小写字母、数字和连字符",
+    "sortOrder": "请输入整数"
+  },
+  "list": {
+    "description": "公司可以订阅的应用，按显示顺序排列。",
+    "label": "应用",
+    "empty": "目录中还没有应用。",
+    "create": "添加应用",
+    "noVersion": "—",
+    "columns": {
+      "name": "名称",
+      "code": "代码",
+      "status": "状态",
+      "modules": "启用的模块",
+      "minAppVersion": "最低版本",
+      "latestAppVersion": "最新版本"
+    }
+  },
+  "create": {
+    "title": "添加应用",
+    "description": "向目录添加应用。之后可在其页面添加模块和路由。",
+    "codeHint": "用于网关地址，之后不可更改",
+    "submit": "添加应用",
+    "done": "应用已添加。"
+  },
+  "edit": {
+    "title": "编辑应用",
+    "description": "修改 {{code}} 的详细信息。",
+    "submit": "保存更改",
+    "saved": "应用已保存。",
+    "inactiveNote": "停用的应用不再接受新订阅，现有订阅继续有效。"
+  },
+  "app": {
+    "actions": { "edit": "编辑" },
+    "tabs": { "overview": "概览", "modules": "模块" },
+    "notFound": {
+      "title": "找不到该应用",
+      "description": "该应用不存在，或已从目录中移除。",
+      "back": "返回应用目录"
+    }
+  },
+  "modules": {
+    "label": "模块",
+    "empty": "该应用还没有模块。",
+    "add": "添加模块",
+    "edit": "编辑",
+    "editNamed": "编辑 {{name}}",
+    "columns": {
+      "code": "代码",
+      "name": "名称",
+      "sortOrder": "排序",
+      "status": "状态",
+      "actions": "操作"
+    }
+  },
+  "moduleDialog": {
+    "addTitle": "添加模块",
+    "addDescription": "向 {{name}} 添加模块。",
+    "addSubmit": "添加模块",
+    "added": "模块已添加。",
+    "storedAs": "存储为 {{code}}",
+    "editTitle": "编辑模块",
+    "editDescription": "修改 {{code}} 的详细信息。",
+    "saved": "模块已保存。"
+  }
 }

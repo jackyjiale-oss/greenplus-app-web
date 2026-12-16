@@ -77,6 +77,11 @@ export const paths = {
           status && status !== 'Pending' ? `?${new URLSearchParams({ status }).toString()}` : ''
         }`,
     ),
+    catalogueApps: route('/console/catalogue/apps', () => '/console/catalogue/apps'),
+    catalogueApp: route(
+      '/console/catalogue/apps/:appId',
+      (appId: string) => `/console/catalogue/apps/${encodeURIComponent(appId)}`,
+    ),
     users: route('/console/users', () => '/console/users'),
     user: route(
       '/console/users/:userId',
