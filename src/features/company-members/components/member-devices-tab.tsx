@@ -1,0 +1,92 @@
+import { useQuery } from '@tanstack/react-query';
+import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import { EmptyState, QueryState, TableSkeleton } from '@/components/feedback';
+import { createDataTableColumnHelper, DataTable } from '@/components/ui/data-table';
+import {
+  type CompanyDevice,
+  companyDevicesQueryOptions,
+  DeviceActions,
+  DeviceCapNote,
+  DeviceStatusBadge,
+} from '@/features/company-devices';
+import { formatRelative } from '@/lib/format';
+
+export interface MemberDevicesTabProps {
+  companyId: string;
+  memberId: string;
+}
+
+const column = createDataTableColumnHelper<CompanyDevice>();
+const getRowId = (row: CompanyDevice) => row.id;
+
+/** One member's devices. The API has no per-member list, so this filters the company's. */
+export function MemberDevicesTab({ companyId, memberId }: MemberDevicesTabProps) {
+  const { t } = useTranslation('companyMembers');
+  const query = useQuery(companyDevicesQueryOptions(companyId));
+
+  const columns = useMemo(
+    () =>
+      column.columns([
+        column.display({
+          id: 'device',
+          header: t('devices.columns.device'),
+          cell: ({ row }) => {
+            const { deviceName, model, platform, deviceId } = row.original;
+            const detail = [model, platform].filter(Boolean).join(' · ');
+            return (
+              <div className="grid">
+                <span className="font-medium">{deviceName ?? model ?? deviceId}</span>
+                {detail && <span className="text-xs text-muted-foreground">{detail}</span>}
+              </div>
+            );
+          },
+        }),
+        column.display({
+          id: 'requested',
+          header: t('devices.columns.requested'),
+          cell: ({ row }) => formatRelative(row.original.requestedAt),
+        }),
+        column.display({
+          id: 'lastSeen',
+          header: t('devices.columns.lastSeen'),
+          cell: ({ row }) => formatRelative(row.original.lastSeenAt),
+        }),
+        column.display({
+          id: 'status',
+          header: t('devices.columns.status'),
+          cell: ({ row }) => <DeviceStatusBadge status={row.original.status} />,
+        }),
+        column.display({
+          id: 'actions',
+          header: t('devices.columns.actions'),
+          cell: ({ row }) => <DeviceActions device={row.original} companyId={companyId} />,
+        }),
+      ]),
+    [t, companyId],
+  );
+
+  return (
+    <QueryState query={query} loading={<TableSkeleton columns={5} rows={3} />}>
+      {(all) => {
+        const devices = all.filter((device) => device.memberId === memberId);
+        return (
+          <div className="grid gap-3">
+            {devices.length === 0 ? (
+              <EmptyState title={t('devices.empty')} />
+            ) : (
+              <DataTable
+                columns={columns}
+                data={devices}
+                getRowId={getRowId}
+                caption={t('devices.label')}
+              />
+            )}
+            <DeviceCapNote count={all.length} />
+          </div>
+        );
+      }}
+    </QueryState>
+  );
+}

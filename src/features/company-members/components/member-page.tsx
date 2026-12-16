@@ -18,6 +18,7 @@ import { formatDate, formatDateTime } from '@/lib/format';
 import { memberQueryOptions, useMemberStatus } from '../api/member';
 import type { CompanyMemberDetail } from '../types';
 import { MemberAppsTab } from './member-apps-tab';
+import { MemberDevicesTab } from './member-devices-tab';
 import { MemberStatusBadge } from './member-status-badge';
 
 /** The display name, or the email when the name is missing or empty. */
@@ -44,12 +45,16 @@ function MemberDetails({ companyId, member }: { companyId: string; member: Compa
     }
   };
 
-  // Task 7 adds the Devices tab to this array.
   const tabs = [
     {
       id: 'apps',
       label: t('member.tabs.apps'),
       content: <MemberAppsTab companyId={companyId} member={member} />,
+    },
+    {
+      id: 'devices',
+      label: t('member.tabs.devices'),
+      content: <MemberDevicesTab companyId={companyId} memberId={member.id} />,
     },
   ];
 

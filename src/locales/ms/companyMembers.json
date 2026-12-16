@@ -47,7 +47,8 @@
   },
   "member": {
     "tabs": {
-      "apps": "Aplikasi"
+      "apps": "Aplikasi",
+      "devices": "Peranti"
     },
     "actions": {
       "disable": "Lumpuhkan",
@@ -69,6 +70,17 @@
       "title": "Ahli tidak ditemui",
       "description": "Ahli ini tiada dalam syarikat ini.",
       "back": "Kembali ke ahli"
+    }
+  },
+  "devices": {
+    "label": "Peranti ahli",
+    "empty": "Ahli ini belum mempunyai peranti.",
+    "columns": {
+      "device": "Peranti",
+      "requested": "Diminta",
+      "lastSeen": "Terakhir dilihat",
+      "status": "Status",
+      "actions": "Tindakan"
     }
   },
   "apps": {

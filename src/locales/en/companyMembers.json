@@ -47,7 +47,8 @@
   },
   "member": {
     "tabs": {
-      "apps": "Apps"
+      "apps": "Apps",
+      "devices": "Devices"
     },
     "actions": {
       "disable": "Disable",
@@ -69,6 +70,17 @@
       "title": "Member not found",
       "description": "This member does not exist in this company.",
       "back": "Back to members"
+    }
+  },
+  "devices": {
+    "label": "Member devices",
+    "empty": "This member has no devices yet.",
+    "columns": {
+      "device": "Device",
+      "requested": "Requested",
+      "lastSeen": "Last seen",
+      "status": "Status",
+      "actions": "Actions"
     }
   },
   "apps": {

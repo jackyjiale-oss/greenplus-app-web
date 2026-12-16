@@ -47,7 +47,8 @@
   },
   "member": {
     "tabs": {
-      "apps": "应用"
+      "apps": "应用",
+      "devices": "设备"
     },
     "actions": {
       "disable": "停用",
@@ -69,6 +70,17 @@
       "title": "未找到成员",
       "description": "此公司中没有该成员。",
       "back": "返回成员"
+    }
+  },
+  "devices": {
+    "label": "成员设备",
+    "empty": "该成员还没有设备。",
+    "columns": {
+      "device": "设备",
+      "requested": "申请时间",
+      "lastSeen": "最后在线",
+      "status": "状态",
+      "actions": "操作"
     }
   },
   "apps": {
