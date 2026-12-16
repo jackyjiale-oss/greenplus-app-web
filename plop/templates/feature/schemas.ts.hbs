@@ -7,9 +7,11 @@ export const {{camelCase entity}}Schema = z.object({
   createdAt: z.string(),
 });
 
+/** The API's cursor page: `pageSize` and `totalCount` may arrive as numeric strings, `toCursorPage` coerces them. */
 export const {{camelCase entity}}ListSchema = z.object({
   items: z.array({{camelCase entity}}Schema),
-  total: z.number().int().nonnegative(),
-  page: z.number().int().positive(),
-  pageSize: z.number().int().positive(),
+  pageSize: z.union([z.number(), z.string()]),
+  nextCursor: z.string().nullish(),
+  previousCursor: z.string().nullish(),
+  totalCount: z.union([z.number(), z.string()]).nullish(),
 });

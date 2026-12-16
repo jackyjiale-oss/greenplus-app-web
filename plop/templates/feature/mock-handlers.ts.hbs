@@ -4,6 +4,7 @@ import { delay, http, HttpResponse } from 'msw';
 import type { {{pascalCase entity}} } from '@/features/{{kebabCase name}}/types/{{kebabCase entity}}';
 
 import { apiUrl } from '../api-url';
+import { cursorPage } from '../cursor';
 
 /** Demo data for the {{kebabCase name}} feature. Replace it with realistic fixtures. */
 const records: {{pascalCase entity}}[] = Array.from({ length: 12 }, (_, index) => ({
@@ -15,15 +16,6 @@ const records: {{pascalCase entity}}[] = Array.from({ length: 12 }, (_, index) =
 export const {{camelCase name}}Handlers = [
   http.get(apiUrl('/{{kebabCase name}}'), async ({ request }) => {
     await delay();
-    const url = new URL(request.url);
-    const page = Math.max(1, Number(url.searchParams.get('page') ?? 1));
-    const pageSize = Math.max(1, Number(url.searchParams.get('pageSize') ?? 10));
-    const start = (page - 1) * pageSize;
-    return HttpResponse.json({
-      items: records.slice(start, start + pageSize),
-      total: records.length,
-      page,
-      pageSize,
-    });
+    return HttpResponse.json(cursorPage(records, new URL(request.url)));
   }),
 ];

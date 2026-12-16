@@ -1,3 +1,4 @@
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
 import { render, screen } from '@/test/render';
@@ -5,9 +6,31 @@ import { render, screen } from '@/test/render';
 import { {{pascalCase name}}ListPage } from './{{kebabCase name}}-list-page';
 
 describe('{{pascalCase name}}ListPage', () => {
-  it('lists records from the API', async () => {
+  const renderPage = () =>
     render(<{{pascalCase name}}ListPage />, { path: '/{{kebabCase name}}', route: '/{{kebabCase name}}' });
+
+  it('renders the first page', async () => {
+    renderPage();
     expect(await screen.findByText('Sample {{label entity}} 1')).toBeInTheDocument();
+    expect(screen.queryByText('Sample {{label entity}} 11')).not.toBeInTheDocument();
     expect(screen.getByText('12 total')).toBeInTheDocument();
+  });
+
+  it('Next shows the remaining rows', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findByText('Sample {{label entity}} 1');
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    expect(await screen.findByText('Sample {{label entity}} 11')).toBeInTheDocument();
+  });
+
+  it('Previous returns to the first page', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findByText('Sample {{label entity}} 1');
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    await screen.findByText('Sample {{label entity}} 11');
+    await user.click(screen.getByRole('button', { name: 'Previous' }));
+    expect(await screen.findByText('Sample {{label entity}} 1')).toBeInTheDocument();
   });
 });

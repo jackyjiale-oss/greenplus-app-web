@@ -1,12 +1,13 @@
-import { http } from '@/core/api';
+import { type CursorPage, http, toCursorPage } from '@/core/api';
+import type { CursorParams } from '@/hooks/use-cursor-pagination';
 
 import { {{camelCase entity}}ListSchema } from '../schemas/{{kebabCase entity}}';
-import type { {{pascalCase entity}}List, {{pascalCase entity}}ListParams } from '../types/{{kebabCase entity}}';
+import type { {{pascalCase entity}} } from '../types/{{kebabCase entity}}';
 
 /** Hand-written service: read endpoints only. docs/data-fetching.md shows the mutation pattern (create, update, delete). */
 export const {{camelCase name}}Api = {
-  async list(params: {{pascalCase entity}}ListParams, signal?: AbortSignal): Promise<{{pascalCase entity}}List> {
+  async list(params: CursorParams, signal?: AbortSignal): Promise<CursorPage<{{pascalCase entity}}>> {
     const { data } = await http.get<unknown>('/{{kebabCase name}}', { params, signal });
-    return {{camelCase entity}}ListSchema.parse(data);
+    return toCursorPage({{camelCase entity}}ListSchema.parse(data));
   },
 };

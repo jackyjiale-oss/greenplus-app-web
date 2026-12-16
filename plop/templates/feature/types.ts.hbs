@@ -4,16 +4,3 @@ export interface {{pascalCase entity}} {
   /** ISO-8601. */
   createdAt: string;
 }
-
-export interface {{pascalCase entity}}List {
-  items: {{pascalCase entity}}[];
-  total: number;
-  page: number;
-  pageSize: number;
-}
-
-export interface {{pascalCase entity}}ListParams {
-  /** 1-based. */
-  page: number;
-  pageSize: number;
-}

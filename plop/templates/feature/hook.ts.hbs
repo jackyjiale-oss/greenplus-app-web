@@ -1,10 +1,12 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 
+import type { CursorParams } from '@/hooks/use-cursor-pagination';
+
 import { {{camelCase name}}Api } from '../api/{{kebabCase name}}-api';
 import { {{camelCase entity}}Keys } from '../api/{{kebabCase entity}}-keys';
-import type { {{pascalCase entity}}ListParams } from '../types/{{kebabCase entity}}';
 
-export function use{{pascalCase name}}(params: {{pascalCase entity}}ListParams) {
+/** `params` comes from `useCursorPagination()`; it is memoised, so it can sit in the query key. */
+export function use{{pascalCase name}}(params: CursorParams) {
   return useQuery({
     queryKey: {{camelCase entity}}Keys.list(params),
     queryFn: ({ signal }) => {{camelCase name}}Api.list(params, signal),
