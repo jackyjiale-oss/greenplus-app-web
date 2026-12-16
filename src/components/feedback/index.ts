@@ -11,6 +11,7 @@ export {
 } from './skeleton-presets';
 export { EmptyState, type EmptyStateProps } from './empty-state';
 export { ErrorState, type ErrorStateProps } from './error-state';
+export { ListErrorState, type ListErrorStateProps } from './list-error-state';
 export { QueryState, type QueryLike, type QueryStateProps } from './query-state';
 export { AsyncBoundary, type AsyncBoundaryProps } from './async-boundary';
 export { ForbiddenState } from './forbidden-state';

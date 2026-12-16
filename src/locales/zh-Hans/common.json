@@ -171,5 +171,8 @@
     },
     "copyFailed": "无法复制。请选中文本并自行复制。",
     "retryCard": "{{retry}}：{{label}}"
+  },
+  "list": {
+    "backToFirstPage": "返回第一页"
   }
 }

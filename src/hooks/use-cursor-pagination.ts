@@ -39,8 +39,8 @@ export interface UseCursorPaginationOptions {
 /**
  * Cursor paging for the API's lists, synced with `?cursor=&pageSize=&sort=`. `goTo` pushes history, so the
  * browser Back button walks back through the pages. A cursor or sort in a stale link can make the API answer
- * 400: a list whose query fails that way should offer `reset()` (back to the first page) in its error state. Changing the page size or sort, or calling `reset`,
- * drops the cursor. `params` is memoised, so it can sit in a query key.
+ * 400: a list whose query fails that way should offer `clear()` in its error state (`ListErrorState`). Changing
+ * the page size or sort, or calling `reset`, drops the cursor. `params` is memoised, so it can sit in a query key.
  */
 export function useCursorPagination({ defaultSort }: UseCursorPaginationOptions = {}) {
   const [state, setState] = useUrlState(CURSOR_SHAPE);
@@ -83,7 +83,12 @@ export function useCursorPagination({ defaultSort }: UseCursorPaginationOptions 
     setState({ cursor: null });
   }, [setState]);
 
-  return { params, goTo, setPageSize, setSort, reset };
+  /** Back to the first page with the default sort: the way out of a link whose cursor or sort the API refuses. */
+  const clear = useCallback(() => {
+    setState({ cursor: null, sort: null });
+  }, [setState]);
+
+  return { params, goTo, setPageSize, setSort, reset, clear };
 }
 
 export type CursorPagination = ReturnType<typeof useCursorPagination>;

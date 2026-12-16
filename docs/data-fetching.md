@@ -64,7 +64,9 @@ export function sessionsQueryOptions(params: CursorParams) {
 }
 ```
 
-A feature's keys start with its own prefix (`['account', …]`, `['me', 'companies']`), and the query options live next to them in the feature's `api/` folder. Invalidate broadly after mutations: revoking a session invalidates `sessionsQueryKey`, which every page of the list starts with (`onSettled`, so a refused revoke refetches too). The account area (`src/features/account/api/`) shows the pattern for cursor lists (`sessions.ts`), a list whose changes need a step-up (`mfa.ts`) and an ETag-guarded read and update (`profile.ts`).
+A feature's keys start with its own prefix (`['account', …]`, `['me', 'companies']`), and the query options live next to them in the feature's `api/` folder. Invalidate broadly after mutations: revoking a session invalidates `sessionsQueryKey`, which every page of the list starts with (`onSettled`, so a refused revoke refetches too). A cursor-paged list has one more case: a link with a stale or foreign `?cursor=` or `?sort=` makes the API answer 400 (`pagination.invalid_cursor`, `pagination.invalid_sort`, `pagination.cursor_mismatch`), and "Try again" would repeat it. When the list has no data and the query failed, show `ListErrorState` (`@/components/feedback`) with `onClear={pagination.clear}`: it adds **Back to the first page**, and `clear()` drops the cursor and the sort and keeps the page size. A failed refetch with data on screen keeps the data. `reset()` is the other call: it drops only the cursor, for filter changes. Through `QueryState`: `error={(error, retry) => <ListErrorState error={error} onRetry={retry} onClear={pagination.clear} />}`.
+
+The account area (`src/features/account/api/`) shows the pattern for cursor lists (`sessions.ts`), a list whose changes need a step-up (`mfa.ts`) and an ETag-guarded read and update (`profile.ts`).
 
 ### Reads that need an ETag
 

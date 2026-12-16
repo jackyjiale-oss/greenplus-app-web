@@ -32,9 +32,6 @@
       "status": "Status",
       "added": "Added"
     },
-    "list": {
-      "backToFirstPage": "Back to the first page"
-    },
     "unknownMember": "Unknown member"
   },
   "add": {

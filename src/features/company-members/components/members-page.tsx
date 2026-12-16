@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
 import { z } from 'zod';
 
-import { ErrorState } from '@/components/feedback';
+import { ListErrorState } from '@/components/feedback';
 import { PageHeader } from '@/components/layout';
 import { Button } from '@/components/ui/button';
 import { CursorTable } from '@/components/ui/cursor-table';
@@ -192,17 +192,13 @@ export function MembersPage() {
         </div>
       </div>
       {query.data === undefined && query.isError ? (
-        <div className="grid justify-items-center gap-3">
-          <ErrorState
-            error={query.error}
-            onRetry={() => {
-              void query.refetch();
-            }}
-          />
-          <Button type="button" variant="outline" onClick={pagination.reset}>
-            {t('members.list.backToFirstPage')}
-          </Button>
-        </div>
+        <ListErrorState
+          error={query.error}
+          onRetry={() => {
+            void query.refetch();
+          }}
+          onClear={pagination.clear}
+        />
       ) : (
         <CursorTable
           label={t('members.label')}

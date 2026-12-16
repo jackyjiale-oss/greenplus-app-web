@@ -171,5 +171,8 @@
     },
     "copyFailed": "Tidak dapat menyalin. Pilih teks dan salin sendiri.",
     "retryCard": "{{retry}}: {{label}}"
+  },
+  "list": {
+    "backToFirstPage": "Kembali ke halaman pertama"
   }
 }

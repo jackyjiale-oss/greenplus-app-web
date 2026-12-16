@@ -135,4 +135,16 @@ describe('useCursorPagination', () => {
     });
     expect(router.state.location.search).toBe('?pageSize=20&sort=-createdAt');
   });
+
+  it('clear drops the cursor and the sort and keeps the page size', async () => {
+    const { result, router } = renderHook(() => useCursorPagination({ defaultSort: 'name' }), {
+      route: '/items?cursor=abc&pageSize=20&sort=-createdAt',
+    });
+    await act(() => {
+      result.current.clear();
+      return Promise.resolve();
+    });
+    expect(router.state.location.search).toBe('?pageSize=20');
+    expect(result.current.params.sort).toBe('name');
+  });
 });

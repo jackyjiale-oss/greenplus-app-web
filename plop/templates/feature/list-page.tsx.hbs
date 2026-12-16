@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { QueryState, TableSkeleton } from '@/components/feedback';
+import { ListErrorState, QueryState, TableSkeleton } from '@/components/feedback';
 import { PageHeader } from '@/components/layout';
 import { CursorTable } from '@/components/ui/cursor-table';
 import { createDataTableColumnHelper } from '@/components/ui/data-table';
@@ -39,6 +39,9 @@ export function {{pascalCase name}}ListPage() {
         query={query}
         loading={<TableSkeleton rows={pagination.params.pageSize} columns={2} />}
         isEmpty={(page) => page.items.length === 0}
+        error={(error, retry) => (
+          <ListErrorState error={error} onRetry={retry} onClear={pagination.clear} />
+        )}
       >
         {(page) => (
           <CursorTable

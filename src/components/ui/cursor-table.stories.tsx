@@ -60,6 +60,7 @@ const staticPagination = {
   setPageSize: noop,
   setSort: noop,
   reset: noop,
+  clear: noop,
 } as const;
 
 export const Fetching: Story = {

@@ -171,5 +171,8 @@
     },
     "copyFailed": "Couldn't copy. Select the text and copy it yourself.",
     "retryCard": "{{retry}}: {{label}}"
+  },
+  "list": {
+    "backToFirstPage": "Back to the first page"
   }
 }

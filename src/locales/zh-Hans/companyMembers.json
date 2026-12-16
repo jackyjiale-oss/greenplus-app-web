@@ -32,9 +32,6 @@
       "status": "状态",
       "added": "添加时间"
     },
-    "list": {
-      "backToFirstPage": "返回第一页"
-    },
     "unknownMember": "未知成员"
   },
   "add": {

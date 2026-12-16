@@ -34,6 +34,7 @@ const makePagination = (overrides: Partial<CursorPagination> = {}): CursorPagina
   setPageSize: vi.fn(),
   setSort: vi.fn(),
   reset: vi.fn(),
+  clear: vi.fn(),
   ...overrides,
 });
 
