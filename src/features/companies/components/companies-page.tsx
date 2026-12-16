@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useEffectEvent, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { z } from 'zod';
@@ -22,7 +22,7 @@ import {
 import { paths } from '@/config/paths';
 import { Can } from '@/core/auth';
 import { useCursorPagination } from '@/hooks/use-cursor-pagination';
-import { useDebounce } from '@/hooks/use-debounce';
+import { useDebouncedUrlSearch } from '@/hooks/use-debounced-url-search';
 import { useUrlState } from '@/hooks/use-url-state';
 import { formatDate } from '@/lib/format';
 
@@ -53,16 +53,10 @@ export function CompaniesPage() {
   const [creating, setCreating] = useState(false);
 
   // The box keeps what is typed; the URL (and so the query) follows 300 ms after typing stops.
-  const [typed, setTyped] = useState(search ?? '');
-  const debounced = useDebounce(typed.trim());
-  const applySearch = useEffectEvent((next: string) => {
-    if (next === (search ?? '')) return;
+  const [typed, setTyped] = useDebouncedUrlSearch(search, (next) => {
     setUrlState({ search: next });
     pagination.reset();
   });
-  useEffect(() => {
-    applySearch(debounced);
-  }, [debounced]);
 
   const query = useQuery(
     companiesQueryOptions({

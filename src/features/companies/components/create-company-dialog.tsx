@@ -30,6 +30,7 @@ import {
   getErrorMessage,
   isStepUpCancelled,
   newIdempotencyKey,
+  shouldKeepIdempotencyKey,
 } from '@/core/api';
 import { notify } from '@/core/notify';
 
@@ -74,8 +75,9 @@ function CreateCompanyForm({ create, onClose }: { create: Create; onClose: () =>
   const { t } = useTranslation('companies');
   const { t: tCommon } = useTranslation();
   const navigate = useNavigate();
-  // One key per opening: a retry after a failure repeats the same operation, never a second company.
-  const [idempotencyKey] = useState(newIdempotencyKey);
+  // One key per attempt: a retry whose outcome is unknown repeats the same operation, never a second
+  // company. After a refusal the user changes the request, which needs a new key.
+  const [idempotencyKey, setIdempotencyKey] = useState(newIdempotencyKey);
   const form = useForm<CreateCompanyValues>({
     resolver: zodResolver(createCompanyFormSchema),
     defaultValues: EMPTY,
@@ -89,6 +91,7 @@ function CreateCompanyForm({ create, onClose }: { create: Create; onClose: () =>
       created = await create.mutateAsync({ values, idempotencyKey });
     } catch (error) {
       if (isStepUpCancelled(error)) return;
+      if (!shouldKeepIdempotencyKey(error)) setIdempotencyKey(newIdempotencyKey());
       if (!applyServerErrors(form, error)) {
         form.setError('root.server', { type: 'server', message: getErrorMessage(error) });
       }

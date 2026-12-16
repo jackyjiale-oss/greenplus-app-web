@@ -11,7 +11,12 @@ export {
 } from './errors';
 export { applyServerErrors } from './form-errors';
 export { toCursorPage, type CursorPage, type RawCursorPage } from './cursor-page';
-export { etagOf, newIdempotencyKey, withIfMatch } from './request-helpers';
+export {
+  etagOf,
+  newIdempotencyKey,
+  shouldKeepIdempotencyKey,
+  withIfMatch,
+} from './request-helpers';
 export { registerHttpAuth, StepUpCancelledError, type HttpAuthAdapter } from './auth-bridge';
 export { http } from './http';
 export { createQueryClient, queryClient, type QueryClientOptions } from './query-client';

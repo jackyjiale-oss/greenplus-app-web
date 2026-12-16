@@ -121,6 +121,40 @@ describe('create company dialog', () => {
     expect(keys[1]).toBe(keys[0]);
   });
 
+  it('after a refusal, the edited request goes with a new Idempotency-Key and succeeds', async () => {
+    const user = userEvent.setup();
+    const keys: (string | null)[] = [];
+    server.use(
+      http.post(apiUrl('/admin/cloud-verify/companies'), async ({ request }) => {
+        keys.push(request.headers.get('idempotency-key'));
+        const { code } = (await request.json()) as { code: string };
+        return code === 'acme'
+          ? HttpResponse.json(
+              {
+                title: 'Conflict',
+                status: 409,
+                detail: "The company code 'ACME' is already in use.",
+                code: 'cloudverify.company_code_taken',
+              },
+              { status: 409 },
+            )
+          : HttpResponse.json({ id: 'company-new' }, { status: 201 });
+      }),
+    );
+    renderPage();
+    const dialog = await openDialog(user);
+    await fill(user, dialog, 'acme', 'Another');
+    await user.click(within(dialog).getByRole('button', { name: 'Create company' }));
+    await within(dialog).findByRole('alert');
+    await user.clear(within(dialog).getByLabelText('Code'));
+    await user.type(within(dialog).getByLabelText('Code'), 'fresh');
+    await user.click(within(dialog).getByRole('button', { name: 'Create company' }));
+    await screen.findByText('Company page');
+    expect(keys).toHaveLength(2);
+    expect(keys[1]).toBeTruthy();
+    expect(keys[1]).not.toBe(keys[0]);
+  });
+
   it('opens empty with a new key after it was closed', async () => {
     const user = userEvent.setup();
     const keys: (string | null)[] = [];

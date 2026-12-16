@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { server } from '@/mocks/server';
 import { mePermissions } from '@/test/permissions';
-import { render, screen, within } from '@/test/render';
+import { act, render, screen, within } from '@/test/render';
 
 import { CompaniesPage } from './companies-page';
 
@@ -46,6 +46,26 @@ describe('companies page', () => {
     await screen.findByText('1 total');
     expect(dataRows()).toHaveLength(1);
     expect(dataRows()[0]).toHaveTextContent('Acme Sdn Bhd');
+    expect(router.state.location.search).toContain('search=acm');
+  });
+
+  it('Back clears the box with ?search=, and typing the same search filters again', async () => {
+    const user = userEvent.setup();
+    const { router } = renderPage();
+    await screen.findByText('Beta Trading');
+    const box = screen.getByRole('searchbox', { name: 'Search' });
+    // A link to a search pushes a history entry; the box follows it, and Back undoes it.
+    await act(() => router.navigate('/console/companies?search=acm'));
+    await screen.findByText('1 total');
+    expect(box).toHaveValue('acm');
+
+    await act(() => router.navigate(-1));
+    await screen.findByText('25 total');
+    expect(box).toHaveValue('');
+    expect(router.state.location.search).not.toContain('search=');
+
+    await user.type(box, 'acm');
+    await screen.findByText('1 total');
     expect(router.state.location.search).toContain('search=acm');
   });
 
