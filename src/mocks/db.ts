@@ -6,6 +6,16 @@ import {
   type MockCompany,
   type MockMembership,
 } from './fixtures/companies';
+import {
+  initialCompanyApps,
+  initialCompanyDevices,
+  initialCompanyMembers,
+  initialMemberGrants,
+  type MockCompanyApp,
+  type MockCompanyDevice,
+  type MockCompanyMember,
+  type MockGrant,
+} from './fixtures/company-admin';
 import { MOCK_USER_IDS } from './fixtures/users';
 
 export interface MockSession {
@@ -64,6 +74,11 @@ interface MockDb {
   profiles: Record<string, MockProfile>;
   /** MFA methods by user id (superadmin starts with one confirmed authenticator app). */
   mfaMethods: Record<string, MfaMethodResponse[]>;
+  /** Company-admin API (`/cloud-verify/companies/{companyId}/...`): subscriptions, members, grants, devices. */
+  companyApps: MockCompanyApp[];
+  companyMembers: MockCompanyMember[];
+  memberGrants: MockGrant[];
+  companyDevices: MockCompanyDevice[];
 }
 
 const initialMfaMethods = (): Record<string, MfaMethodResponse[]> => ({
@@ -106,6 +121,10 @@ export const mockDb: MockDb = {
   trustedDevices: initialTrustedDevices(),
   profiles: {},
   mfaMethods: initialMfaMethods(),
+  companyApps: initialCompanyApps(),
+  companyMembers: initialCompanyMembers(),
+  memberGrants: initialMemberGrants(),
+  companyDevices: initialCompanyDevices(),
 };
 
 export function resetMockDb(): void {
@@ -116,4 +135,8 @@ export function resetMockDb(): void {
   mockDb.trustedDevices = initialTrustedDevices();
   mockDb.profiles = {};
   mockDb.mfaMethods = initialMfaMethods();
+  mockDb.companyApps = initialCompanyApps();
+  mockDb.companyMembers = initialCompanyMembers();
+  mockDb.memberGrants = initialMemberGrants();
+  mockDb.companyDevices = initialCompanyDevices();
 }
