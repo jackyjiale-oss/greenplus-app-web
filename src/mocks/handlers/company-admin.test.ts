@@ -63,8 +63,8 @@ describe('company admin mock handlers', () => {
   it('lists apps with seatsUsed computed from grants', async () => {
     const apps = (await (await admin('/apps')).json()) as CompanyAppResponse[];
     expect(apps.map((a) => [a.appCode, a.seatsUsed, a.maxUsers])).toEqual([
-      ['WH', 3, 3],
-      ['HR', 1, null],
+      ['warehouse', 3, 3],
+      ['hr', 1, null],
     ]);
   });
 
@@ -73,7 +73,10 @@ describe('company admin mock handlers', () => {
       await admin('/members/member-a-user01')
     ).json()) as CompanyMemberResponse;
     expect(member.apps).toHaveLength(1);
-    expect(member.apps[0]?.modules.map((m) => m.code)).toEqual(['RECEIVING', 'PICKING']);
+    expect(member.apps[0]?.modules.map((m) => m.code)).toEqual([
+      'warehouse.receiving',
+      'warehouse.picking',
+    ]);
   });
 
   it('adding a CompanyAdmin is 403 company_admin_requires_admin', async () => {

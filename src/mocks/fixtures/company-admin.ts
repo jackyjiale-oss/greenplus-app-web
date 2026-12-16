@@ -1,15 +1,31 @@
 import type {
-  CompanyAppResponse,
   CompanyDeviceListItemResponse,
   CompanyStatus,
   MemberType,
-  ModuleItem,
 } from '@/api/generated/model';
 
+import { dayAt } from './companies';
 import { MOCK_USER_IDS } from './users';
 
-/** A subscription of a company: the `CompanyAppResponse` fields plus its company; `seatsUsed` is computed. */
-export type MockCompanyApp = Omit<CompanyAppResponse, 'seatsUsed'> & { companyId: string };
+/**
+ * A subscription of a company. The app's code and name, the database code and the bought modules are not
+ * kept here: they are derived from the catalogue and the company's databases when answering
+ * (`toCompanyAppResponse`), so a catalogue edit shows at once. `version` feeds the ETag.
+ */
+export interface MockCompanyApp {
+  companyId: string;
+  id: string;
+  appId: string;
+  databaseId: string;
+  startDate: string;
+  expiryDate: string | null;
+  maxUsers: number | null;
+  status: CompanyStatus;
+  statusReason: string | null;
+  /** The catalogue modules the company bought. */
+  moduleIds: string[];
+  version: number;
+}
 
 export interface MockCompanyMember {
   id: string;
@@ -42,73 +58,45 @@ export type MockCompanyDevice = CompanyDeviceListItemResponse & {
 
 const pad = (n: number): string => String(n).padStart(2, '0');
 
-/** Fixed timestamps, `offset` days after 2026-01-01 (never the clock: tests must be deterministic). */
-const dayAt = (offset: number, hour = 9): string =>
-  new Date(Date.UTC(2026, 0, 1 + offset, hour)).toISOString();
-
-const module_ = (
-  id: string,
-  code: string,
-  name: string,
-  sortOrder: number,
-  isActive = true,
-): ModuleItem => ({ id, code, name, sortOrder, isActive });
-
 export const initialCompanyApps = (): MockCompanyApp[] => [
   {
     companyId: 'company-a',
     id: 'capp-a-wh',
-    appId: 'app-wh',
-    appCode: 'WH',
-    appName: 'Warehouse',
-    databaseId: 'db-a-main',
-    databaseCode: 'MAIN',
+    appId: 'app-warehouse',
+    databaseId: 'db-acme-main',
     startDate: '2026-01-01',
     expiryDate: '2027-01-01',
     maxUsers: 3,
     status: 'Active',
     statusReason: null,
-    modules: [
-      module_('mod-wh-receiving', 'RECEIVING', 'Receiving', 1),
-      module_('mod-wh-picking', 'PICKING', 'Picking', 2),
-      module_('mod-wh-stocktake', 'STOCKTAKE', 'Stocktake', 3, false),
-    ],
+    moduleIds: ['mod-wh-receiving', 'mod-wh-picking', 'mod-wh-stocktake'],
+    version: 1,
   },
   {
     companyId: 'company-a',
     id: 'capp-a-hr',
     appId: 'app-hr',
-    appCode: 'HR',
-    appName: 'HR Mobile',
-    databaseId: 'db-a-hr',
-    databaseCode: 'HR',
+    databaseId: 'db-acme-hr',
     startDate: '2026-01-01',
     expiryDate: null,
     maxUsers: null,
     status: 'Active',
     statusReason: null,
-    modules: [
-      module_('mod-hr-leave', 'LEAVE', 'Leave', 1),
-      module_('mod-hr-claims', 'CLAIMS', 'Claims', 2),
-    ],
+    moduleIds: ['mod-hr-leave', 'mod-hr-claims'],
+    version: 1,
   },
   {
     companyId: 'company-b',
     id: 'capp-b-wh',
-    appId: 'app-wh',
-    appCode: 'WH',
-    appName: 'Warehouse',
-    databaseId: 'db-b-main',
-    databaseCode: 'MAIN',
+    appId: 'app-warehouse',
+    databaseId: 'db-beta-main',
     startDate: '2026-01-01',
     expiryDate: null,
     maxUsers: 10,
     status: 'Active',
     statusReason: null,
-    modules: [
-      module_('mod-bwh-receiving', 'RECEIVING', 'Receiving', 1),
-      module_('mod-bwh-picking', 'PICKING', 'Picking', 2),
-    ],
+    moduleIds: ['mod-wh-receiving', 'mod-wh-picking'],
+    version: 1,
   },
 ];
 

@@ -1,6 +1,12 @@
 import type { MfaMethodResponse } from '@/api/generated/model';
 
-import { MOCK_COMPANIES, type MockCompany } from './fixtures/companies';
+import {
+  initialAppRoutes,
+  initialCatalogueApps,
+  type MockApp,
+  type MockAppRoutes,
+} from './fixtures/catalogue';
+import { initialCompanies, type MockCompany } from './fixtures/companies';
 import {
   initialCompanyApps,
   initialCompanyDevices,
@@ -11,6 +17,7 @@ import {
   type MockCompanyMember,
   type MockGrant,
 } from './fixtures/company-admin';
+import { initialCompanyDatabases, type MockDatabase } from './fixtures/console-companies';
 import { MOCK_USER_IDS } from './fixtures/users';
 
 export interface MockSession {
@@ -73,6 +80,18 @@ interface MockDb {
   companyMembers: MockCompanyMember[];
   memberGrants: MockGrant[];
   companyDevices: MockCompanyDevice[];
+  /** Staff console API (`/admin/cloud-verify/...`): the companies' databases, the catalogue and its route tables. */
+  companyDatabases: MockDatabase[];
+  catalogueApps: MockApp[];
+  appRoutes: Record<string, MockAppRoutes>;
+  /** The first answer of each `Idempotency-Key`, by route scope and key: the same key and body replays it. */
+  idempotency: Record<string, MockIdempotentAnswer>;
+}
+
+export interface MockIdempotentAnswer {
+  requestBody: string;
+  status: number;
+  responseBody: string;
 }
 
 const initialMfaMethods = (): Record<string, MfaMethodResponse[]> => ({
@@ -110,7 +129,7 @@ const initialTrustedDevices = (): MockTrustedDevice[] => [
 export const mockDb: MockDb = {
   sessions: [],
   usedRefreshTokens: {},
-  companies: [...MOCK_COMPANIES],
+  companies: initialCompanies(),
   trustedDevices: initialTrustedDevices(),
   profiles: {},
   mfaMethods: initialMfaMethods(),
@@ -118,12 +137,16 @@ export const mockDb: MockDb = {
   companyMembers: initialCompanyMembers(),
   memberGrants: initialMemberGrants(),
   companyDevices: initialCompanyDevices(),
+  companyDatabases: initialCompanyDatabases(),
+  catalogueApps: initialCatalogueApps(),
+  appRoutes: initialAppRoutes(),
+  idempotency: {},
 };
 
 export function resetMockDb(): void {
   mockDb.sessions = [];
   mockDb.usedRefreshTokens = {};
-  mockDb.companies = [...MOCK_COMPANIES];
+  mockDb.companies = initialCompanies();
   mockDb.trustedDevices = initialTrustedDevices();
   mockDb.profiles = {};
   mockDb.mfaMethods = initialMfaMethods();
@@ -131,4 +154,8 @@ export function resetMockDb(): void {
   mockDb.companyMembers = initialCompanyMembers();
   mockDb.memberGrants = initialMemberGrants();
   mockDb.companyDevices = initialCompanyDevices();
+  mockDb.companyDatabases = initialCompanyDatabases();
+  mockDb.catalogueApps = initialCatalogueApps();
+  mockDb.appRoutes = initialAppRoutes();
+  mockDb.idempotency = {};
 }

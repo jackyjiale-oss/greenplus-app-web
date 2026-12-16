@@ -2,7 +2,6 @@ import { delay, http, HttpResponse } from 'msw';
 
 import type {
   AppItem,
-  CompanyAppResponse,
   CompanyDeviceListItemResponse,
   CompanyMemberListItemResponse,
   CompanyMemberResponse,
@@ -16,14 +15,11 @@ import type { Permission } from '@/config/permissions';
 import { apiUrl } from '../api-url';
 import { cursorPage } from '../cursor';
 import { mockDb, type MockSession } from '../db';
-import type {
-  MockCompanyApp,
-  MockCompanyDevice,
-  MockCompanyMember,
-} from '../fixtures/company-admin';
+import type { MockCompanyDevice, MockCompanyMember } from '../fixtures/company-admin';
 import { MOCK_USERS } from '../fixtures/users';
 import { problem } from '../problem';
 import { requireSession } from '../session';
+import { moduleItemsOf, seatsUsed, toCompanyAppResponse } from '../subscriptions';
 
 const DEVICE_LIMIT = 200;
 const NO_CONTENT = (): Response => new HttpResponse(null, { status: 204 });
@@ -88,25 +84,6 @@ const validationFailed = (field: string, message: string): Response =>
 
 const nowIso = (): string => new Date().toISOString();
 
-const seatsUsed = (appId: string): number =>
-  mockDb.memberGrants.filter((g) => g.companyAppId === appId).length;
-
-const toAppResponse = (app: MockCompanyApp): CompanyAppResponse => ({
-  id: app.id,
-  appId: app.appId,
-  appCode: app.appCode,
-  appName: app.appName,
-  databaseId: app.databaseId,
-  databaseCode: app.databaseCode,
-  startDate: app.startDate,
-  expiryDate: app.expiryDate,
-  maxUsers: app.maxUsers,
-  seatsUsed: seatsUsed(app.id),
-  status: app.status,
-  statusReason: app.statusReason,
-  modules: app.modules,
-});
-
 const findMember = (companyId: string, memberId: string): MockCompanyMember | undefined =>
   mockDb.companyMembers.find((m) => m.companyId === companyId && m.id === memberId);
 
@@ -121,11 +98,11 @@ function toMemberResponse(member: MockCompanyMember): CompanyMemberResponse {
       return [
         {
           companyAppId: app.id,
-          appCode: app.appCode,
+          appCode: toCompanyAppResponse(app).appCode,
           expiryDate: grant.expiryDate,
           grantedAt: grant.grantedAt,
           grantedBy: grant.grantedBy,
-          modules: app.modules.filter((m) => grant.moduleIds.includes(m.id)),
+          modules: moduleItemsOf(app).filter((m) => grant.moduleIds.includes(m.id)),
         },
       ];
     });
@@ -207,7 +184,7 @@ export const companyAdminHandlers = [
     const ctx = authorize(request, params(raw).companyId, false);
     if (ctx instanceof Response) return ctx;
     const apps = mockDb.companyApps.filter((a) => a.companyId === ctx.companyId);
-    return HttpResponse.json(apps.map(toAppResponse));
+    return HttpResponse.json(apps.map(toCompanyAppResponse));
   }),
 
   http.get(
@@ -370,7 +347,7 @@ export const companyAdminHandlers = [
         );
       }
       // An inactive module counts as subscribed: the UI hides it and the API decides.
-      if (moduleIds.some((id) => !app.modules.some((m) => m.id === id))) {
+      if (moduleIds.some((id) => !app.moduleIds.includes(id))) {
         return problem(
           400,
           'cloudverify.module_not_subscribed',
@@ -380,7 +357,7 @@ export const companyAdminHandlers = [
       const existing = mockDb.memberGrants.find(
         (g) => g.memberId === member.id && g.companyAppId === app.id,
       );
-      if (!existing && app.maxUsers !== null && seatsUsed(app.id) >= Number(app.maxUsers)) {
+      if (!existing && app.maxUsers !== null && seatsUsed(app.id) >= app.maxUsers) {
         return problem(409, 'cloudverify.seat_limit_reached', 'No seats are left for this app.');
       }
       const next = {
