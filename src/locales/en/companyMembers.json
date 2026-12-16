@@ -34,7 +34,8 @@
     },
     "list": {
       "backToFirstPage": "Back to the first page"
-    }
+    },
+    "unknownMember": "Unknown member"
   },
   "add": {
     "title": "Add member",
@@ -89,6 +90,7 @@
     "empty": "This company has no app subscriptions yet.",
     "granted": "Granted",
     "notGranted": "Not granted",
+    "noSeatsLeft": "No seats left",
     "subscriptionDisabled": "Subscription disabled",
     "expires": "Expires {{date}}",
     "noEndDate": "No end date",

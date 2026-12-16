@@ -34,7 +34,8 @@
     },
     "list": {
       "backToFirstPage": "返回第一页"
-    }
+    },
+    "unknownMember": "未知成员"
   },
   "add": {
     "title": "添加成员",
@@ -89,6 +90,7 @@
     "empty": "此公司尚未订阅任何应用。",
     "granted": "已授权",
     "notGranted": "未授权",
+    "noSeatsLeft": "席位已满",
     "subscriptionDisabled": "订阅已停用",
     "expires": "{{date}} 到期",
     "noEndDate": "无结束日期",

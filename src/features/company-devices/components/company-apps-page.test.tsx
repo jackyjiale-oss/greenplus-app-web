@@ -26,7 +26,7 @@ describe('company apps page', () => {
     renderPage();
     const row = (await screen.findByText('HR Mobile')).closest('tr');
     const cells = within(row as HTMLElement);
-    expect(cells.getByText(/^\d+ \/ Unlimited$/)).toBeInTheDocument();
+    expect(cells.getByText('1 / Unlimited')).toBeInTheDocument();
     expect(cells.getByText('No end date')).toBeInTheDocument();
   });
 });

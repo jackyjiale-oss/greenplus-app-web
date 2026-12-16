@@ -16,7 +16,7 @@ import { Label } from '@/components/ui/label';
 import { getErrorMessage, isStepUpCancelled } from '@/core/api';
 import { notify } from '@/core/notify';
 import type { CompanyApp } from '@/features/company-devices';
-import { formatISODate } from '@/lib/format';
+import { formatDate, formatISODate } from '@/lib/format';
 
 import { useGrant } from '../api/member';
 import type { MemberGrant } from '../types';
@@ -56,9 +56,13 @@ export function GrantAppDialog({
   const modules = app.modules
     .filter((module) => module.isActive)
     .toSorted((a, b) => a.sortOrder - b.sortOrder);
-  const [selected, setSelected] = useState<string[]>(
-    () => current?.modules.map((module) => module.id) ?? [],
+  // Only what the dialog shows: a module that is no longer active is dropped, not sent hidden.
+  const [selected, setSelected] = useState<string[]>(() =>
+    (current?.modules ?? [])
+      .map((module) => module.id)
+      .filter((id) => modules.some((module) => module.id === id)),
   );
+  const chosen = selected.filter((id) => modules.some((module) => module.id === id));
   const [expiry, setExpiry] = useState<Date | undefined>(() => localDate(current?.expiryDate));
   const [pending, setPending] = useState(false);
   const [failure, setFailure] = useState<string>();
@@ -69,27 +73,29 @@ export function GrantAppDialog({
   if (expiryDay !== null && !unchangedExpiry) {
     if (expiryDay < formatISODate(new Date())) expiryError = t('grant.expiryPast');
     else if (app.expiryDate && expiryDay > app.expiryDate.slice(0, 10))
-      expiryError = t('grant.expiryAfterSubscription', { date: formatISODate(app.expiryDate) });
+      expiryError = t('grant.expiryAfterSubscription', { date: formatDate(app.expiryDate) });
   }
   const [showModuleError, setShowModuleError] = useState(false);
   const moduleError =
-    showModuleError && selected.length === 0 ? t('grant.modulesRequired') : undefined;
+    showModuleError && chosen.length === 0 ? t('grant.modulesRequired') : undefined;
 
   const seats =
     app.maxUsers === null
       ? t('grant.seatsUnlimited', { used: app.seatsUsed })
       : t('grant.seats', { used: app.seatsUsed, max: app.maxUsers });
+  // A warning only: submit stays enabled and the API decides.
+  const full = !current && app.maxUsers !== null && app.seatsUsed >= app.maxUsers;
 
   const submit = async () => {
     setFailure(undefined);
-    if (selected.length === 0) {
+    if (chosen.length === 0) {
       setShowModuleError(true);
       return;
     }
     if (expiryError) return;
     setPending(true);
     try {
-      await grant(app.id, selected, expiryDay);
+      await grant(app.id, chosen, expiryDay);
     } catch (error) {
       setPending(false);
       if (!isStepUpCancelled(error)) setFailure(getErrorMessage(error));
@@ -121,8 +127,8 @@ export function GrantAppDialog({
               {t(current ? 'grant.titleEdit' : 'grant.title', { app: app.appName })}
             </DialogTitle>
             <DialogDescription>
-              {seats}
-              {current ? '' : ` ${t('grant.takesSeat')}`}
+              <span className="block">{full ? `${seats} · ${t('apps.noSeatsLeft')}` : seats}</span>
+              {current ? null : <span className="block">{t('grant.takesSeat')}</span>}
             </DialogDescription>
           </DialogHeader>
           <fieldset className="grid gap-3">

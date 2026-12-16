@@ -1,8 +1,12 @@
 import userEvent from '@testing-library/user-event';
+import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
 
 import { CompanyAppsPage } from '@/features/company-devices';
+import { apiUrl } from '@/mocks/api-url';
+import { mockDb } from '@/mocks/db';
 import type { MockUserKey } from '@/mocks/fixtures/users';
+import { server } from '@/mocks/server';
 import { render, screen, waitFor, within } from '@/test/render';
 
 import { MemberPage } from './member-page';
@@ -103,7 +107,7 @@ describe('member page', () => {
     const warehouse = await rowOf('Warehouse');
     await user.click(warehouse.getByRole('button', { name: 'Grant' }));
     const dialog = await screen.findByRole('dialog', { name: 'Grant Warehouse access' });
-    expect(within(dialog).getByText(/3 of 3 seats used/)).toBeInTheDocument();
+    expect(within(dialog).getByText('3 of 3 seats used · No seats left')).toBeInTheDocument();
     expect(within(dialog).getByText(/Granting takes a seat/)).toBeInTheDocument();
     expect(within(dialog).queryByRole('checkbox', { name: 'Stocktake' })).not.toBeInTheDocument();
 
@@ -141,5 +145,94 @@ describe('member page', () => {
       'href',
       '/c/company-a/members',
     );
+  });
+
+  it('names the member by the email, then Unknown member, when the name is empty', async () => {
+    mockDb.companyMembers = mockDb.companyMembers.map((m) =>
+      m.id === 'member-a-user05' ? { ...m, displayName: '', email: '' } : m,
+    );
+    renderPage('member-a-user05');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Unknown member' }),
+    ).toBeInTheDocument();
+  });
+
+  it('says No seats left next to Grant only for a full app the member does not hold', async () => {
+    renderPage('member-a-user04');
+    const warehouse = await rowOf('Warehouse');
+    expect(warehouse.getByText('No seats left')).toBeInTheDocument();
+    expect(warehouse.getByRole('button', { name: 'Grant' })).toBeEnabled();
+    expect((await rowOf('HR Mobile')).queryByText('No seats left')).not.toBeInTheDocument();
+  });
+
+  it('does not say No seats left for an app the member already holds', async () => {
+    renderPage('member-a-superadmin');
+    const warehouse = await rowOf('Warehouse');
+    expect(warehouse.getByRole('button', { name: 'Edit access' })).toBeInTheDocument();
+    expect(warehouse.queryByText('No seats left')).not.toBeInTheDocument();
+  });
+
+  it('after a seat-limit refusal the dialog shows the refreshed seats', async () => {
+    const user = userEvent.setup();
+    // Two of three seats are used when the page loads ...
+    const taken = mockDb.memberGrants.find((g) => g.memberId === 'member-a-user02');
+    mockDb.memberGrants = mockDb.memberGrants.filter((g) => g !== taken);
+    server.use(
+      http.post(
+        apiUrl('/cloud-verify/companies/:companyId/members/:memberId/apps/:companyAppId/grant'),
+        () => {
+          // ... and someone takes the last one before this grant arrives.
+          if (taken) mockDb.memberGrants = [...mockDb.memberGrants, taken];
+          return HttpResponse.json(
+            {
+              type: 'about:blank',
+              title: 'Conflict',
+              status: 409,
+              detail: 'No seats are left for this app.',
+              code: 'cloudverify.seat_limit_reached',
+            },
+            { status: 409, headers: { 'Content-Type': 'application/problem+json' } },
+          );
+        },
+      ),
+    );
+    renderPage('member-a-user04');
+    const warehouse = await rowOf('Warehouse');
+    await user.click(warehouse.getByRole('button', { name: 'Grant' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Grant Warehouse access' });
+    expect(within(dialog).getByText('2 of 3 seats used')).toBeInTheDocument();
+
+    await user.click(within(dialog).getByRole('checkbox', { name: 'Receiving' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Grant' }));
+
+    expect(await within(dialog).findByText('No seats are left for this app.')).toBeInTheDocument();
+    expect(
+      await within(dialog).findByText('3 of 3 seats used · No seats left'),
+    ).toBeInTheDocument();
+  });
+
+  it('a grant holding only the inactive Stocktake module preselects nothing and is not sent', async () => {
+    const user = userEvent.setup();
+    mockDb.memberGrants = mockDb.memberGrants.map((g) =>
+      g.memberId === 'member-a-user02' ? { ...g, moduleIds: ['mod-wh-stocktake'] } : g,
+    );
+    renderPage('member-a-user02');
+    const warehouse = await rowOf('Warehouse');
+    await user.click(warehouse.getByRole('button', { name: 'Edit access' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Edit Warehouse access' });
+    expect(within(dialog).getByRole('checkbox', { name: 'Receiving' })).not.toBeChecked();
+    expect(within(dialog).getByRole('checkbox', { name: 'Picking' })).not.toBeChecked();
+
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+    expect(await within(dialog).findByText('Choose at least one module.')).toBeInTheDocument();
+
+    await user.click(within(dialog).getByRole('checkbox', { name: 'Receiving' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+    expect(mockDb.memberGrants.find((g) => g.memberId === 'member-a-user02')?.moduleIds).toEqual([
+      'mod-wh-receiving',
+    ]);
   });
 });

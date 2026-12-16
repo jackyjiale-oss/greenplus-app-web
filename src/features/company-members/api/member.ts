@@ -7,6 +7,7 @@ import {
   grantMemberApp,
   revokeMemberApp,
 } from '@/api/generated/endpoints/company-administration/company-administration';
+import { companyAppsQueryKey } from '@/features/company-devices';
 
 import { companyMemberDetailSchema } from '../schemas/company-member';
 import type { CompanyMemberDetail } from '../types';
@@ -57,7 +58,7 @@ export function useGrant(companyId: string, memberId: string) {
   const onSettled = async () => {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: membersQueryKey(companyId) }),
-      queryClient.invalidateQueries({ queryKey: ['company', companyId, 'apps'] }),
+      queryClient.invalidateQueries({ queryKey: companyAppsQueryKey(companyId) }),
     ]);
   };
 

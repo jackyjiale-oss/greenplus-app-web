@@ -3,6 +3,7 @@ import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
 
 import { apiUrl } from '@/mocks/api-url';
+import { mockDb } from '@/mocks/db';
 import { server } from '@/mocks/server';
 import { render, screen, waitFor } from '@/test/render';
 
@@ -18,6 +19,19 @@ const renderPage = (search = '') =>
 const dataRows = () => screen.getAllByRole('row').slice(1);
 
 describe('members page', () => {
+  it('names a member by the email, then Unknown member, when the name is empty', async () => {
+    mockDb.companyMembers = mockDb.companyMembers.map((m) =>
+      m.id === 'member-a-superadmin'
+        ? { ...m, displayName: '' }
+        : m.id === 'member-a-user01'
+          ? { ...m, displayName: '', email: '' }
+          : m,
+    );
+    renderPage();
+    expect(await screen.findByRole('link', { name: 'superadmin@example.com' })).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Unknown member' })).toBeVisible();
+  });
+
   it('shows 10 members and 26 total, oldest first', async () => {
     renderPage();
     await screen.findByText('Cara Companyadmin');

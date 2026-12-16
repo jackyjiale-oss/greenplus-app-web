@@ -19,12 +19,8 @@ import { memberQueryOptions, useMemberStatus } from '../api/member';
 import type { CompanyMemberDetail } from '../types';
 import { MemberAppsTab } from './member-apps-tab';
 import { MemberDevicesTab } from './member-devices-tab';
+import { memberName } from './member-name';
 import { MemberStatusBadge } from './member-status-badge';
-
-/** The display name, or the email when the name is missing or empty. */
-function nameOf({ displayName, email }: CompanyMemberDetail): string {
-  return displayName !== null && displayName !== '' ? displayName : (email ?? '');
-}
 
 function MemberDetails({ companyId, member }: { companyId: string; member: CompanyMemberDetail }) {
   const { t } = useTranslation('companyMembers');
@@ -34,7 +30,7 @@ function MemberDetails({ companyId, member }: { companyId: string; member: Compa
 
   // The API refuses both (409 / 403), so the UI does not offer them.
   const canChangeStatus = member.memberType !== 'CompanyAdmin' && member.userId !== user?.id;
-  const name = nameOf(member);
+  const name = memberName(member, t('members.unknownMember'));
 
   const enable = async () => {
     try {

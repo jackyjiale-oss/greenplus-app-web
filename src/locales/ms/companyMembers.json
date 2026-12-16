@@ -34,7 +34,8 @@
     },
     "list": {
       "backToFirstPage": "Kembali ke halaman pertama"
-    }
+    },
+    "unknownMember": "Ahli tidak diketahui"
   },
   "add": {
     "title": "Tambah ahli",
@@ -89,6 +90,7 @@
     "empty": "Syarikat ini belum mempunyai langganan aplikasi.",
     "granted": "Diberikan",
     "notGranted": "Tidak diberikan",
+    "noSeatsLeft": "Tiada kerusi lagi",
     "subscriptionDisabled": "Langganan dilumpuhkan",
     "expires": "Tamat {{date}}",
     "noEndDate": "Tiada tarikh tamat",

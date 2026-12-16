@@ -23,7 +23,8 @@ export function MemberAppsTab({ companyId, member }: MemberAppsTabProps) {
   const confirm = useConfirm();
   const query = useCompanyApps(companyId);
   const { revoke, isRevoking } = useGrant(companyId, member.id);
-  const [granting, setGranting] = useState<CompanyApp>();
+  // The id, not a copy: the dialog reads the current app, so a refetch (after a 409) updates its seats.
+  const [grantingId, setGrantingId] = useState<string>();
 
   const remove = async (app: CompanyApp) => {
     const ok = await confirm({
@@ -43,96 +44,106 @@ export function MemberAppsTab({ companyId, member }: MemberAppsTabProps) {
 
   return (
     <QueryState query={query} empty={<EmptyState title={t('apps.empty')} />}>
-      {(apps) => (
-        <>
-          <ul className="grid gap-3" aria-label={t('apps.label')}>
-            {apps.map((app) => {
-              const current = member.apps.find((grant) => grant.companyAppId === app.id);
-              const names = current?.modules
-                .toSorted((a, b) => a.sortOrder - b.sortOrder)
-                .map((module) => module.name)
-                .join(', ');
-              return (
-                <li
-                  key={app.id}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4"
-                >
-                  <div className="grid gap-1">
-                    <span className="font-medium">{app.appName}</span>
-                    {app.status === 'Disabled' ? (
-                      <StatusBadge
-                        status="Disabled"
-                        tone={{ Disabled: 'danger' }}
-                        label={t('apps.subscriptionDisabled')}
-                      />
-                    ) : current ? (
-                      <>
+      {(apps) => {
+        const granting = apps.find((app) => app.id === grantingId);
+        return (
+          <>
+            <ul className="grid gap-3" aria-label={t('apps.label')}>
+              {apps.map((app) => {
+                const current = member.apps.find((grant) => grant.companyAppId === app.id);
+                // The API decides; this only warns that a new grant will likely be refused.
+                const full = !current && app.maxUsers !== null && app.seatsUsed >= app.maxUsers;
+                const names = current?.modules
+                  .toSorted((a, b) => a.sortOrder - b.sortOrder)
+                  .map((module) => module.name)
+                  .join(', ');
+                return (
+                  <li
+                    key={app.id}
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4"
+                  >
+                    <div className="grid gap-1">
+                      <span className="font-medium">{app.appName}</span>
+                      {app.status === 'Disabled' ? (
                         <StatusBadge
-                          status="Granted"
-                          tone={{ Granted: 'success' }}
-                          label={t('apps.granted')}
+                          status="Disabled"
+                          tone={{ Disabled: 'danger' }}
+                          label={t('apps.subscriptionDisabled')}
                         />
-                        <span className="text-sm">{names}</span>
-                        <span className="text-xs text-muted-foreground">
-                          {current.expiryDate
-                            ? t('apps.expires', { date: formatDate(current.expiryDate) })
-                            : t('apps.noEndDate')}
-                        </span>
-                      </>
-                    ) : (
-                      <StatusBadge
-                        status="NotGranted"
-                        tone={{ NotGranted: 'neutral' }}
-                        label={t('apps.notGranted')}
-                      />
-                    )}
-                  </div>
-                  {app.status === 'Active' && (
-                    <div className="flex flex-wrap gap-2">
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant={current ? 'outline' : 'default'}
-                        onClick={() => {
-                          setGranting(app);
-                        }}
-                      >
-                        {current ? t('apps.edit') : t('apps.grant')}
-                      </Button>
-                      {current && (
+                      ) : current ? (
+                        <>
+                          <StatusBadge
+                            status="Granted"
+                            tone={{ Granted: 'success' }}
+                            label={t('apps.granted')}
+                          />
+                          <span className="text-sm">{names}</span>
+                          <span className="text-xs text-muted-foreground">
+                            {current.expiryDate
+                              ? t('apps.expires', { date: formatDate(current.expiryDate) })
+                              : t('apps.noEndDate')}
+                          </span>
+                        </>
+                      ) : (
+                        <StatusBadge
+                          status="NotGranted"
+                          tone={{ NotGranted: 'neutral' }}
+                          label={t('apps.notGranted')}
+                        />
+                      )}
+                    </div>
+                    {app.status === 'Active' && (
+                      <div className="flex flex-wrap items-center gap-2">
+                        {full && (
+                          <span className="text-sm text-muted-foreground">
+                            {t('apps.noSeatsLeft')}
+                          </span>
+                        )}
                         <Button
                           type="button"
                           size="sm"
-                          variant="outline"
-                          disabled={isRevoking}
+                          variant={current ? 'outline' : 'default'}
                           onClick={() => {
-                            void remove(app);
+                            setGrantingId(app.id);
                           }}
                         >
-                          {t('apps.remove.confirm')}
+                          {current ? t('apps.edit') : t('apps.grant')}
                         </Button>
-                      )}
-                    </div>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-          {granting && (
-            <GrantAppDialog
-              key={granting.id}
-              companyId={companyId}
-              memberId={member.id}
-              app={granting}
-              current={member.apps.find((grant) => grant.companyAppId === granting.id)}
-              open
-              onOpenChange={(open) => {
-                if (!open) setGranting(undefined);
-              }}
-            />
-          )}
-        </>
-      )}
+                        {current && (
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            disabled={isRevoking}
+                            onClick={() => {
+                              void remove(app);
+                            }}
+                          >
+                            {t('apps.remove.confirm')}
+                          </Button>
+                        )}
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+            {granting && (
+              <GrantAppDialog
+                key={granting.id}
+                companyId={companyId}
+                memberId={member.id}
+                app={granting}
+                current={member.apps.find((grant) => grant.companyAppId === granting.id)}
+                open
+                onOpenChange={(open) => {
+                  if (!open) setGrantingId(undefined);
+                }}
+              />
+            )}
+          </>
+        );
+      }}
     </QueryState>
   );
 }

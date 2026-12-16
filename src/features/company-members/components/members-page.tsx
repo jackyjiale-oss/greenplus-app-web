@@ -32,6 +32,7 @@ import {
 } from '../schemas/company-member';
 import type { CompanyMember } from '../types';
 import { AddMemberDialog } from './add-member-dialog';
+import { memberName } from './member-name';
 import { MemberStatusBadge } from './member-status-badge';
 
 /** Filters in the URL. An unknown value parses to `undefined`, which is "All". */
@@ -46,10 +47,6 @@ const ALL = 'all';
 
 const column = createDataTableColumnHelper<CompanyMember>();
 const getRowId = (row: CompanyMember) => row.id;
-
-/** The display name, or the email when the name is missing or empty. */
-const nameOf = ({ displayName, email }: CompanyMember) =>
-  displayName === null || displayName === '' ? email : displayName;
 
 /** The company's members (`/c/:companyId/members`): filters, sort and cursor paging, all in the URL. */
 export function MembersPage() {
@@ -78,7 +75,7 @@ export function MembersPage() {
               to={paths.company.member(companyId, row.original.id)}
               className="font-medium underline-offset-4 hover:underline"
             >
-              {nameOf(row.original)}
+              {memberName(row.original, t('members.unknownMember'))}
             </Link>
           ),
         }),
