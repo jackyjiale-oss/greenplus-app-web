@@ -23,6 +23,10 @@ React Router v8, in data mode (`createBrowserRouter`). The tree lives in `src/ap
     │              with the CompanySwitcher in the header)
     └── page group (as in the console)
         ├── index → CompanyOverview
+        ├── /c/:companyId/members (list, filters, add an app user)
+        ├── /c/:companyId/members/:memberId (details, Disable/Enable; Apps and Devices tabs)
+        ├── /c/:companyId/devices?status= (the device queue; Pending by default)
+        ├── /c/:companyId/apps
         ├── /c/:companyId/account
         └── * → 404
 ```
