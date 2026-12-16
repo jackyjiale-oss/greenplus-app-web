@@ -89,6 +89,7 @@
     "apps": "Aplikasi",
     "companies": "Syarikat",
     "catalogue": "Katalog aplikasi",
+    "serviceClients": "Klien perkhidmatan",
     "users": "Pengguna",
     "roles": "Peranan"
   },
@@ -147,7 +148,8 @@
     "roles": "Peranan",
     "role": "Butiran peranan",
     "catalogueApps": "Katalog aplikasi",
-    "catalogueApp": "Aplikasi"
+    "catalogueApp": "Aplikasi",
+    "serviceClients": "Klien perkhidmatan"
   },
   "consoleHome": {
     "noAreas": "Belum ada bahagian yang tersedia untuk akaun anda."

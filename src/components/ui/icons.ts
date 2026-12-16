@@ -15,6 +15,7 @@ export {
   UsersIcon as Members,
   ShieldCheckIcon as Roles,
   PackageIcon as Package,
+  KeyRoundIcon as ServiceClients,
   LogOutIcon as SignOut,
   LayersIcon as Logo,
   PanelLeftCloseIcon as SidebarCollapse,

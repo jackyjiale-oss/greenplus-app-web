@@ -82,6 +82,7 @@ export const paths = {
       '/console/catalogue/apps/:appId',
       (appId: string) => `/console/catalogue/apps/${encodeURIComponent(appId)}`,
     ),
+    serviceClients: route('/console/service-clients', () => '/console/service-clients'),
     users: route('/console/users', () => '/console/users'),
     user: route(
       '/console/users/:userId',

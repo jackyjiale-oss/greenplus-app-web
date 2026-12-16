@@ -1,0 +1,47 @@
+{
+  "title": "Service clients",
+  "description": "Backends that may read a company's connection string.",
+  "label": "Service clients",
+  "empty": "No service clients yet.",
+  "fields": {
+    "clientId": "Client id",
+    "name": "Name"
+  },
+  "columns": {
+    "clientId": "Client id",
+    "name": "Name",
+    "status": "Status",
+    "secretChanged": "Secret changed",
+    "actions": "Actions"
+  },
+  "status": {
+    "Active": "Active",
+    "Disabled": "Disabled"
+  },
+  "create": {
+    "title": "Add service client",
+    "description": "Add a backend that may read connection strings. Its secret is shown once, right after you add it.",
+    "submit": "Add service client"
+  },
+  "secret": {
+    "title": "Service client secret",
+    "description": "Give this secret to the backend now.",
+    "label": "Secret for {{clientId}}",
+    "done": "Done"
+  },
+  "rotate": {
+    "title": "Rotate the secret of {{clientId}}?",
+    "description": "The old secret stops working at once.",
+    "confirm": "Rotate secret"
+  },
+  "disable": {
+    "title": "Disable {{clientId}}?",
+    "description": "It can no longer read connection strings until you enable it again.",
+    "confirm": "Disable",
+    "done": "{{clientId}} is disabled."
+  },
+  "enable": {
+    "confirm": "Enable",
+    "done": "{{clientId}} is enabled."
+  }
+}

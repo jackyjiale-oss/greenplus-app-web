@@ -137,6 +137,11 @@ export const routes: RouteObject[] = [
               handle: titled((i18n) => i18n.t('common:pages.catalogueApp')),
             },
             {
+              path: paths.console.serviceClients.pattern,
+              lazy: () => import('./routes/console/service-clients'),
+              handle: titled((i18n) => i18n.t('common:pages.serviceClients')),
+            },
+            {
               path: paths.console.users.pattern,
               lazy: () => import('./routes/console/users'),
               handle: titled((i18n) => i18n.t('common:pages.users')),

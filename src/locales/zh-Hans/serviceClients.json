@@ -1,0 +1,47 @@
+{
+  "title": "服务客户端",
+  "description": "可以读取公司连接字符串的后端服务。",
+  "label": "服务客户端",
+  "empty": "还没有服务客户端。",
+  "fields": {
+    "clientId": "客户端 ID",
+    "name": "名称"
+  },
+  "columns": {
+    "clientId": "客户端 ID",
+    "name": "名称",
+    "status": "状态",
+    "secretChanged": "密钥更改时间",
+    "actions": "操作"
+  },
+  "status": {
+    "Active": "启用",
+    "Disabled": "已停用"
+  },
+  "create": {
+    "title": "添加服务客户端",
+    "description": "添加可以读取连接字符串的后端服务。添加后会立即显示一次它的密钥。",
+    "submit": "添加服务客户端"
+  },
+  "secret": {
+    "title": "服务客户端密钥",
+    "description": "请现在把这个密钥交给后端服务。",
+    "label": "{{clientId}} 的密钥",
+    "done": "完成"
+  },
+  "rotate": {
+    "title": "更换 {{clientId}} 的密钥？",
+    "description": "旧密钥会立即失效。",
+    "confirm": "更换密钥"
+  },
+  "disable": {
+    "title": "停用 {{clientId}}？",
+    "description": "在你重新启用之前，它无法再读取连接字符串。",
+    "confirm": "停用",
+    "done": "{{clientId}} 已停用。"
+  },
+  "enable": {
+    "confirm": "启用",
+    "done": "{{clientId}} 已启用。"
+  }
+}

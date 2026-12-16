@@ -8,6 +8,7 @@ import {
   Members,
   Package,
   Roles,
+  ServiceClients,
 } from '@/components/ui/icons';
 import { paths } from '@/config/paths';
 // plop:nav-imports
@@ -29,6 +30,12 @@ export const consoleNavigation: NavItem[] = [
     icon: Package,
     to: paths.console.catalogueApps(),
     permission: 'cloudverify.company.view',
+  },
+  {
+    labelKey: 'nav.serviceClients',
+    icon: ServiceClients,
+    to: paths.console.serviceClients(),
+    permission: 'cloudverify.service_client.manage',
   },
   {
     labelKey: 'nav.users',

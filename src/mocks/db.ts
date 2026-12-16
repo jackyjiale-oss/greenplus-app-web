@@ -26,6 +26,7 @@ import {
   type MockPermission,
   type MockRole,
 } from './fixtures/roles';
+import { initialServiceClients, type MockServiceClient } from './fixtures/service-clients';
 import { MOCK_USER_IDS } from './fixtures/users';
 
 export interface MockSession {
@@ -92,6 +93,8 @@ interface MockDb {
   companyDatabases: MockDatabase[];
   catalogueApps: MockApp[];
   appRoutes: Record<string, MockAppRoutes>;
+  /** Service clients (`/admin/cloud-verify/service-clients`): never a secret, only when it last changed. */
+  serviceClients: MockServiceClient[];
   /** Staff console user administration (`/admin/auth/...`): users, roles, the permission list and the sign-in log. */
   adminUsers: MockAdminUser[];
   roles: MockRole[];
@@ -153,6 +156,7 @@ export const mockDb: MockDb = {
   companyDatabases: initialCompanyDatabases(),
   catalogueApps: initialCatalogueApps(),
   appRoutes: initialAppRoutes(),
+  serviceClients: initialServiceClients(),
   adminUsers: initialAdminUsers(),
   roles: initialRoles(),
   permissions: initialPermissions(),
@@ -174,6 +178,7 @@ export function resetMockDb(): void {
   mockDb.companyDatabases = initialCompanyDatabases();
   mockDb.catalogueApps = initialCatalogueApps();
   mockDb.appRoutes = initialAppRoutes();
+  mockDb.serviceClients = initialServiceClients();
   mockDb.adminUsers = initialAdminUsers();
   mockDb.roles = initialRoles();
   mockDb.permissions = initialPermissions();

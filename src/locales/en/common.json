@@ -89,6 +89,7 @@
     "apps": "Apps",
     "companies": "Companies",
     "catalogue": "App catalogue",
+    "serviceClients": "Service clients",
     "users": "Users",
     "roles": "Roles"
   },
@@ -147,7 +148,8 @@
     "roles": "Roles",
     "role": "Role",
     "catalogueApps": "App catalogue",
-    "catalogueApp": "App"
+    "catalogueApp": "App",
+    "serviceClients": "Service clients"
   },
   "consoleHome": {
     "noAreas": "No areas are available to your account yet."

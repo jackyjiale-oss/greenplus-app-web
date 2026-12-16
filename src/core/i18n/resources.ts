@@ -8,6 +8,7 @@ import enCompanyDevices from '@/locales/en/companyDevices.json';
 import enCompanyMembers from '@/locales/en/companyMembers.json';
 import enErrors from '@/locales/en/errors.json';
 import enRoles from '@/locales/en/roles.json';
+import enServiceClients from '@/locales/en/serviceClients.json';
 import enUsers from '@/locales/en/users.json';
 import enValidation from '@/locales/en/validation.json';
 import msAccount from '@/locales/ms/account.json';
@@ -19,6 +20,7 @@ import msCompanyDevices from '@/locales/ms/companyDevices.json';
 import msCompanyMembers from '@/locales/ms/companyMembers.json';
 import msErrors from '@/locales/ms/errors.json';
 import msRoles from '@/locales/ms/roles.json';
+import msServiceClients from '@/locales/ms/serviceClients.json';
 import msUsers from '@/locales/ms/users.json';
 import msValidation from '@/locales/ms/validation.json';
 import zhHansAccount from '@/locales/zh-Hans/account.json';
@@ -30,6 +32,7 @@ import zhHansCompanyDevices from '@/locales/zh-Hans/companyDevices.json';
 import zhHansCompanyMembers from '@/locales/zh-Hans/companyMembers.json';
 import zhHansErrors from '@/locales/zh-Hans/errors.json';
 import zhHansRoles from '@/locales/zh-Hans/roles.json';
+import zhHansServiceClients from '@/locales/zh-Hans/serviceClients.json';
 import zhHansUsers from '@/locales/zh-Hans/users.json';
 import zhHansValidation from '@/locales/zh-Hans/validation.json';
 // plop:resources-imports
@@ -46,6 +49,7 @@ const en = {
   errors: enErrors,
   validation: enValidation,
   roles: enRoles,
+  serviceClients: enServiceClients,
   users: enUsers,
   // plop:resources-en
 };
@@ -66,6 +70,7 @@ const ms: typeof en = {
   errors: msErrors,
   validation: msValidation,
   roles: msRoles,
+  serviceClients: msServiceClients,
   users: msUsers,
   // plop:resources-ms
 };
@@ -81,6 +86,7 @@ const zhHans: typeof en = {
   errors: zhHansErrors,
   validation: zhHansValidation,
   roles: zhHansRoles,
+  serviceClients: zhHansServiceClients,
   users: zhHansUsers,
   // plop:resources-zh-Hans
 };

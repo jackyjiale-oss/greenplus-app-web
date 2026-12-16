@@ -1,0 +1,47 @@
+{
+  "title": "Klien perkhidmatan",
+  "description": "Bahagian belakang yang boleh membaca rentetan sambungan syarikat.",
+  "label": "Klien perkhidmatan",
+  "empty": "Belum ada klien perkhidmatan.",
+  "fields": {
+    "clientId": "ID klien",
+    "name": "Nama"
+  },
+  "columns": {
+    "clientId": "ID klien",
+    "name": "Nama",
+    "status": "Status",
+    "secretChanged": "Rahsia diubah",
+    "actions": "Tindakan"
+  },
+  "status": {
+    "Active": "Aktif",
+    "Disabled": "Dilumpuhkan"
+  },
+  "create": {
+    "title": "Tambah klien perkhidmatan",
+    "description": "Tambah bahagian belakang yang boleh membaca rentetan sambungan. Rahsianya dipaparkan sekali, sebaik sahaja ditambah.",
+    "submit": "Tambah klien perkhidmatan"
+  },
+  "secret": {
+    "title": "Rahsia klien perkhidmatan",
+    "description": "Berikan rahsia ini kepada bahagian belakang sekarang.",
+    "label": "Rahsia untuk {{clientId}}",
+    "done": "Selesai"
+  },
+  "rotate": {
+    "title": "Tukar rahsia {{clientId}}?",
+    "description": "Rahsia lama berhenti berfungsi serta-merta.",
+    "confirm": "Tukar rahsia"
+  },
+  "disable": {
+    "title": "Lumpuhkan {{clientId}}?",
+    "description": "Ia tidak lagi boleh membaca rentetan sambungan sehingga anda mendayakannya semula.",
+    "confirm": "Lumpuhkan",
+    "done": "{{clientId}} dilumpuhkan."
+  },
+  "enable": {
+    "confirm": "Dayakan",
+    "done": "{{clientId}} didayakan."
+  }
+}
