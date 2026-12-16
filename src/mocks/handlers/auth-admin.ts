@@ -2,7 +2,6 @@ import { delay, http, HttpResponse } from 'msw';
 
 import type {
   AuditLogResponse,
-  CreatedResponse,
   PermissionResponse,
   RoleListItemResponse,
   RoleResponse,
@@ -15,67 +14,32 @@ import type { Permission } from '@/config/permissions';
 import { apiUrl } from '../api-url';
 import { cursorPage } from '../cursor';
 import { mockDb, type MockSession } from '../db';
+import {
+  authorize,
+  bodyOf,
+  created,
+  Errors,
+  noContent,
+  param,
+  preconditionFailed,
+  requiredMessage,
+  textOf,
+  validationFailed,
+} from './helpers';
 import type { MockAdminUser } from '../fixtures/admin-users';
 import { AUTH_EVENT_TYPES } from '../fixtures/auth-audit';
 import { ROLE_IDS, type MockRole } from '../fixtures/roles';
 import { MOCK_USERS } from '../fixtures/users';
 import { problem } from '../problem';
-import { hasConfirmedMfa, requirePermission, requireSession } from '../session';
+import { hasConfirmedMfa } from '../session';
 
 const nowIso = (): string => new Date().toISOString();
-const noContent = (headers?: Record<string, string>): Response =>
-  new HttpResponse(null, { status: 204, headers });
-const param = (raw: unknown, name: string): string =>
-  (raw as Record<string, string | undefined>)[name] ?? '';
-
 // ---------- ETags (`"<kind>-<id>-<version>"`) ----------
 
 const userEtag = (u: MockAdminUser): string => `"user-${u.id}-${String(u.version)}"`;
 const roleEtag = (r: MockRole): string => `"role-${r.id}-${String(r.version)}"`;
 
-/** The 412 for an `If-Match` that does not name the current version (`*` matches; no header: no check). */
-function preconditionFailed(request: Request, etag: string): Response | null {
-  const ifMatch = request.headers.get('if-match');
-  return ifMatch && ifMatch !== '*' && ifMatch !== etag
-    ? problem(412, 'concurrency.precondition_failed', 'The data changed since you loaded it.')
-    : null;
-}
-
 // ---------- request helpers ----------
-
-/** The session when it holds `permission`, otherwise the 401 or 403 to answer with. */
-function authorize(request: Request, permission: Permission): MockSession | Response {
-  const session = requireSession(request);
-  if (session instanceof Response) return session;
-  return requirePermission(session, permission) ?? session;
-}
-
-async function bodyOf(request: Request): Promise<Record<string, unknown>> {
-  const parsed: unknown = await request.json().catch(() => null);
-  return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
-    ? (parsed as Record<string, unknown>)
-    : {};
-}
-
-const textOf = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
-const requiredMessage = (field: string): string => `The '${field}' field is required.`;
-
-const validationFailed = (errors: Record<string, string[]>): Response =>
-  problem(400, 'validation.failed', 'One or more validation errors occurred.', { errors });
-
-/** Collects the first problem of each field so one answer lists them all, as the API's validators do. */
-class Errors {
-  readonly errors: Record<string, string[]> = {};
-  add(field: string, message: string): void {
-    this.errors[field] ??= [message];
-  }
-  require(field: string, value: string): void {
-    if (!value) this.add(field, requiredMessage(field));
-  }
-  get response(): Response | null {
-    return Object.keys(this.errors).length > 0 ? validationFailed(this.errors) : null;
-  }
-}
 
 const invalidSort = (sort: string): Response =>
   problem(400, 'pagination.invalid_sort', `The sort '${sort}' is not supported.`);
@@ -223,13 +187,6 @@ const toRoleResponse = (r: MockRole): RoleResponse => ({
     .sort((a, b) => a.code.localeCompare(b.code)),
 });
 
-function created(path: string, id: string): Response {
-  return HttpResponse.json({ id } satisfies CreatedResponse, {
-    status: 201,
-    headers: { Location: `/api/v1${path}/${id}` },
-  });
-}
-
 /** Ends every active session of a user, as locking, forced resets and revocation do. */
 function endSessions(userId: string): void {
   for (const session of mockDb.sessions) {
@@ -325,7 +282,7 @@ async function createUser(request: Request): Promise<Response> {
     roleIds: roleIds.length > 0 ? roleIds : [ROLE_IDS.user],
     version: 1,
   });
-  return created('/admin/auth/users', id);
+  return created(id, `/api/v1/admin/auth/users/${id}`);
 }
 
 interface UserActionOptions {
@@ -443,7 +400,7 @@ async function assignRoles(request: Request, rawId: unknown): Promise<Response> 
   }
   user.roleIds = roleIds;
   user.version += 1;
-  return noContent({ ETag: userEtag(user) });
+  return noContent(userEtag(user));
 }
 
 // ---------- roles ----------
@@ -509,7 +466,7 @@ async function createRole(request: Request): Promise<Response> {
     permissionIds: [],
     version: 1,
   });
-  return created('/admin/auth/roles', id);
+  return created(id, `/api/v1/admin/auth/roles/${id}`);
 }
 
 async function updateRole(request: Request, rawId: unknown): Promise<Response> {
@@ -528,7 +485,7 @@ async function updateRole(request: Request, rawId: unknown): Promise<Response> {
   role.name = valid.name;
   role.description = valid.description;
   role.version += 1;
-  return noContent({ ETag: roleEtag(role) });
+  return noContent(roleEtag(role));
 }
 
 function deleteRole(request: Request, rawId: unknown): Response {
@@ -581,7 +538,7 @@ async function setRolePermissions(request: Request, rawId: unknown): Promise<Res
     role.permissionIds = permissionIds;
     role.version += 1;
   }
-  return noContent({ ETag: roleEtag(role) });
+  return noContent(roleEtag(role));
 }
 
 // ---------- permissions ----------

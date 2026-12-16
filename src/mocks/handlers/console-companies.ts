@@ -7,34 +7,36 @@ import type {
   CompanyListItemResponse,
   CompanyResponse,
   CompanyStatus,
-  CreatedResponse,
   ModuleItem,
   RouteItem,
 } from '@/api/generated/model';
-import type { Permission } from '@/config/permissions';
 
 import { apiUrl } from '../api-url';
 import { cursorPage } from '../cursor';
-import { mockDb, type MockSession } from '../db';
+import { mockDb } from '../db';
+import {
+  authorize,
+  bodyOf,
+  created,
+  Errors,
+  noContent,
+  param,
+  preconditionFailed,
+  requiredMessage,
+  textOf,
+  validationFailed,
+} from './helpers';
 import type { MockApp, MockModule } from '../fixtures/catalogue';
 import type { MockCompany } from '../fixtures/companies';
 import type { MockCompanyApp } from '../fixtures/company-admin';
 import type { MockDatabase } from '../fixtures/console-companies';
 import { problem } from '../problem';
-import { requirePermission, requireSession } from '../session';
 import { toCompanyAppResponse } from '../subscriptions';
 
 const RESERVED_APP_CODES = ['portal'];
 const PREFIX = 'cloudverify.';
 
 const nowIso = (): string => new Date().toISOString();
-const noContent = (etag?: string): Response =>
-  new HttpResponse(null, { status: 204, headers: etag ? { ETag: etag } : undefined });
-const created = (id: string): Response =>
-  HttpResponse.json({ id } satisfies CreatedResponse, { status: 201 });
-
-const params = (raw: unknown): Record<string, string> => raw as Record<string, string>;
-const param = (raw: unknown, name: string): string => params(raw)[name] ?? '';
 
 // ---------- ETags (`"<kind>-<id>-<version>"`) ----------
 
@@ -47,54 +49,13 @@ const routesEtag = (appId: string): string =>
 const subscriptionEtag = (s: MockCompanyApp): string =>
   `"subscription-${s.id}-${String(s.version)}"`;
 
-/** The 412 for an `If-Match` that no longer names the current version (no header: no check). */
-function preconditionFailed(request: Request, etag: string): Response | null {
-  const ifMatch = request.headers.get('if-match');
-  return ifMatch && ifMatch !== etag
-    ? problem(412, 'concurrency.precondition_failed', 'The data changed since you loaded it.')
-    : null;
-}
-
 // ---------- request helpers ----------
 
-/** The session when it holds `permission`, otherwise the 401 or 403 to answer with. */
-function authorize(request: Request, permission: Permission): MockSession | Response {
-  const session = requireSession(request);
-  if (session instanceof Response) return session;
-  return requirePermission(session, permission) ?? session;
-}
-
-async function bodyOf(request: Request): Promise<Record<string, unknown>> {
-  const parsed: unknown = await request.json().catch(() => null);
-  return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
-    ? (parsed as Record<string, unknown>)
-    : {};
-}
-
-const textOf = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
 const optionalText = (value: unknown): string | null => textOf(value) || null;
 
-const validationFailed = (errors: Record<string, string[]>): Response =>
-  problem(400, 'validation.failed', 'One or more validation errors occurred.', { errors });
-
-const requiredMessage = (field: string): string => `The '${field}' field is required.`;
 const required = (field: string): Record<string, string[]> => ({
   [field]: [requiredMessage(field)],
 });
-
-/** Collects the first problem of each field so one answer lists them all, as the API's validators do. */
-class Errors {
-  readonly errors: Record<string, string[]> = {};
-  add(field: string, message: string): void {
-    this.errors[field] ??= [message];
-  }
-  require(field: string, value: string): void {
-    if (!value) this.add(field, requiredMessage(field));
-  }
-  get response(): Response | null {
-    return Object.keys(this.errors).length > 0 ? validationFailed(this.errors) : null;
-  }
-}
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const isDate = (value: unknown): value is string =>

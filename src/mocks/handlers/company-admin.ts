@@ -15,6 +15,7 @@ import type { Permission } from '@/config/permissions';
 import { apiUrl } from '../api-url';
 import { cursorPage } from '../cursor';
 import { mockDb, type MockSession } from '../db';
+import { textOf, validationFailed as validationFailedWith } from './helpers';
 import type { MockCompanyDevice, MockCompanyMember } from '../fixtures/company-admin';
 import { MOCK_USERS } from '../fixtures/users';
 import { problem } from '../problem';
@@ -78,9 +79,7 @@ function authorize(request: Request, companyId: string, write: boolean): Ctx | R
 }
 
 const validationFailed = (field: string, message: string): Response =>
-  problem(400, 'validation.failed', 'One or more validation errors occurred.', {
-    errors: { [field]: [message] },
-  });
+  validationFailedWith({ [field]: [message] });
 
 const nowIso = (): string => new Date().toISOString();
 
@@ -146,8 +145,6 @@ const toDeviceResponse = (device: MockCompanyDevice): CompanyDeviceListItemRespo
   requestedAt: device.requestedAt,
   lastSeenAt: device.lastSeenAt,
 });
-
-const textOf = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
 
 async function reasonOf(request: Request): Promise<string | Response> {
   const body = (await request.json().catch(() => null)) as { reason?: unknown } | null;

@@ -198,4 +198,72 @@ describe('auth administration mock handlers', () => {
     const bad = await sa('/audit-logs?succeeded=maybe');
     expect((await problemOf(bad)).code).toBe('request.malformed');
   });
+
+  it('deleting Help desk removes it from every user who held it and changes their ETag', async () => {
+    const holders = [MOCK_USER_IDS.user, MOCK_USER_IDS.companyadmin];
+    for (const id of holders) {
+      const user = mockDb.adminUsers.find((u) => u.id === id);
+      user?.roleIds.push(ROLE_IDS.helpDesk);
+    }
+    const etags: (string | null)[] = [];
+    for (const id of holders) {
+      const response = await sa(`/users/${id}`);
+      etags.push(response.headers.get('etag'));
+      const user = (await response.json()) as UserResponse;
+      expect(user.roles.map((r) => r.name)).toContain('Help desk');
+    }
+
+    expect((await sa(`/roles/${ROLE_IDS.helpDesk}`, 'DELETE')).status).toBe(204);
+
+    for (const [index, id] of holders.entries()) {
+      const response = await sa(`/users/${id}`);
+      const user = (await response.json()) as UserResponse;
+      expect(user.roles.map((r) => r.name)).toEqual(['User']);
+      expect(response.headers.get('etag')).not.toBe(etags[index]);
+    }
+    const gone = await sa(`/roles/${ROLE_IDS.helpDesk}`);
+    expect(gone.status).toBe(404);
+    expect((await problemOf(gone)).code).toBe('auth.role_not_found');
+  });
+
+  it('locking the only active SuperAdmin is 409 last_super_admin', async () => {
+    mockDb.adminUsers.push({
+      ...(mockDb.adminUsers.find((u) => u.id === MOCK_USER_IDS.superadmin) as object),
+      id: 'user-second-super',
+      email: 'second@example.com',
+    } as (typeof mockDb.adminUsers)[number]);
+    const original = mockDb.adminUsers.find((u) => u.id === MOCK_USER_IDS.superadmin);
+    if (original) original.status = 'Suspended';
+
+    const response = await sa('/users/user-second-super/lock', 'POST');
+    expect(response.status).toBe(409);
+    expect((await problemOf(response)).code).toBe('auth.last_super_admin');
+  });
+
+  it('a role name that differs only by case is 409 role_name_taken', async () => {
+    const response = await sa('/roles', 'POST', { name: 'HELP DESK', description: '' });
+    expect(response.status).toBe(409);
+    expect((await problemOf(response)).code).toBe('auth.role_name_taken');
+
+    const ok = await sa('/roles', 'POST', { name: 'Auditor', description: '' });
+    expect(ok.status).toBe(201);
+    expect(ok.headers.get('location')).toMatch(/\/roles\/role-auditor$/);
+  });
+
+  it('a caller without the permission gets 403, an unknown user 404', async () => {
+    const denied = await call('user', '/users');
+    expect(denied.status).toBe(403);
+
+    const missing = await sa('/users/nobody');
+    expect(missing.status).toBe(404);
+    expect((await problemOf(missing)).code).toBe('auth.user_not_found');
+  });
+
+  it('staff acting on a SuperAdmin is 403 cannot_manage_super_admin for unlock, reset, revoke and MFA', async () => {
+    for (const action of ['unlock', 'force-password-reset', 'revoke-sessions', 'reset-mfa']) {
+      const response = await call('staff', `/users/${MOCK_USER_IDS.superadmin}/${action}`, 'POST');
+      expect(response.status, action).toBe(403);
+      expect((await problemOf(response)).code, action).toBe('auth.cannot_manage_super_admin');
+    }
+  });
 });
