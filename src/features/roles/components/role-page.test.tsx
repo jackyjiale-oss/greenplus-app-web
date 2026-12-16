@@ -52,6 +52,23 @@ describe('role page', () => {
     expect(mockDb.roles.find((r) => r.id === ROLE_IDS.helpDesk)?.name).toBe('Service desk');
   });
 
+  it('Edit is disabled with a hint while the permission choices are unsaved', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await findHeading('Help desk');
+    const edit = screen.getByRole('button', { name: 'Edit' });
+    expect(edit).toBeEnabled();
+    await user.click(await screen.findByRole('checkbox', { name: /audit\.trails\.view/ }));
+    expect(edit).toBeDisabled();
+    expect(edit).toHaveAccessibleDescription(
+      'Save the permission changes below before editing the role.',
+    );
+    await user.click(screen.getByRole('button', { name: 'Save permissions' }));
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Edit' })).toBeEnabled();
+    });
+  });
+
   it('a 412 on Edit shows the stale message and Reload shows the current name', async () => {
     const user = userEvent.setup();
     renderPage();

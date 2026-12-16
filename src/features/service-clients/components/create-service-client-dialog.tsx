@@ -29,6 +29,8 @@ import {
   type CreateServiceClientValues,
 } from '../schemas/service-client';
 
+const CLIENT_ID_TAKEN = 'cloudverify.service_client_id_taken';
+
 const EMPTY: CreateServiceClientValues = { clientId: '', name: '' };
 
 type Create = ReturnType<typeof useCreateServiceClient>;
@@ -81,7 +83,7 @@ function CreateForm({ create, onClose }: { create: Create; onClose: () => void }
       await create.mutateAsync(values);
     } catch (error) {
       if (isStepUpCancelled(error)) return;
-      if (isAppError(error) && error.code.endsWith('service_client_id_taken')) {
+      if (isAppError(error) && error.code === CLIENT_ID_TAKEN) {
         form.setError(
           'clientId',
           { type: 'server', message: getErrorMessage(error) },

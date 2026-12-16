@@ -96,6 +96,7 @@
     "revokeSessions": {
       "title": "让 {{name}} 在所有设备上退出登录？",
       "description": "他们登录的每台设备都会退出登录。",
+      "descriptionSelf": "这也会让你在此处以及所有其他设备上退出登录。",
       "confirm": "在所有设备上退出登录",
       "done": "{{name}} 已在所有设备上退出登录"
     },

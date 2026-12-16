@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 
@@ -23,6 +23,9 @@ function RoleDetails({ role: { data, etag } }: { role: RoleWithEtag }) {
   const navigate = useNavigate();
   const remove = useDeleteRole(data.id);
   const [editing, setEditing] = useState(false);
+  // A rename bumps the role's ETag, which would make the dirty permission form's pinned ETag a 412.
+  const [permissionsDirty, setPermissionsDirty] = useState(false);
+  const hintId = useId();
   const canManage = hasPermission('auth.role.manage') && !data.isSystem;
 
   const onDelete = async () => {
@@ -54,13 +57,19 @@ function RoleDetails({ role: { data, etag } }: { role: RoleWithEtag }) {
               <Button
                 type="button"
                 variant="outline"
-                disabled={remove.isPending}
+                disabled={remove.isPending || permissionsDirty}
+                aria-describedby={permissionsDirty ? hintId : undefined}
                 onClick={() => {
                   setEditing(true);
                 }}
               >
                 {t('role.edit')}
               </Button>
+              {permissionsDirty ? (
+                <span id={hintId} className="text-sm text-muted-foreground">
+                  {t('role.editBlocked')}
+                </span>
+              ) : null}
               <Button
                 type="button"
                 variant="destructive"
@@ -80,7 +89,7 @@ function RoleDetails({ role: { data, etag } }: { role: RoleWithEtag }) {
           <Badge variant="secondary">{t('role.system')}</Badge>
         </div>
       ) : null}
-      <RolePermissions role={data} etag={etag} />
+      <RolePermissions role={data} etag={etag} onDirtyChange={setPermissionsDirty} />
       {canManage ? (
         <EditRoleDialog open={editing} onOpenChange={setEditing} role={data} etag={etag} />
       ) : null}

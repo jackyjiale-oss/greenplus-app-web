@@ -34,7 +34,7 @@ import { createAppFormSchema, type CreateAppValues } from '../schemas/app';
 const EMPTY: CreateAppValues = { code: '', name: '', description: '', sortOrder: '0' };
 
 /** The refusals the API sends as a `code` with no field errors; they belong on the code field. */
-const CODE_FIELD_REFUSALS = ['app_code_reserved', 'app_code_taken'];
+const CODE_FIELD_REFUSALS = ['cloudverify.app_code_reserved', 'cloudverify.app_code_taken'];
 
 type Create = ReturnType<typeof useCreateApp>;
 
@@ -83,7 +83,7 @@ function CreateAppForm({ create, onClose }: { create: Create; onClose: () => voi
       created = await create.mutateAsync(values);
     } catch (error) {
       if (isStepUpCancelled(error)) return;
-      if (isAppError(error) && CODE_FIELD_REFUSALS.some((code) => error.code.endsWith(code))) {
+      if (isAppError(error) && CODE_FIELD_REFUSALS.includes(error.code)) {
         form.setError(
           'code',
           { type: 'server', message: getErrorMessage(error) },

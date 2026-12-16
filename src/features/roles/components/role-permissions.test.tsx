@@ -30,7 +30,7 @@ const helpDesk = () => {
 const trails = () => screen.findByRole('checkbox', { name: /audit\.trails\.view/ });
 
 describe('role permissions', () => {
-  it('permissions are grouped under auth, companies, files, notifications and audit', async () => {
+  it('permissions are grouped under auth, cloudverify (Companies), files, notifications and audit', async () => {
     renderPage();
     await trails();
     const legends = screen
@@ -90,6 +90,25 @@ describe('role permissions', () => {
       expect(helpDesk().permissionIds).toContain(permissionId('auth.user.lock'));
     });
     expect(ifMatch).toEqual(['"role-role-helpdesk-1"', '"role-role-helpdesk-2"']);
+  });
+
+  it('saving permissions reads the signed-in user again, who may hold the role', async () => {
+    const user = userEvent.setup();
+    let reads = 0;
+    const record = ({ request }: { request: Request }) => {
+      if (request.method === 'GET' && new URL(request.url).pathname.endsWith('/auth/me'))
+        reads += 1;
+    };
+    renderPage();
+    await user.click(await trails());
+    server.events.on('request:start', record);
+    onTestFinished(() => {
+      server.events.removeListener('request:start', record);
+    });
+    await user.click(screen.getByRole('button', { name: 'Save permissions' }));
+    await waitFor(() => {
+      expect(reads).toBe(1);
+    });
   });
 
   it('a 412 keeps the choices and Reload shows the current permissions', async () => {

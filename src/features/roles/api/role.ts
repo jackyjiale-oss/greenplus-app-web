@@ -7,6 +7,7 @@ import {
   updateRole,
 } from '@/api/generated/endpoints/auth-administration/auth-administration';
 import { etagOf, http, withIfMatch } from '@/core/api';
+import { useAuth } from '@/core/auth';
 
 import { type RoleFormValues, roleDetailSchema } from '../schemas/role';
 import type { RoleDetail } from '../types';
@@ -88,18 +89,21 @@ export interface SetRolePermissionsVariables {
 /**
  * Replaces the role's permissions with `permissionIds`, conditionally on `etag`. It refreshes the roles and
  * the users, whose permissions follow their roles. The users' key is a literal because `roles` does not
- * import `users`. The form shows the errors, so it is silent.
+ * import `users`. It also re-reads the signed-in user's permissions. The form shows the errors, so it is silent.
  */
 export function useSetRolePermissions(roleId: string) {
   const queryClient = useQueryClient();
+  const { refreshUser } = useAuth();
   return useMutation({
     meta: { silent: true },
     mutationFn: ({ permissionIds, etag }: SetRolePermissionsVariables) =>
       setRolePermissions(roleId, { permissionIds }, etag ? withIfMatch(etag) : undefined),
+    // The signed-in user may hold this role, so their own permissions are read again (cheap, and always right).
     onSuccess: () =>
       Promise.all([
         queryClient.invalidateQueries({ queryKey: rolesQueryKey }),
         queryClient.invalidateQueries({ queryKey: ['console', 'users'] }),
+        refreshUser(),
       ]),
   });
 }

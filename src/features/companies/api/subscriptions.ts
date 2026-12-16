@@ -41,13 +41,17 @@ export function subscriptionQueryOptions(companyId: string, companyAppId: string
   });
 }
 
-/** The list (shared with the company portal, so its seat counts stay in step) and the company detail. */
+/**
+ * The list (shared with the company portal, so its seat counts stay in step), the company detail, and
+ * everything the company portal holds for the company (members' grants and devices follow the subscription).
+ */
 function useRefreshAfterSave(companyId: string) {
   const queryClient = useQueryClient();
   return () =>
     Promise.all([
       queryClient.invalidateQueries({ queryKey: companyAppsQueryKey(companyId) }),
       queryClient.invalidateQueries({ queryKey: companiesQueryKey }),
+      queryClient.invalidateQueries({ queryKey: ['company', companyId] }),
     ]);
 }
 

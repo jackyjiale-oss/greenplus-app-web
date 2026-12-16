@@ -96,6 +96,7 @@
     "revokeSessions": {
       "title": "Log keluar {{name}} di mana-mana?",
       "description": "Setiap peranti yang mereka log masuk akan dilog keluar.",
+      "descriptionSelf": "Ini juga melog keluar anda di sini, dan di setiap peranti lain.",
       "confirm": "Log keluar di mana-mana",
       "done": "{{name}} telah dilog keluar di mana-mana"
     },

@@ -3,6 +3,7 @@ import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 
 import { apiUrl } from '@/mocks/api-url';
+import { mockDb } from '@/mocks/db';
 import { server } from '@/mocks/server';
 import { render, screen, waitFor, within } from '@/test/render';
 
@@ -57,6 +58,16 @@ describe('subscription dialog', () => {
     await user.click(within(dialog).getByRole('combobox', { name: 'App' }));
     const options = (await screen.findAllByRole('option')).map((option) => option.textContent);
     expect(options).toEqual(['HR Mobile']);
+  });
+
+  it('the app select leaves out an app with no active module', async () => {
+    const hr = mockDb.catalogueApps.find((app) => app.id === 'app-hr');
+    if (!hr) throw new Error('fixture missing');
+    hr.modules = hr.modules.map((module) => ({ ...module, isActive: false }));
+    const user = userEvent.setup();
+    const dialog = await openSubscribe(user);
+    await user.click(within(dialog).getByRole('combobox', { name: 'App' }));
+    expect(screen.queryByRole('option', { name: 'HR Mobile' })).not.toBeInTheDocument();
   });
 
   it('an expiry before the start is refused before sending', async () => {
@@ -124,6 +135,25 @@ describe('subscription dialog', () => {
     const row = await rowOf('Warehouse');
     expect(within(row).queryByText(/Picking/)).not.toBeInTheDocument();
     expect(within(row).getByText('Receiving, Stocktake (Inactive)')).toBeVisible();
+  });
+
+  it("saving a subscription refreshes the company portal's views of the company, members included", async () => {
+    const user = userEvent.setup();
+    const { queryClient } = renderPage();
+    const row = await rowOf('Warehouse');
+    // A cached members list of the company portal, which the grants in it depend on.
+    queryClient.setQueryData(['company', 'company-a', 'members', 'list'], { items: [] });
+    await user.click(within(row).getByRole('button', { name: 'Edit Warehouse' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Edit subscription' });
+    await within(dialog).findByRole('checkbox', { name: 'Receiving' });
+    await user.click(within(dialog).getByRole('checkbox', { name: 'Picking' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Save changes' }));
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+    expect(
+      queryClient.getQueryState(['company', 'company-a', 'members', 'list'])?.isInvalidated,
+    ).toBe(true);
   });
 
   it('an edit that changes only the expiry sends the same modules, Stocktake included', async () => {

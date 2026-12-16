@@ -96,6 +96,7 @@
     "revokeSessions": {
       "title": "Sign {{name}} out everywhere?",
       "description": "Every device they are signed in on is signed out.",
+      "descriptionSelf": "This signs you out here too, and on every other device.",
       "confirm": "Sign out everywhere",
       "done": "{{name}} is signed out everywhere"
     },

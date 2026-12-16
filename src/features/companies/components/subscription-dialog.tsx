@@ -309,9 +309,13 @@ function SubscribeForm({
             <SubscribeFormBody
               company={company}
               subscribe={subscribe}
-              // Apps the company already has, by code (the list has no app id), and any that are switched off.
+              // Apps the company already has, by code (the list has no app id), any that are switched off,
+              // and any with no active module (there is nothing to subscribe to).
               apps={apps.filter(
-                (app) => app.isActive && !taken.some((existing) => existing.appCode === app.code),
+                (app) =>
+                  app.isActive &&
+                  activeModules(app).length > 0 &&
+                  !taken.some((existing) => existing.appCode === app.code),
               )}
               catalogue={apps}
               onClose={onClose}

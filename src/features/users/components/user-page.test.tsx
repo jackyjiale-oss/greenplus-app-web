@@ -69,6 +69,30 @@ describe('user page', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('Sign out everywhere warns about your own session on your own user only', async () => {
+    const user = userEvent.setup();
+    renderPage(SUPERADMIN);
+    await findHeading('Sara Superadmin');
+    await user.click(screen.getByRole('button', { name: 'Sign out everywhere' }));
+    const own = await screen.findByRole('alertdialog');
+    expect(
+      within(own).getByText('This signs you out here too, and on every other device.'),
+    ).toBeVisible();
+    await user.click(within(own).getByRole('button', { name: 'Cancel' }));
+  });
+
+  it('Sign out everywhere on another user keeps the plain description', async () => {
+    const user = userEvent.setup();
+    renderPage(USER01);
+    await findHeading('User 01');
+    await user.click(screen.getByRole('button', { name: 'Sign out everywhere' }));
+    const dialog = await screen.findByRole('alertdialog');
+    expect(
+      within(dialog).getByText('Every device they are signed in on is signed out.'),
+    ).toBeVisible();
+    expect(within(dialog).queryByText(/signs you out here too/)).not.toBeInTheDocument();
+  });
+
   it('staff locking the super admin shows the refusal and the status stays', async () => {
     const user = userEvent.setup();
     const toast = vi.spyOn(notify, 'error');

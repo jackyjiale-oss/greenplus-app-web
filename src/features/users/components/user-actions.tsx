@@ -37,7 +37,11 @@ export function UserActions({ user }: { user: UserDetail }) {
     async () => {
       const ok = await confirm({
         title: t(`actions.${key}.title`, { name: user.displayName }),
-        description: t(`actions.${key}.description`),
+        // Signing yourself out everywhere ends this session too, which the plain text does not say.
+        description:
+          key === 'revokeSessions' && isSelf
+            ? t('actions.revokeSessions.descriptionSelf')
+            : t(`actions.${key}.description`),
         confirmLabel: t(`actions.${key}.confirm`),
         destructive,
       });

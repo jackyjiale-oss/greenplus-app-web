@@ -9,6 +9,7 @@ import {
   unlockUser,
 } from '@/api/generated/endpoints/auth-administration/auth-administration';
 import { etagOf, http, withIfMatch } from '@/core/api';
+import { useAuth } from '@/core/auth';
 
 import { userDetailSchema } from '../schemas/user';
 import type { UserDetail } from '../types';
@@ -76,10 +77,15 @@ export interface AssignRolesVariables {
 /** Replaces the user's roles, conditionally on `etag`. The dialog shows the errors, so it is silent. */
 export function useAssignRoles(userId: string) {
   const queryClient = useQueryClient();
+  const { user: me, refreshUser } = useAuth();
   return useMutation({
     meta: { silent: true },
     mutationFn: ({ roleIds, etag }: AssignRolesVariables) =>
       assignUserRoles(userId, { roleIds }, etag ? withIfMatch(etag) : undefined),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: usersQueryKey }),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: usersQueryKey });
+      // Roles given to or taken from yourself change what you may do: read your permissions again.
+      if (me?.id === userId) await refreshUser();
+    },
   });
 }
