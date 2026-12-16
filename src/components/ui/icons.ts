@@ -13,6 +13,7 @@ export {
   LayoutGridIcon as Apps,
   SmartphoneIcon as Devices,
   UsersIcon as Members,
+  ShieldCheckIcon as Roles,
   PackageIcon as Package,
   LogOutIcon as SignOut,
   LayersIcon as Logo,

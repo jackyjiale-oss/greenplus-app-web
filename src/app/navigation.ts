@@ -1,5 +1,5 @@
 import type { NavItem } from '@/components/layout';
-import { Apps, Company, Dashboard, Devices, Home, Members } from '@/components/ui/icons';
+import { Apps, Company, Dashboard, Devices, Home, Members, Roles } from '@/components/ui/icons';
 import { paths } from '@/config/paths';
 // plop:nav-imports
 
@@ -20,6 +20,12 @@ export const consoleNavigation: NavItem[] = [
     icon: Members,
     to: paths.console.users(),
     permission: 'auth.user.view',
+  },
+  {
+    labelKey: 'nav.roles',
+    icon: Roles,
+    to: paths.console.roles(),
+    permission: 'auth.role.view',
   },
   // plop:nav
 ];

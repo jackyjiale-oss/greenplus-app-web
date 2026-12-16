@@ -88,7 +88,8 @@
     "devices": "Devices",
     "apps": "Apps",
     "companies": "Companies",
-    "users": "Users"
+    "users": "Users",
+    "roles": "Roles"
   },
   "a11y": {
     "skipToContent": "Skip to main content"
@@ -141,7 +142,9 @@
     "member": "Member",
     "devices": "Devices",
     "apps": "Apps",
-    "notFound": "Page not found"
+    "notFound": "Page not found",
+    "roles": "Roles",
+    "role": "Role"
   },
   "consoleHome": {
     "noAreas": "No areas are available to your account yet."

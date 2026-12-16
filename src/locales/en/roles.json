@@ -3,5 +3,68 @@
     "label": "Roles",
     "empty": "There are no roles to choose from.",
     "loading": "Loading roles…"
+  },
+  "list": {
+    "title": "Roles",
+    "description": "Roles group permissions. Give a user a role to give them its permissions.",
+    "label": "Roles",
+    "empty": "There are no roles yet.",
+    "create": "Create role",
+    "filters": {
+      "sort": "Sort by"
+    },
+    "sort": {
+      "name": "Name A–Z",
+      "-name": "Name Z–A",
+      "-createdAt": "Newest"
+    },
+    "columns": {
+      "name": "Name",
+      "description": "Description",
+      "type": "Type",
+      "permissions": "Permissions",
+      "created": "Created"
+    },
+    "system": "System"
+  },
+  "create": {
+    "title": "Create role",
+    "description": "A new role holds no permissions. Choose them on its page.",
+    "name": "Name",
+    "descriptionLabel": "Description",
+    "submit": "Create role",
+    "done": "{{name}} was created"
+  },
+  "edit": {
+    "title": "Edit role",
+    "description": "Change the name and description of {{name}}.",
+    "submit": "Save role",
+    "saved": "Role saved"
+  },
+  "role": {
+    "notFound": {
+      "title": "Role not found",
+      "description": "This role does not exist or was deleted.",
+      "back": "Back to Roles"
+    },
+    "system": "System",
+    "edit": "Edit",
+    "delete": {
+      "action": "Delete",
+      "title": "Delete {{name}}?",
+      "description": "Users in this role lose its permissions.",
+      "confirm": "Delete",
+      "done": "{{name}} was deleted"
+    }
+  },
+  "permissions": {
+    "heading": "Permissions",
+    "loading": "Loading permissions…",
+    "empty": "There are no permissions to choose from.",
+    "none": "This role holds no permissions.",
+    "superAdmin": "SuperAdmin always holds every permission.",
+    "deprecated": "Deprecated",
+    "save": "Save permissions",
+    "saved": "Permissions saved"
   }
 }

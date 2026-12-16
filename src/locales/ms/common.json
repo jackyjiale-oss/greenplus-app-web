@@ -88,7 +88,8 @@
     "devices": "Peranti",
     "apps": "Aplikasi",
     "companies": "Syarikat",
-    "users": "Pengguna"
+    "users": "Pengguna",
+    "roles": "Peranan"
   },
   "a11y": {
     "skipToContent": "Langkau ke kandungan utama"
@@ -141,7 +142,9 @@
     "member": "Butiran ahli",
     "devices": "Peranti",
     "apps": "Aplikasi",
-    "notFound": "Halaman tidak ditemui"
+    "notFound": "Halaman tidak ditemui",
+    "roles": "Peranan",
+    "role": "Butiran peranan"
   },
   "consoleHome": {
     "noAreas": "Belum ada bahagian yang tersedia untuk akaun anda."

@@ -3,5 +3,68 @@
     "label": "角色",
     "empty": "没有可选择的角色。",
     "loading": "正在加载角色…"
+  },
+  "list": {
+    "title": "角色",
+    "description": "角色将权限分组。给用户分配角色，即授予其权限。",
+    "label": "角色",
+    "empty": "还没有角色。",
+    "create": "创建角色",
+    "filters": {
+      "sort": "排序方式"
+    },
+    "sort": {
+      "name": "名称 A–Z",
+      "-name": "名称 Z–A",
+      "-createdAt": "最新"
+    },
+    "columns": {
+      "name": "名称",
+      "description": "描述",
+      "type": "类型",
+      "permissions": "权限",
+      "created": "创建时间"
+    },
+    "system": "系统"
+  },
+  "create": {
+    "title": "创建角色",
+    "description": "新角色没有任何权限。请在其页面上选择权限。",
+    "name": "名称",
+    "descriptionLabel": "描述",
+    "submit": "创建角色",
+    "done": "已创建 {{name}}"
+  },
+  "edit": {
+    "title": "编辑角色",
+    "description": "修改 {{name}} 的名称和描述。",
+    "submit": "保存角色",
+    "saved": "角色已保存"
+  },
+  "role": {
+    "notFound": {
+      "title": "找不到该角色",
+      "description": "该角色不存在或已被删除。",
+      "back": "返回角色"
+    },
+    "system": "系统",
+    "edit": "编辑",
+    "delete": {
+      "action": "删除",
+      "title": "删除 {{name}}？",
+      "description": "该角色下的用户将失去其权限。",
+      "confirm": "删除",
+      "done": "已删除 {{name}}"
+    }
+  },
+  "permissions": {
+    "heading": "权限",
+    "loading": "正在加载权限…",
+    "empty": "没有可选择的权限。",
+    "none": "该角色没有任何权限。",
+    "superAdmin": "SuperAdmin 始终拥有所有权限。",
+    "deprecated": "已弃用",
+    "save": "保存权限",
+    "saved": "权限已保存"
   }
 }

@@ -82,6 +82,11 @@ export const paths = {
       '/console/users/:userId',
       (userId: string) => `/console/users/${encodeURIComponent(userId)}`,
     ),
+    roles: route('/console/roles', () => '/console/roles'),
+    role: route(
+      '/console/roles/:roleId',
+      (roleId: string) => `/console/roles/${encodeURIComponent(roleId)}`,
+    ),
   },
   // plop:paths
 };

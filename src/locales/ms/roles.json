@@ -3,5 +3,68 @@
     "label": "Peranan",
     "empty": "Tiada peranan untuk dipilih.",
     "loading": "Memuatkan peranan…"
+  },
+  "list": {
+    "title": "Peranan",
+    "description": "Peranan mengumpulkan kebenaran. Beri pengguna satu peranan untuk memberi mereka kebenarannya.",
+    "label": "Peranan",
+    "empty": "Belum ada peranan.",
+    "create": "Cipta peranan",
+    "filters": {
+      "sort": "Isih mengikut"
+    },
+    "sort": {
+      "name": "Nama A–Z",
+      "-name": "Nama Z–A",
+      "-createdAt": "Terbaharu"
+    },
+    "columns": {
+      "name": "Nama",
+      "description": "Penerangan",
+      "type": "Jenis",
+      "permissions": "Kebenaran",
+      "created": "Dicipta"
+    },
+    "system": "Sistem"
+  },
+  "create": {
+    "title": "Cipta peranan",
+    "description": "Peranan baharu tidak mempunyai kebenaran. Pilih kebenaran pada halamannya.",
+    "name": "Nama",
+    "descriptionLabel": "Penerangan",
+    "submit": "Cipta peranan",
+    "done": "{{name}} telah dicipta"
+  },
+  "edit": {
+    "title": "Edit peranan",
+    "description": "Ubah nama dan penerangan {{name}}.",
+    "submit": "Simpan peranan",
+    "saved": "Peranan disimpan"
+  },
+  "role": {
+    "notFound": {
+      "title": "Peranan tidak ditemui",
+      "description": "Peranan ini tidak wujud atau telah dipadam.",
+      "back": "Kembali ke Peranan"
+    },
+    "system": "Sistem",
+    "edit": "Edit",
+    "delete": {
+      "action": "Padam",
+      "title": "Padam {{name}}?",
+      "description": "Pengguna dalam peranan ini kehilangan kebenarannya.",
+      "confirm": "Padam",
+      "done": "{{name}} telah dipadam"
+    }
+  },
+  "permissions": {
+    "heading": "Kebenaran",
+    "loading": "Memuatkan kebenaran…",
+    "empty": "Tiada kebenaran untuk dipilih.",
+    "none": "Peranan ini tidak mempunyai kebenaran.",
+    "superAdmin": "SuperAdmin sentiasa memegang setiap kebenaran.",
+    "deprecated": "Ditamatkan",
+    "save": "Simpan kebenaran",
+    "saved": "Kebenaran disimpan"
   }
 }
