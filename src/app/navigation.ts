@@ -1,5 +1,5 @@
 import type { NavItem } from '@/components/layout';
-import { Apps, Dashboard, Home } from '@/components/ui/icons';
+import { Apps, Dashboard, Devices, Home } from '@/components/ui/icons';
 import { paths } from '@/config/paths';
 // plop:nav-imports
 
@@ -16,6 +16,7 @@ export const consoleNavigation: NavItem[] = [
 export function companyNavigation(companyId: string): NavItem[] {
   return [
     { labelKey: 'nav.overview', icon: Dashboard, to: paths.company.home(companyId), end: true },
+    { labelKey: 'nav.devices', icon: Devices, to: paths.company.devices(companyId) },
     { labelKey: 'nav.apps', icon: Apps, to: paths.company.apps(companyId) },
   ];
 }

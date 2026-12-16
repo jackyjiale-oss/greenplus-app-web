@@ -21,5 +21,57 @@
       "Active": "Active",
       "Disabled": "Disabled"
     }
+  },
+  "devices": {
+    "title": "Devices",
+    "description": "Approve the phones and tablets your members use to sign in to your apps.",
+    "label": "Devices",
+    "filter": {
+      "label": "Status"
+    },
+    "status": {
+      "Pending": "Pending",
+      "Approved": "Approved",
+      "Rejected": "Rejected",
+      "Disabled": "Disabled"
+    },
+    "empty": {
+      "Pending": "No devices are waiting for approval.",
+      "Approved": "No approved devices.",
+      "Rejected": "No rejected devices.",
+      "Disabled": "No disabled devices."
+    },
+    "columns": {
+      "member": "Member",
+      "device": "Device",
+      "requested": "Requested",
+      "lastSeen": "Last seen",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "capNote": "Showing the {{count}} most recent devices.",
+    "actions": {
+      "approve": "Approve",
+      "reject": "Reject",
+      "disable": "Disable",
+      "enable": "Enable",
+      "label": "{{action}} {{device}} of {{member}}"
+    },
+    "done": {
+      "approve": "Device approved.",
+      "reject": "Device rejected.",
+      "disable": "Device disabled.",
+      "enable": "Device enabled."
+    },
+    "dialog": {
+      "reject": {
+        "title": "Reject this device?",
+        "description": "{{member}} will not be able to use {{device}} to sign in. Say why, so the member can be told."
+      },
+      "disable": {
+        "title": "Disable this device?",
+        "description": "{{member}} will no longer be able to use {{device}} to sign in. Say why."
+      }
+    }
   }
 }

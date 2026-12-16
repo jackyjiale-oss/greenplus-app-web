@@ -30,6 +30,13 @@ export const paths = {
       '/c/:companyId/account',
       (companyId: string) => `/c/${encodeURIComponent(companyId)}/account`,
     ),
+    devices: route(
+      '/c/:companyId/devices',
+      (companyId: string, status?: string) =>
+        `/c/${encodeURIComponent(companyId)}/devices${
+          status && status !== 'Pending' ? `?${new URLSearchParams({ status }).toString()}` : ''
+        }`,
+    ),
     apps: route(
       '/c/:companyId/apps',
       (companyId: string) => `/c/${encodeURIComponent(companyId)}/apps`,

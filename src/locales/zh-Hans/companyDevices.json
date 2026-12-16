@@ -21,5 +21,57 @@
       "Active": "启用",
       "Disabled": "已停用"
     }
+  },
+  "devices": {
+    "title": "设备",
+    "description": "批准成员用来登录您的应用的手机和平板电脑。",
+    "label": "设备",
+    "filter": {
+      "label": "状态"
+    },
+    "status": {
+      "Pending": "待处理",
+      "Approved": "已批准",
+      "Rejected": "已拒绝",
+      "Disabled": "已停用"
+    },
+    "empty": {
+      "Pending": "没有等待批准的设备。",
+      "Approved": "没有已批准的设备。",
+      "Rejected": "没有已拒绝的设备。",
+      "Disabled": "没有已停用的设备。"
+    },
+    "columns": {
+      "member": "成员",
+      "device": "设备",
+      "requested": "申请时间",
+      "lastSeen": "最近在线",
+      "status": "状态",
+      "actions": "操作"
+    },
+    "capNote": "显示最近的 {{count}} 台设备。",
+    "actions": {
+      "approve": "批准",
+      "reject": "拒绝",
+      "disable": "停用",
+      "enable": "启用",
+      "label": "{{action}} {{member}}的{{device}}"
+    },
+    "done": {
+      "approve": "设备已批准。",
+      "reject": "设备已拒绝。",
+      "disable": "设备已停用。",
+      "enable": "设备已启用。"
+    },
+    "dialog": {
+      "reject": {
+        "title": "拒绝此设备？",
+        "description": "{{member}}将无法使用{{device}}登录。请说明原因，以便通知该成员。"
+      },
+      "disable": {
+        "title": "停用此设备？",
+        "description": "{{member}}将无法再使用{{device}}登录。请说明原因。"
+      }
+    }
   }
 }

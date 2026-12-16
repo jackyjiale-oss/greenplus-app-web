@@ -21,5 +21,57 @@
       "Active": "Aktif",
       "Disabled": "Dilumpuhkan"
     }
+  },
+  "devices": {
+    "title": "Peranti",
+    "description": "Luluskan telefon dan tablet yang digunakan ahli anda untuk log masuk ke aplikasi anda.",
+    "label": "Peranti",
+    "filter": {
+      "label": "Status"
+    },
+    "status": {
+      "Pending": "Menunggu",
+      "Approved": "Diluluskan",
+      "Rejected": "Ditolak",
+      "Disabled": "Dilumpuhkan"
+    },
+    "empty": {
+      "Pending": "Tiada peranti menunggu kelulusan.",
+      "Approved": "Tiada peranti diluluskan.",
+      "Rejected": "Tiada peranti ditolak.",
+      "Disabled": "Tiada peranti dilumpuhkan."
+    },
+    "columns": {
+      "member": "Ahli",
+      "device": "Peranti",
+      "requested": "Dimohon",
+      "lastSeen": "Terakhir dilihat",
+      "status": "Status",
+      "actions": "Tindakan"
+    },
+    "capNote": "Menunjukkan {{count}} peranti terkini.",
+    "actions": {
+      "approve": "Luluskan",
+      "reject": "Tolak",
+      "disable": "Lumpuhkan",
+      "enable": "Dayakan",
+      "label": "{{action}} {{device}} milik {{member}}"
+    },
+    "done": {
+      "approve": "Peranti diluluskan.",
+      "reject": "Peranti ditolak.",
+      "disable": "Peranti dilumpuhkan.",
+      "enable": "Peranti didayakan."
+    },
+    "dialog": {
+      "reject": {
+        "title": "Tolak peranti ini?",
+        "description": "{{member}} tidak dapat menggunakan {{device}} untuk log masuk. Nyatakan sebabnya supaya ahli dapat dimaklumkan."
+      },
+      "disable": {
+        "title": "Lumpuhkan peranti ini?",
+        "description": "{{member}} tidak lagi dapat menggunakan {{device}} untuk log masuk. Nyatakan sebabnya."
+      }
+    }
   }
 }

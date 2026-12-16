@@ -11,6 +11,7 @@ export {
   Building2Icon as Company,
   UserIcon as Account,
   LayoutGridIcon as Apps,
+  SmartphoneIcon as Devices,
   PackageIcon as Package,
   LogOutIcon as SignOut,
   LayersIcon as Logo,
