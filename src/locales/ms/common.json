@@ -155,7 +155,8 @@
     "expiresToday": "Tamat hari ini",
     "expiresIn_one": "Tamat dalam {{days}} hari",
     "expiresIn_other": "Tamat dalam {{days}} hari",
-    "expired": "Telah tamat"
+    "expired": "Telah tamat",
+    "disabled": "Dilumpuhkan"
   },
   "empty": "—",
   "widgets": {
@@ -168,6 +169,7 @@
       "label": "Sebab",
       "count": "{{count}} / {{max}} aksara"
     },
-    "copyFailed": "Tidak dapat menyalin. Pilih teks dan salin sendiri."
+    "copyFailed": "Tidak dapat menyalin. Pilih teks dan salin sendiri.",
+    "retryCard": "{{retry}}: {{label}}"
   }
 }

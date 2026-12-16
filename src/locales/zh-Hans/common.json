@@ -155,7 +155,8 @@
     "expiresToday": "今天到期",
     "expiresIn_one": "{{days}} 天后到期",
     "expiresIn_other": "{{days}} 天后到期",
-    "expired": "已到期"
+    "expired": "已到期",
+    "disabled": "已停用"
   },
   "empty": "—",
   "widgets": {
@@ -168,6 +169,7 @@
       "label": "原因",
       "count": "{{count}} / {{max}} 个字符"
     },
-    "copyFailed": "无法复制。请选中文本并自行复制。"
+    "copyFailed": "无法复制。请选中文本并自行复制。",
+    "retryCard": "{{retry}}：{{label}}"
   }
 }

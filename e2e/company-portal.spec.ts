@@ -97,9 +97,10 @@ test('disable and re-enable a member', async ({ page }) => {
 test('the overview counts link to their pages', async ({ page }) => {
   await signIn(page, 'companyadmin', '/c/company-a');
   const main = page.getByRole('main');
-  await expect(main.getByRole('link', { name: /Members/ })).toContainText('26');
-  await expect(main.getByRole('link', { name: /Pending devices/ })).toContainText('4');
-  await expect(main.getByRole('link', { name: /Apps/ }).first()).toContainText('2');
+  // The whole card name, anchored: a substring check would let a count of 24 pass for 4.
+  await expect(main.getByRole('link', { name: /^Members\s*26$/ })).toBeVisible();
+  await expect(main.getByRole('link', { name: /^Pending devices\s*4$/ })).toBeVisible();
+  await expect(main.getByRole('link', { name: /^Apps\s*2$/ })).toBeVisible();
 
   await main.getByRole('link', { name: /Pending devices/ }).click();
   await expect(page).toHaveURL(/\/c\/company-a\/devices$/);

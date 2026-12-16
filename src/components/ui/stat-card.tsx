@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
 import { formatNumber } from '@/lib/format';
@@ -16,14 +17,16 @@ export interface StatCardProps {
   /** Shows "—" in place of the value. With `onRetry`, the card also offers a retry button and is not a link. */
   error?: boolean;
   onRetry?: () => void;
-  /** The translated text of the retry button. */
+  /** The visible text of the retry button. Defaults to the common "Try again". */
   retryLabel?: string;
 }
 
 /** A dashboard figure with its label. It can show its own loading and error states. */
 export function StatCard({ label, value, to, loading, error, onRetry, retryLabel }: StatCardProps) {
+  const { t } = useTranslation();
   const shown = error ? '—' : typeof value === 'number' ? formatNumber(value) : value;
-  const canRetry = error && onRetry && retryLabel;
+  const canRetry = error && onRetry;
+  const retryText = retryLabel ?? t('actions.retry');
   const body = (
     <Card
       data-slot="stat-card"
@@ -38,8 +41,15 @@ export function StatCard({ label, value, to, loading, error, onRetry, retryLabel
           <span className="text-2xl font-semibold text-foreground">{shown}</span>
         )}
         {canRetry ? (
-          <Button variant="link" size="sm" className="justify-self-start px-0" onClick={onRetry}>
-            {retryLabel}
+          <Button
+            variant="link"
+            size="sm"
+            className="justify-self-start px-0"
+            // Several cards can fail at once: the name says which one this retries.
+            aria-label={t('widgets.retryCard', { retry: retryText, label })}
+            onClick={onRetry}
+          >
+            {retryText}
           </Button>
         ) : null}
       </CardContent>

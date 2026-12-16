@@ -21,6 +21,7 @@ function daysUntil(isoDate: string, now: Date): number | null {
 }
 
 const EXPIRY_TONE = { warning: 'warning', expired: 'danger' } as const;
+const STATUS_TONE = { Disabled: 'danger' } as const;
 
 function ExpiryBadge({ expiryDate }: { expiryDate: string }) {
   const { t } = useTranslation('common');
@@ -87,7 +88,17 @@ export function AppsSummary({ apps, loading, failed, onRetry }: AppsSummaryProps
                   : t('companyOverview.noExpiry')}
               </span>
             </div>
-            {app.expiryDate ? <ExpiryBadge expiryDate={app.expiryDate} /> : null}
+            <div className="flex flex-wrap gap-2">
+              {app.status === 'Disabled' ? (
+                <StatusBadge
+                  status="Disabled"
+                  tone={STATUS_TONE}
+                  label={t('companyOverview.disabled')}
+                  title={app.statusReason ?? undefined}
+                />
+              ) : null}
+              {app.expiryDate ? <ExpiryBadge expiryDate={app.expiryDate} /> : null}
+            </div>
           </li>
         ))}
       </ul>

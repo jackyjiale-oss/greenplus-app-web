@@ -155,7 +155,8 @@
     "expiresToday": "Expires today",
     "expiresIn_one": "Expires in {{days}} day",
     "expiresIn_other": "Expires in {{days}} days",
-    "expired": "Expired"
+    "expired": "Expired",
+    "disabled": "Disabled"
   },
   "empty": "—",
   "widgets": {
@@ -168,6 +169,7 @@
       "label": "Reason",
       "count": "{{count}} / {{max}} characters"
     },
-    "copyFailed": "Couldn't copy. Select the text and copy it yourself."
+    "copyFailed": "Couldn't copy. Select the text and copy it yourself.",
+    "retryCard": "{{retry}}: {{label}}"
   }
 }

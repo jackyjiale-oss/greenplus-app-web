@@ -34,7 +34,13 @@ describe('StatCard', () => {
     );
     expect(screen.getByText('—')).toBeInTheDocument();
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Try again: Members' }));
     expect(onRetry).toHaveBeenCalledOnce();
+  });
+
+  it('defaults the retry text and names the card in its accessible name', () => {
+    render(<StatCard label="Members" value={5} error onRetry={vi.fn()} />);
+    const retry = screen.getByRole('button', { name: 'Try again: Members' });
+    expect(retry).toHaveTextContent(/^Try again$/);
   });
 });

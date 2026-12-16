@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { apiUrl } from '@/mocks/api-url';
 import { server } from '@/mocks/server';
-import { render, screen, within } from '@/test/render';
+import { render, screen, waitFor, within } from '@/test/render';
 
 import { Component } from './overview';
 
@@ -67,7 +67,7 @@ describe('company overview', () => {
     view();
     expect(await screen.findByRole('link', { name: /Pending devices.*4/ })).toBeVisible();
     expect(await screen.findByRole('link', { name: /Apps.*2/ })).toBeVisible();
-    const retry = await screen.findByRole('button', { name: 'Try again' });
+    const retry = await screen.findByRole('button', { name: 'Try again: Members' });
     expect(screen.getByText('—')).toBeVisible();
 
     server.resetHandlers();
@@ -121,5 +121,53 @@ describe('company overview', () => {
     expect(within(await row('Gone')).getByText('Expired')).toBeVisible();
     expect(within(await row('Later')).queryByText(/Expires in|Expired|today/)).toBeNull();
     expect(within(await row('Forever')).queryByText(/Expires in|Expired|today/)).toBeNull();
+  });
+
+  it('a failed background refetch keeps the last good numbers', async () => {
+    const { queryClient } = view();
+    expect(await screen.findByRole('link', { name: /Members.*26/ })).toBeVisible();
+    expect(await screen.findByRole('link', { name: /Pending devices.*4/ })).toBeVisible();
+    expect(await screen.findByRole('link', { name: /Apps.*2/ })).toBeVisible();
+
+    server.use(
+      http.get(apiUrl('/cloud-verify/companies/company-a/members'), () =>
+        HttpResponse.json({ title: 'boom' }, { status: 500 }),
+      ),
+      http.get(apiUrl('/cloud-verify/companies/company-a/devices'), () =>
+        HttpResponse.json({ title: 'boom' }, { status: 500 }),
+      ),
+      http.get(appsUrl, () => HttpResponse.json({ title: 'boom' }, { status: 500 })),
+    );
+    await queryClient.refetchQueries({ queryKey: ['company', 'company-a'] });
+    await waitFor(() => {
+      expect(
+        queryClient
+          .getQueryCache()
+          .findAll({ queryKey: ['company', 'company-a'] })
+          .every((q) => q.state.status === 'error'),
+      ).toBe(true);
+    });
+
+    expect(screen.getByRole('link', { name: /Members.*26/ })).toBeVisible();
+    expect(screen.getByRole('link', { name: /Pending devices.*4/ })).toBeVisible();
+    expect(screen.getByRole('link', { name: /Apps.*2/ })).toBeVisible();
+    expect(screen.queryByRole('button', { name: /Try again/ })).not.toBeInTheDocument();
+    expect(screen.getByText('Warehouse')).toBeVisible();
+  });
+
+  it('shows the status of a disabled subscription', async () => {
+    server.use(
+      http.get(appsUrl, () =>
+        HttpResponse.json([
+          app({ id: 'a1', appName: 'Paused', status: 'Disabled', statusReason: 'Unpaid' }),
+          app({ id: 'a2', appName: 'Running' }),
+        ]),
+      ),
+    );
+    view();
+    const row = async (name: string) =>
+      (await screen.findByText(name)).closest('li') as HTMLElement;
+    expect(within(await row('Paused')).getByText('Disabled')).toBeVisible();
+    expect(within(await row('Running')).queryByText('Disabled')).toBeNull();
   });
 });

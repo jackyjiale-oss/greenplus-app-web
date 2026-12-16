@@ -24,7 +24,9 @@ export function Component() {
   const members = useMemberCount(companyId).query;
   const pending = usePendingDeviceCount(companyId).query;
   const apps = useCompanyApps(companyId);
-  const retryLabel = t('actions.retry');
+  // A failed background refetch keeps the last good figure: only a card with no data shows the error.
+  const failed = (query: { isError: boolean; data: unknown }) =>
+    query.isError && query.data === undefined;
 
   const pendingCount = pending.data?.length ?? 0;
 
@@ -37,33 +39,30 @@ export function Component() {
           value={members.data?.totalCount ?? 0}
           to={paths.company.members(companyId)}
           loading={members.isPending}
-          error={members.isError || (members.isSuccess && members.data.totalCount == null)}
+          error={members.data === undefined ? members.isError : members.data.totalCount == null}
           onRetry={() => void members.refetch()}
-          retryLabel={retryLabel}
         />
         <StatCard
           label={t('companyOverview.pendingDevices')}
           value={pendingCount >= PENDING_CAP ? `${PENDING_CAP}+` : pendingCount}
           to={paths.company.devices(companyId)}
           loading={pending.isPending}
-          error={pending.isError}
+          error={failed(pending)}
           onRetry={() => void pending.refetch()}
-          retryLabel={retryLabel}
         />
         <StatCard
           label={t('companyOverview.apps')}
           value={apps.data?.length ?? 0}
           to={paths.company.apps(companyId)}
           loading={apps.isPending}
-          error={apps.isError}
+          error={failed(apps)}
           onRetry={() => void apps.refetch()}
-          retryLabel={retryLabel}
         />
       </div>
       <AppsSummary
         apps={apps.data}
         loading={apps.isPending}
-        failed={apps.isError}
+        failed={failed(apps)}
         onRetry={() => void apps.refetch()}
       />
     </>
