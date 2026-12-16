@@ -91,7 +91,9 @@
     "catalogue": "Katalog aplikasi",
     "serviceClients": "Klien perkhidmatan",
     "users": "Pengguna",
-    "roles": "Peranan"
+    "roles": "Peranan",
+    "auditTrails": "Jejak audit",
+    "signIns": "Log log masuk"
   },
   "a11y": {
     "skipToContent": "Langkau ke kandungan utama"
@@ -149,7 +151,9 @@
     "role": "Butiran peranan",
     "catalogueApps": "Katalog aplikasi",
     "catalogueApp": "Aplikasi",
-    "serviceClients": "Klien perkhidmatan"
+    "serviceClients": "Klien perkhidmatan",
+    "auditTrails": "Jejak audit",
+    "signIns": "Log log masuk"
   },
   "consoleHome": {
     "noAreas": "Belum ada bahagian yang tersedia untuk akaun anda."

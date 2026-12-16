@@ -1,6 +1,7 @@
 import type { NavItem } from '@/components/layout';
 import {
   Apps,
+  AuditTrail,
   Company,
   Dashboard,
   Devices,
@@ -9,6 +10,7 @@ import {
   Package,
   Roles,
   ServiceClients,
+  SignInLog,
 } from '@/components/ui/icons';
 import { paths } from '@/config/paths';
 // plop:nav-imports
@@ -48,6 +50,18 @@ export const consoleNavigation: NavItem[] = [
     icon: Roles,
     to: paths.console.roles(),
     permission: 'auth.role.view',
+  },
+  {
+    labelKey: 'nav.auditTrails',
+    icon: AuditTrail,
+    to: paths.console.auditTrails(),
+    permission: 'audit.trails.view',
+  },
+  {
+    labelKey: 'nav.signIns',
+    icon: SignInLog,
+    to: paths.console.signIns(),
+    permission: 'auth.audit.view',
   },
   // plop:nav
 ];

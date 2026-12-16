@@ -1,0 +1,73 @@
+{
+  "trails": {
+    "title": "Jejak audit",
+    "description": "Siapa mengubah apa, dan bila. Nilai rahsia tidak pernah dipaparkan.",
+    "label": "Jejak audit",
+    "empty": "Tiada entri sepadan dengan penapis ini.",
+    "noUser": "Sistem",
+    "fields_one": "{{count}} medan",
+    "fields_other": "{{count}} medan",
+    "showChanges": "Tunjuk perubahan",
+    "hideChanges": "Sembunyi perubahan",
+    "columns": {
+      "when": "Bila",
+      "module": "Modul",
+      "entity": "Entiti",
+      "action": "Tindakan",
+      "user": "Pengguna",
+      "changes": "Perubahan"
+    }
+  },
+  "signIns": {
+    "title": "Log log masuk",
+    "description": "Log masuk, penguncian dan peristiwa keselamatan lain.",
+    "label": "Log log masuk",
+    "empty": "Tiada peristiwa sepadan dengan penapis ini.",
+    "noUser": "Tidak diketahui",
+    "none": "—",
+    "showDetails": "Tunjuk butiran",
+    "hideDetails": "Sembunyi butiran",
+    "detailsLabel": "Butiran",
+    "userAgent": "Ejen pengguna",
+    "columns": {
+      "when": "Bila",
+      "event": "Peristiwa",
+      "result": "Keputusan",
+      "user": "Pengguna",
+      "ip": "Alamat IP",
+      "reason": "Sebab kegagalan",
+      "details": "Butiran"
+    }
+  },
+  "filters": {
+    "module": "Modul",
+    "entityType": "Jenis entiti",
+    "entityId": "ID entiti",
+    "userId": "ID pengguna",
+    "action": "Tindakan",
+    "event": "Peristiwa",
+    "result": "Keputusan",
+    "all": "Semua",
+    "from": "Dari",
+    "to": "Hingga",
+    "toBeforeFrom": "Tarikh hingga tidak boleh lebih awal daripada tarikh dari."
+  },
+  "actions": {
+    "Created": "Dicipta",
+    "Updated": "Dikemas kini",
+    "Deleted": "Dipadam",
+    "SoftDeleted": "Dipadam lembut",
+    "Restored": "Dipulihkan"
+  },
+  "result": {
+    "succeeded": "Berjaya",
+    "failed": "Gagal"
+  },
+  "changes": {
+    "field": "Medan",
+    "before": "Sebelum",
+    "after": "Selepas",
+    "none": "—",
+    "hidden": "Tersembunyi"
+  }
+}

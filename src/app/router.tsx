@@ -161,6 +161,16 @@ export const routes: RouteObject[] = [
               lazy: () => import('./routes/console/role'),
               handle: titled((i18n) => i18n.t('common:pages.role')),
             },
+            {
+              path: paths.console.auditTrails.pattern,
+              lazy: () => import('./routes/console/audit-trails'),
+              handle: titled((i18n) => i18n.t('common:pages.auditTrails')),
+            },
+            {
+              path: paths.console.signIns.pattern,
+              lazy: () => import('./routes/console/sign-ins'),
+              handle: titled((i18n) => i18n.t('common:pages.signIns')),
+            },
             // plop:routes
             {
               path: `${paths.console.home.pattern}/*`,

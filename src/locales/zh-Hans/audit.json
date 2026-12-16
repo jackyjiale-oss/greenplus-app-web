@@ -1,0 +1,73 @@
+{
+  "trails": {
+    "title": "审计追踪",
+    "description": "谁在何时更改了什么。机密值永远不会显示。",
+    "label": "审计追踪",
+    "empty": "没有符合这些筛选条件的记录。",
+    "noUser": "系统",
+    "fields_one": "{{count}} 个字段",
+    "fields_other": "{{count}} 个字段",
+    "showChanges": "显示更改",
+    "hideChanges": "隐藏更改",
+    "columns": {
+      "when": "时间",
+      "module": "模块",
+      "entity": "实体",
+      "action": "操作",
+      "user": "用户",
+      "changes": "更改"
+    }
+  },
+  "signIns": {
+    "title": "登录日志",
+    "description": "登录、锁定及其他安全事件。",
+    "label": "登录日志",
+    "empty": "没有符合这些筛选条件的事件。",
+    "noUser": "未知",
+    "none": "—",
+    "showDetails": "显示详情",
+    "hideDetails": "隐藏详情",
+    "detailsLabel": "详情",
+    "userAgent": "用户代理",
+    "columns": {
+      "when": "时间",
+      "event": "事件",
+      "result": "结果",
+      "user": "用户",
+      "ip": "IP 地址",
+      "reason": "失败原因",
+      "details": "详情"
+    }
+  },
+  "filters": {
+    "module": "模块",
+    "entityType": "实体类型",
+    "entityId": "实体 ID",
+    "userId": "用户 ID",
+    "action": "操作",
+    "event": "事件",
+    "result": "结果",
+    "all": "全部",
+    "from": "起始",
+    "to": "截止",
+    "toBeforeFrom": "截止日期不能早于起始日期。"
+  },
+  "actions": {
+    "Created": "已创建",
+    "Updated": "已更新",
+    "Deleted": "已删除",
+    "SoftDeleted": "已软删除",
+    "Restored": "已恢复"
+  },
+  "result": {
+    "succeeded": "成功",
+    "failed": "失败"
+  },
+  "changes": {
+    "field": "字段",
+    "before": "之前",
+    "after": "之后",
+    "none": "—",
+    "hidden": "已隐藏"
+  }
+}

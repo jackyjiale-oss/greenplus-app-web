@@ -1,5 +1,6 @@
 import type { Locale } from '@/config/constants';
 import enAccount from '@/locales/en/account.json';
+import enAudit from '@/locales/en/audit.json';
 import enAuth from '@/locales/en/auth.json';
 import enCatalogue from '@/locales/en/catalogue.json';
 import enCommon from '@/locales/en/common.json';
@@ -12,6 +13,7 @@ import enServiceClients from '@/locales/en/serviceClients.json';
 import enUsers from '@/locales/en/users.json';
 import enValidation from '@/locales/en/validation.json';
 import msAccount from '@/locales/ms/account.json';
+import msAudit from '@/locales/ms/audit.json';
 import msAuth from '@/locales/ms/auth.json';
 import msCatalogue from '@/locales/ms/catalogue.json';
 import msCommon from '@/locales/ms/common.json';
@@ -24,6 +26,7 @@ import msServiceClients from '@/locales/ms/serviceClients.json';
 import msUsers from '@/locales/ms/users.json';
 import msValidation from '@/locales/ms/validation.json';
 import zhHansAccount from '@/locales/zh-Hans/account.json';
+import zhHansAudit from '@/locales/zh-Hans/audit.json';
 import zhHansAuth from '@/locales/zh-Hans/auth.json';
 import zhHansCatalogue from '@/locales/zh-Hans/catalogue.json';
 import zhHansCommon from '@/locales/zh-Hans/common.json';
@@ -40,6 +43,7 @@ import zhHansValidation from '@/locales/zh-Hans/validation.json';
 /** English is the source of truth: its keys define the TypeScript key types. */
 const en = {
   account: enAccount,
+  audit: enAudit,
   auth: enAuth,
   catalogue: enCatalogue,
   common: enCommon,
@@ -61,6 +65,7 @@ const en = {
  */
 const ms: typeof en = {
   account: msAccount,
+  audit: msAudit,
   auth: msAuth,
   catalogue: msCatalogue,
   common: msCommon,
@@ -77,6 +82,7 @@ const ms: typeof en = {
 
 const zhHans: typeof en = {
   account: zhHansAccount,
+  audit: zhHansAudit,
   auth: zhHansAuth,
   catalogue: zhHansCatalogue,
   common: zhHansCommon,

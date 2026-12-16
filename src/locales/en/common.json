@@ -91,7 +91,9 @@
     "catalogue": "App catalogue",
     "serviceClients": "Service clients",
     "users": "Users",
-    "roles": "Roles"
+    "roles": "Roles",
+    "auditTrails": "Audit trail",
+    "signIns": "Sign-in log"
   },
   "a11y": {
     "skipToContent": "Skip to main content"
@@ -149,7 +151,9 @@
     "role": "Role",
     "catalogueApps": "App catalogue",
     "catalogueApp": "App",
-    "serviceClients": "Service clients"
+    "serviceClients": "Service clients",
+    "auditTrails": "Audit trail",
+    "signIns": "Sign-in log"
   },
   "consoleHome": {
     "noAreas": "No areas are available to your account yet."

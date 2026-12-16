@@ -93,6 +93,8 @@ export const paths = {
       '/console/roles/:roleId',
       (roleId: string) => `/console/roles/${encodeURIComponent(roleId)}`,
     ),
+    auditTrails: route('/console/audit/trails', () => '/console/audit/trails'),
+    signIns: route('/console/audit/sign-ins', () => '/console/audit/sign-ins'),
   },
   // plop:paths
 };

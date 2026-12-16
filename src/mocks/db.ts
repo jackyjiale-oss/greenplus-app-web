@@ -1,6 +1,7 @@
 import type { MfaMethodResponse } from '@/api/generated/model';
 
 import { initialAdminUsers, type MockAdminUser } from './fixtures/admin-users';
+import { initialAuditTrails, type MockAuditTrail } from './fixtures/audit-trails';
 import { initialAuthAuditLogs, type MockAuthAuditLog } from './fixtures/auth-audit';
 import {
   initialAppRoutes,
@@ -100,6 +101,7 @@ interface MockDb {
   roles: MockRole[];
   permissions: MockPermission[];
   authAuditLogs: MockAuthAuditLog[];
+  auditTrails: MockAuditTrail[];
   /** The first answer of each `Idempotency-Key`, by route scope and key: the same key and body replays it. */
   idempotency: Record<string, MockIdempotentAnswer>;
 }
@@ -161,6 +163,7 @@ export const mockDb: MockDb = {
   roles: initialRoles(),
   permissions: initialPermissions(),
   authAuditLogs: initialAuthAuditLogs(),
+  auditTrails: initialAuditTrails(),
   idempotency: {},
 };
 
@@ -183,5 +186,6 @@ export function resetMockDb(): void {
   mockDb.roles = initialRoles();
   mockDb.permissions = initialPermissions();
   mockDb.authAuditLogs = initialAuthAuditLogs();
+  mockDb.auditTrails = initialAuditTrails();
   mockDb.idempotency = {};
 }

@@ -21,6 +21,7 @@ import {
   Errors,
   noContent,
   param,
+  parseInstant,
   preconditionFailed,
   requiredMessage,
   textOf,
@@ -557,16 +558,6 @@ function listPermissions(request: Request): Response {
 }
 
 // ---------- sign-in log ----------
-
-const INSTANT = /^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})?)?$/;
-
-/** An ISO 8601 date or date-time as an instant (no offset means UTC; a date alone is midnight), or null. */
-function parseInstant(value: string): number | null {
-  if (!INSTANT.test(value)) return null;
-  const hasOffset = /(?:Z|[+-]\d{2}:\d{2})$/.test(value);
-  const ms = Date.parse(value.includes('T') && !hasOffset ? `${value}Z` : value);
-  return Number.isNaN(ms) ? null : ms;
-}
 
 function listAuditLogs(request: Request): Response {
   const session = authorize(request, 'auth.audit.view');

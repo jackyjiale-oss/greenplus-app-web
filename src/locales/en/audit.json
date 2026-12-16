@@ -1,0 +1,73 @@
+{
+  "trails": {
+    "title": "Audit trail",
+    "description": "Who changed what, and when. Secret values are never shown.",
+    "label": "Audit trail",
+    "empty": "No entries match these filters.",
+    "noUser": "System",
+    "fields_one": "{{count}} field",
+    "fields_other": "{{count}} fields",
+    "showChanges": "Show changes",
+    "hideChanges": "Hide changes",
+    "columns": {
+      "when": "When",
+      "module": "Module",
+      "entity": "Entity",
+      "action": "Action",
+      "user": "User",
+      "changes": "Changes"
+    }
+  },
+  "signIns": {
+    "title": "Sign-in log",
+    "description": "Sign-ins, lockouts and other security events.",
+    "label": "Sign-in log",
+    "empty": "No events match these filters.",
+    "noUser": "Unknown",
+    "none": "—",
+    "showDetails": "Show details",
+    "hideDetails": "Hide details",
+    "detailsLabel": "Details",
+    "userAgent": "User agent",
+    "columns": {
+      "when": "When",
+      "event": "Event",
+      "result": "Result",
+      "user": "User",
+      "ip": "IP address",
+      "reason": "Failure reason",
+      "details": "Details"
+    }
+  },
+  "filters": {
+    "module": "Module",
+    "entityType": "Entity type",
+    "entityId": "Entity id",
+    "userId": "User id",
+    "action": "Action",
+    "event": "Event",
+    "result": "Result",
+    "all": "All",
+    "from": "From",
+    "to": "To",
+    "toBeforeFrom": "To must not be earlier than From."
+  },
+  "actions": {
+    "Created": "Created",
+    "Updated": "Updated",
+    "Deleted": "Deleted",
+    "SoftDeleted": "Soft-deleted",
+    "Restored": "Restored"
+  },
+  "result": {
+    "succeeded": "Succeeded",
+    "failed": "Failed"
+  },
+  "changes": {
+    "field": "Field",
+    "before": "Before",
+    "after": "After",
+    "none": "—",
+    "hidden": "Hidden"
+  }
+}

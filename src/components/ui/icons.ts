@@ -16,6 +16,8 @@ export {
   ShieldCheckIcon as Roles,
   PackageIcon as Package,
   KeyRoundIcon as ServiceClients,
+  HistoryIcon as AuditTrail,
+  LogInIcon as SignInLog,
   LogOutIcon as SignOut,
   LayersIcon as Logo,
   PanelLeftCloseIcon as SidebarCollapse,
