@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { QueryState } from '@/components/feedback';
+import { FormError, QueryState, StaleBanner } from '@/components/feedback';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -24,8 +24,14 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
-import { isStepUpCancelled, newIdempotencyKey, shouldKeepIdempotencyKey } from '@/core/api';
+import {
+  isStepUpCancelled,
+  newIdempotencyKey,
+  shouldKeepIdempotencyKey,
+  showSaveError,
+} from '@/core/api';
 import { notify } from '@/core/notify';
+import { useStaleReload } from '@/hooks/use-stale-reload';
 
 import {
   databaseQueryOptions,
@@ -40,8 +46,6 @@ import {
   type EditDatabaseValues,
 } from '../schemas/company';
 import type { CompanyDatabase } from '../types';
-import { FormError, StaleBanner } from './record-form';
-import { showSaveError, useStaleReload } from './record-form-helpers';
 
 export interface DatabaseDialogProps {
   companyId: string;

@@ -9,7 +9,7 @@ export {
   type AppErrorInit,
   type KnownErrorCode,
 } from './errors';
-export { applyServerErrors } from './form-errors';
+export { applyServerErrors, showSaveError } from './form-errors';
 export { toCursorPage, type CursorPage, type RawCursorPage } from './cursor-page';
 export {
   etagOf,

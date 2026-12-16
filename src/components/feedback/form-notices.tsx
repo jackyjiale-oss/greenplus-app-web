@@ -19,7 +19,7 @@ export function StaleBanner({
   message: string | undefined;
   onReload: () => void;
 }) {
-  const { t } = useTranslation('companies');
+  const { t } = useTranslation('errors');
   if (!message) return null;
   return (
     <div
@@ -28,7 +28,7 @@ export function StaleBanner({
     >
       <span>{message}</span>
       <Button type="button" variant="outline" size="sm" onClick={onReload}>
-        {t('edit.reload')}
+        {t('reload')}
       </Button>
     </div>
   );

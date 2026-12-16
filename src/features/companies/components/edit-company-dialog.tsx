@@ -3,6 +3,7 @@ import type { QueryObserverResult } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
+import { FormError, StaleBanner } from '@/components/feedback';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -22,14 +23,13 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { isStepUpCancelled } from '@/core/api';
+import { isStepUpCancelled, showSaveError } from '@/core/api';
 import { notify } from '@/core/notify';
+import { useStaleReload } from '@/hooks/use-stale-reload';
 
 import { type CompanyWithEtag, useUpdateCompany } from '../api/company';
 import { updateCompanyFormSchema, type UpdateCompanyValues } from '../schemas/company';
 import type { CompanyDetail } from '../types';
-import { FormError, StaleBanner } from './record-form';
-import { showSaveError, useStaleReload } from './record-form-helpers';
 
 function valuesOf(company: CompanyDetail): UpdateCompanyValues {
   return {

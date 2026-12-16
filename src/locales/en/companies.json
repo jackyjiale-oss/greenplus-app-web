@@ -87,8 +87,7 @@
     "title": "Edit company",
     "description": "Change the company's details. Its code can't be changed.",
     "submit": "Save changes",
-    "saved": "Company saved.",
-    "reload": "Reload"
+    "saved": "Company saved."
   },
   "server": {
     "server": "Server",

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
+import { FormError } from '@/components/feedback';
 import { Button } from '@/components/ui/button';
 import { DetailList } from '@/components/ui/detail-list';
 import {
@@ -22,7 +23,7 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { isStepUpCancelled } from '@/core/api';
+import { isStepUpCancelled, showSaveError } from '@/core/api';
 import { Can } from '@/core/auth';
 import { notify } from '@/core/notify';
 import { formatDateTime } from '@/lib/format';
@@ -30,8 +31,6 @@ import { formatDateTime } from '@/lib/format';
 import { useSetCompanyServer } from '../api/company';
 import { connectionStringFormSchema, type ConnectionStringValues } from '../schemas/company';
 import type { CompanyDetail } from '../types';
-import { FormError } from './record-form';
-import { showSaveError } from './record-form-helpers';
 
 /** The company's server login: which server, and when it last changed. The string is never shown. */
 export function CompanyServerTab({ company }: { company: CompanyDetail }) {

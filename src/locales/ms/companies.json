@@ -87,8 +87,7 @@
     "title": "Sunting syarikat",
     "description": "Ubah butiran syarikat. Kodnya tidak boleh diubah.",
     "submit": "Simpan perubahan",
-    "saved": "Syarikat disimpan.",
-    "reload": "Muat semula"
+    "saved": "Syarikat disimpan."
   },
   "server": {
     "server": "Pelayan",

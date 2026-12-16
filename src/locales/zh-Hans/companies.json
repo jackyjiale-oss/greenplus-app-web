@@ -87,8 +87,7 @@
     "title": "编辑公司",
     "description": "修改公司资料。公司代码不可更改。",
     "submit": "保存更改",
-    "saved": "公司已保存。",
-    "reload": "重新加载"
+    "saved": "公司已保存。"
   },
   "server": {
     "server": "服务器",

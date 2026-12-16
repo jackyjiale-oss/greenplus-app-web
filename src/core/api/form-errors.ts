@@ -2,7 +2,13 @@ import type { FieldValues, Path, UseFormReturn } from 'react-hook-form';
 
 import { translateKey } from '@/core/i18n';
 
-import { CODE_PATTERN, getFieldErrors, isStepUpCancelled } from './errors';
+import {
+  CODE_PATTERN,
+  getErrorMessage,
+  getFieldErrors,
+  isStepUpCancelled,
+  toAppError,
+} from './errors';
 
 /**
  * Maps server-side validation errors onto form fields (spec §7.7) and focuses the first one.
@@ -41,4 +47,17 @@ export function applyServerErrors<TValues extends FieldValues>(
     focused = true;
   });
   return entries.length > 0;
+}
+
+/**
+ * Puts a failed save on the form: a 412 as `root.stale`, field errors on their fields, anything else
+ * (or field errors that name no field) as `root.server`.
+ */
+export function showSaveError<T extends FieldValues>(form: UseFormReturn<T>, error: unknown): void {
+  const appError = toAppError(error);
+  if (appError.status === 412) {
+    form.setError('root.stale', { type: 'server', message: getErrorMessage(appError) });
+  } else if (!applyServerErrors(form, appError) || form.formState.errors.root?.server) {
+    form.setError('root.server', { type: 'server', message: getErrorMessage(appError) });
+  }
 }

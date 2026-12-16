@@ -22,5 +22,6 @@
     }
   },
   "rateLimited": "Terlalu banyak percubaan. Cuba lagi dalam {{seconds}} saat.",
-  "stale": "Rekod ini telah berubah sejak anda membukanya. Muat semula untuk melihat versi terkini."
+  "stale": "Rekod ini telah berubah sejak anda membukanya. Muat semula untuk melihat versi terkini.",
+  "reload": "Muat semula"
 }
