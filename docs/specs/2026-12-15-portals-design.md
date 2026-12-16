@@ -269,7 +269,7 @@ The work goes on one branch, `feat/portals`, in the web repo, with Conventional 
    - token auth, MFA and step-up
    - portals and guards, the two login pages, the public pages
    - `PortalShell`, the account feature and the shared widgets
-2. **Company portal:** `company-members` and `company-devices`.
+2. **Company portal:** `company-members` and `company-devices`. Done.
 3. **Console**, in order:
    - companies
    - users and roles

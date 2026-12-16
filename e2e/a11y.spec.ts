@@ -30,6 +30,14 @@ const SIGNED_IN_PAGES: { path: string; account: AccountName; heading: string }[]
   { path: '/console/account', account: 'staff', heading: 'Account' },
   { path: '/select-company', account: 'companyadmin', heading: 'Choose a company' },
   { path: '/c/company-a', account: 'companyadmin', heading: 'Acme Sdn Bhd' },
+  { path: '/c/company-a/members', account: 'companyadmin', heading: 'Members' },
+  {
+    path: '/c/company-a/members/member-a-superadmin',
+    account: 'companyadmin',
+    heading: 'Sara Superadmin',
+  },
+  { path: '/c/company-a/devices', account: 'companyadmin', heading: 'Devices' },
+  { path: '/c/company-a/apps', account: 'companyadmin', heading: 'Apps' },
 ];
 
 for (const { path, account, heading } of SIGNED_IN_PAGES) {
@@ -37,10 +45,50 @@ for (const { path, account, heading } of SIGNED_IN_PAGES) {
     await signIn(page, account, path);
     await expect(page).toHaveURL(new RegExp(`${path}$`));
     await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
+    // Wait for the page's data: no skeleton left to scan.
+    await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
 
     expect((await makeAxeBuilder().analyze()).violations).toEqual([]);
   });
 }
+
+test('the member page tabs and the company dialogs have no violations', async ({
+  page,
+  makeAxeBuilder,
+}) => {
+  await signIn(page, 'companyadmin', '/c/company-a/members/member-a-user04');
+  await expect(page.getByRole('heading', { level: 1, name: 'User 04' })).toBeVisible();
+  await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
+  expect((await makeAxeBuilder().analyze()).violations, 'Apps tab').toEqual([]);
+
+  await page.getByRole('tab', { name: 'Devices' }).click();
+  await expect(page.getByRole('tab', { name: 'Devices', selected: true })).toBeVisible();
+  await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
+  expect((await makeAxeBuilder().analyze()).violations, 'Devices tab').toEqual([]);
+
+  await page.getByRole('tab', { name: 'Apps' }).click();
+  await page
+    .getByRole('listitem')
+    .filter({ hasText: 'HR Mobile' })
+    .getByRole('button', { name: 'Grant' })
+    .click();
+  await expect(page.getByRole('dialog', { name: 'Grant HR Mobile access' })).toBeVisible();
+  expect((await makeAxeBuilder().analyze()).violations, 'Grant dialog').toEqual([]);
+});
+
+test('the add member dialog has no violations', async ({ page, makeAxeBuilder }) => {
+  await signIn(page, 'companyadmin', '/c/company-a/members');
+  await page.getByRole('button', { name: 'Add member' }).click();
+  await expect(page.getByRole('dialog', { name: 'Add member' })).toBeVisible();
+  expect((await makeAxeBuilder().analyze()).violations, 'Add member').toEqual([]);
+});
+
+test('the reject device dialog has no violations', async ({ page, makeAxeBuilder }) => {
+  await signIn(page, 'companyadmin', '/c/company-a/devices');
+  await page.getByRole('button', { name: 'Reject Pixel 8 of User 01' }).click();
+  await expect(page.getByRole('dialog', { name: 'Reject this device?' })).toBeVisible();
+  expect((await makeAxeBuilder().analyze()).violations).toEqual([]);
+});
 
 test('every account tab has no violations', async ({ page, makeAxeBuilder }) => {
   await signIn(page, 'superadmin', '/console/account');

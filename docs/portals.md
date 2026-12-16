@@ -34,6 +34,40 @@ These checks only decide what the website shows. The API enforces every permissi
 
 The company portal's header has a **Company** select (`CompanySwitcher`, hidden when the user administers one company). It keeps the page: `/c/company-a/account` becomes `/c/company-b/account`. A page that belongs to the old company (a route with a parameter besides `companyId`, such as a member id, or the 404) goes to the new company's overview instead. A user with exactly one company skips `/select-company` and lands on that company.
 
+## Company admin portal
+
+Pages, all under `/c/:companyId` (routes in [routing.md](routing.md)):
+
+| Page     | Path                        | What it does                                                                                                    |
+| -------- | --------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Overview | `/c/:companyId`             | Three cards: members, pending devices and subscribed apps, each linking to its page, with a summary of the apps |
+| Members  | `/c/:companyId/members`     | The member list with type, status and sort filters (kept in the URL), and **Add member** (an app user by email) |
+| Member   | `/c/:companyId/members/:id` | Details, **Disable** (with a reason) and **Enable**; an Apps tab (grant, edit, remove) and a Devices tab        |
+| Devices  | `/c/:companyId/devices`     | The device queue, filtered by status (Pending by default): approve, reject, disable (with a reason) and enable  |
+| Apps     | `/c/:companyId/apps`        | The company's subscriptions: database, validity, seats used of the maximum, status and active modules           |
+
+The code is in `src/features/company-members` and `src/features/company-devices`. Both are read through their `index.ts`.
+
+### What a company admin can and cannot do
+
+- **Only app users.** A company admin manages app users. The website offers no Disable or Enable on another company admin or on yourself, because the API refuses both (409 and 403). Adding a member always adds an app user.
+- **Seats.** Granting an app takes a seat. When an app has a seat limit and all seats are used, the API refuses the grant and the dialog shows its message, with the module choices kept. An app with no limit shows "Unlimited". Editing or removing a grant frees or keeps the seat as the API decides.
+- **Modules and end date.** A grant needs at least one module the company subscribes to. The optional end date cannot be in the past or after the subscription ends.
+- **Reject only when pending.** A pending device can be approved or rejected. An approved device can be disabled. A rejected device can be approved. A disabled device can be enabled or approved. Reject and disable ask for a reason.
+- **The newest 200 devices.** The device list is one request for the newest 200 devices of a status, with no paging. The page says so when the cap is reached ("Showing the 200 most recent devices"), and the overview shows `200+` pending devices at the cap.
+
+These checks only decide what the website offers. The API enforces them and the website shows its message when it refuses.
+
+### Adding a company page by hand
+
+The generators only move console pages, so a company page is added by hand:
+
+1. Add a builder to `paths.company` in `src/config/paths.ts`, taking the `companyId`.
+2. Add a thin route module in `src/app/routes/company/` that exports `Component` and delegates to a feature.
+3. Register the route in the `/c/:companyId` group of `src/app/router.tsx`, with `handle: titled(�)`.
+4. Add an entry to `companyNavigation(companyId)` in `src/app/navigation.ts`, and its label to `nav.*` in every locale's `common.json`.
+5. Cover it in `e2e/company-portal.spec.ts`, and add its path to `SIGNED_IN_PAGES` in `e2e/a11y.spec.ts`.
+
 ## Adding a screen to a portal
 
 1. **The path.** Add a builder to `paths.console.*` or `paths.company.*` in `src/config/paths.ts`. A company path takes the `companyId`: `/c/${encodeURIComponent(companyId)}/members`.
@@ -41,7 +75,7 @@ The company portal's header has a **Company** select (`CompanySwitcher`, hidden 
 3. **The navigation entry.** Add it to `consoleNavigation` or to `companyNavigation(companyId)` in `src/app/navigation.ts`, with the `permission` it needs. The sidebar hides an entry the user lacks the permission for, and the console home shows a card for each console entry the user may open.
 4. **The permission in the route.** Wrap the page in `<RequirePermission permission="…">` (`@/core/auth`), so a user who types the URL sees the forbidden state instead of a page whose requests the API refuses. The navigation entry alone only hides the link.
 
-Then add the permission to `src/config/permissions.ts` if it is new, give it to the demo users that should have it in `src/mocks/fixtures/users.ts`, add the mock handlers, and cover the screen in `e2e/` (axe included) if it is a key page. `pnpm gen feature <plural> <singular> y` and `pnpm gen page` do steps 1 to 3 for the console; a company screen is moved by hand ([generators.md](generators.md)).
+Then add the permission to `src/config/permissions.ts` if it is new, give it to the demo users that should have it in `src/mocks/fixtures/users.ts`, add the mock handlers, and cover the screen in `e2e/` (axe included) if it is a key page. `pnpm gen feature <plural> <singular> y` and `pnpm gen page` do steps 1 to 3 for the console; a company screen is added by hand (see [Adding a company page by hand](#adding-a-company-page-by-hand)).
 
 ## The session: where the tokens live, and why a new tab signs in again
 
@@ -87,4 +121,4 @@ The mock API keeps its sessions in the page, so a full reload signs you out in `
 ## Tests
 
 - `src/app/router.test.tsx` and `src/app/portal-guards.test.tsx` cover the routes and guards; `src/app/routes/login-pages.test.tsx` the refusal copy.
-- `e2e/portals.spec.ts` covers the journeys end to end: each portal's sign-in, the company picker and switcher, the wrong-portal refusals, the MFA sign-in and the step-up before an authenticator setup. `e2e/a11y.spec.ts` runs axe on each portal's key pages.
+- `e2e/portals.spec.ts` covers the journeys end to end: each portal's sign-in, the company picker and switcher, the wrong-portal refusals, the MFA sign-in and the step-up before an authenticator setup. `e2e/company-portal.spec.ts` covers the company admin journeys as `companyadmin`: approving and rejecting a device, adding an app user, granting and removing an app, disabling and enabling a member, and the overview links. `e2e/a11y.spec.ts` runs axe on each portal's key pages, including the member, device and app pages and their dialogs.
